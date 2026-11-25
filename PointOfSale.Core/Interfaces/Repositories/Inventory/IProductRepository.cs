@@ -8,9 +8,10 @@ namespace PointOfSale.Core.Interfaces.Repositories.Inventory
     {
         Task<int> CreateAsync(Product product);
         Task<IEnumerable<Product>> GetAllAsync();
+        Task<IEnumerable<Product>> GetProductsByBranchAsync(int branchId);
         Task<IEnumerable<ItemTypeModel>> GetItemTypesAsync();
         Task<IEnumerable<Product>> SearchProductAsync(string searchTerm);
-        Task<IEnumerable<Product>> SearchProductWithFilterAsync(int locationId, string searchTerm, int? categoryId = null, int? itemTypeId = null);
+        Task<IEnumerable<Product>> SearchProductWithFilterAsync(int branchId, int locationId, string searchTerm, int? categoryId = null, int? itemTypeId = null);
 
         Task<IEnumerable<Product>> SearchProductStockAdjestment(string searchTerm);
         Task<IEnumerable<ProductUnitConversion>> GetUnitConversionsAsync(int productId);

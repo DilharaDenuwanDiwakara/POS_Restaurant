@@ -83,6 +83,7 @@ namespace PointOfSale.Infrastructure.Repositories.Purchasing
                 using (var connection = GetConnection())
                 using (var command = CreateCommand(connection, "[Purchasing].[uspGetAllGoodsPurchaseNotes]"))
                 {
+                    command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
                     command.Parameters.AddWithValue("@SupplierID", (object)supplierId ?? DBNull.Value);
                     command.Parameters.AddWithValue("@DateFrom", (object)dateFrom ?? DBNull.Value);
                     command.Parameters.AddWithValue("@DateTo", (object)dateTo ?? DBNull.Value);
@@ -104,7 +105,7 @@ namespace PointOfSale.Infrastructure.Repositories.Purchasing
             }
             return purchaseNotes;
         }
-        public async Task<IEnumerable<GoodPurchaseNote>> GetPendingReceiptPOsAsync()
+        public async Task<IEnumerable<GoodPurchaseNote>> GetPendingReceiptPOsAsync(int branchId)
         {
             var pendingNotes = new List<GoodPurchaseNote>();
 
@@ -113,7 +114,7 @@ namespace PointOfSale.Infrastructure.Repositories.Purchasing
                 using (var connection = GetConnection())
                 using (var command = CreateCommand(connection, "[Purchasing].[uspGetPendingPurchaseNotes]"))
                 {
-                    // Optional: Pass BranchId if you have multiple branches
+                    command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
                     await connection.OpenAsync();
 
                     using (var reader = await command.ExecuteReaderAsync())

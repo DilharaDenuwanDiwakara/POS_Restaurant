@@ -468,7 +468,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
         {
             try
             {
-                var pos = await _poRepository.GetPendingReceiptPOsAsync();
+                var pos = await _poRepository.GetPendingReceiptPOsAsync(_userSessionService.BranchId);
                 OpenPurchaseOrders = new ObservableCollection<GoodPurchaseNote>(pos);
                 OnPropertyChanged(nameof(OpenPurchaseOrders)); // Force UI refresh
             }
@@ -563,7 +563,11 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             {
                 int? supplierId = (FilterSupplierId == -1) ? (int?)null : FilterSupplierId;
 
-                var results = await _goodsReceiveNoteRepository.GetAllAsync(supplierId, SearchDateFrom, SearchDateTo);
+                var results = await _goodsReceiveNoteRepository.GetAllAsync(
+                    _userSessionService.BranchId,
+                    supplierId,
+                    SearchDateFrom,
+                    SearchDateTo);
 
                 if (FilterStatus.HasValue)
                 {

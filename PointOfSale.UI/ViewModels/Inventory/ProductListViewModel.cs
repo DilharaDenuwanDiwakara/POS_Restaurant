@@ -173,9 +173,10 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
                 string searchTerm = string.IsNullOrWhiteSpace(SearchText) ? null : SearchText.Trim();
 
-                int branchId = SelectedLocation?.Id ?? 0;
+                int sessionBranchId = _userSessionService.BranchId;
+                int locationId = SelectedLocation?.Id ?? 0;
 
-                var products = await _productRepository.SearchProductWithFilterAsync(branchId, searchTerm, categoryId, itemTypeId);
+                var products = await _productRepository.SearchProductWithFilterAsync(sessionBranchId, locationId, searchTerm, categoryId, itemTypeId);
                 ProductList = new ObservableCollection<Product>(products);
             }
             catch (Exception ex)

@@ -122,9 +122,12 @@ namespace PointOfSale.UI.ViewModels.Security
 
             try
             {
-                activeTillShift = await _shiftRepository.CheckActiveShiftAsync(machineName, user.UserId);
+                activeTillShift = await _shiftRepository.CheckActiveShiftAsync(
+                    machineName,
+                    user.UserId,
+                    user.BranchId);
             }
-            catch (SqlException ex) when (IsUnregisteredTerminal(ex))
+            catch (SqlException ex) when (RequiresTerminalRegistration(ex))
             {
                 if (!canAccessDashboard)
                 {
@@ -257,9 +260,11 @@ namespace PointOfSale.UI.ViewModels.Security
             Application.Current.Windows.OfType<LoginView>().FirstOrDefault()?.Close();
         }
 
-        private static bool IsUnregisteredTerminal(SqlException ex)
+        private static bool RequiresTerminalRegistration(SqlException ex)
         {
-            return ex.Message.IndexOf("Unregistered Terminal", StringComparison.OrdinalIgnoreCase) >= 0;
+            return ex.Number == 51012 ||
+                   ex.Number == 51013 ||
+                   ex.Message.IndexOf("Unregistered Terminal", StringComparison.OrdinalIgnoreCase) >= 0;
         }
         #endregion
 

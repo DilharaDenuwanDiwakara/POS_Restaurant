@@ -213,53 +213,6 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
             }
         }
 
-        public async Task<List<OpeningStockItemModel>> GetOpeningStockItemsAsync(int locationId)
-        {
-            var items = new List<OpeningStockItemModel>();
-
-            try
-            {
-                using (var connection = GetConnection())
-                using (var command = connection.CreateCommand())
-                {
-                    command.CommandType = CommandType.Text;
-                    command.CommandText = @"
-SELECT
-    p.Id AS ProductId,
-    p.Name AS ProductName,
-    uom.Code AS UOM,
-    ISNULL(SUM(ls.AvailableQuantity), 0) AS CurrentStock,
-    ISNULL(p.StandardCost, 0) AS UnitCost
-FROM [Inventory].[Product] p
-INNER JOIN [Inventory].[UnitMeasure] uom ON uom.Id = p.UnitMeasureId
-LEFT JOIN [Inventory].[LocationStock] ls
-    ON ls.ProductId = p.Id
-   AND ls.LocationId = @LocationId
-WHERE p.IsActive = 1
-GROUP BY p.Id, p.Name, uom.Code, p.StandardCost
-ORDER BY p.Name;";
-
-                    command.Parameters.Add("@LocationId", SqlDbType.Int).Value = locationId;
-
-                    await connection.OpenAsync();
-
-                    using (var reader = await command.ExecuteReaderAsync())
-                    {
-                        while (await reader.ReadAsync())
-                        {
-                            items.Add(MapOpeningStockItem(reader));
-                        }
-                    }
-                }
-            }
-            catch (SqlException ex)
-            {
-                throw new InvalidOperationException("A database error occurred while loading opening stock products.", ex);
-            }
-
-            return items;
-        }
-
         private DataTable CreateLinesDataTable(List<StockTransferLine> lines)
         {
             var table = new DataTable();
@@ -275,19 +228,6 @@ ORDER BY p.Name;";
             }
 
             return table;
-        }
-
-        private OpeningStockItemModel MapOpeningStockItem(IDataRecord record)
-        {
-            return new OpeningStockItemModel
-            {
-                ProductId = GetValue<int>(record, "ProductId"),
-                ProductName = GetValue<string>(record, "ProductName"),
-                DefaultUOM = GetValue<string>(record, "UOM"),
-                CurrentStock = GetValue<decimal>(record, "CurrentStock"),
-                OpeningQuantity = 0m,
-                UnitCost = GetValue<decimal>(record, "UnitCost")
-            };
         }
 
         private DataTable CreateOpeningStockDataTable(IEnumerable<OpeningStockItemModel> stockItems)
@@ -560,9 +500,9 @@ ORDER BY p.Name;";
             return report;
         }
 
-        public async Task<decimal> GetRetailItemStockAsync(int variantId, int locationId)
+        public async Task<decimal> GetRetailItemStockAsync(int branchId, int variantId, int locationId)
         {
-            if (variantId <= 0 || locationId <= 0)
+            if (branchId <= 0 || variantId <= 0 || locationId <= 0)
                 return 0m;
 
             try
@@ -572,11 +512,38 @@ ORDER BY p.Name;";
                 {
                     command.CommandType = CommandType.Text;
                     command.CommandText = @"
-                        SELECT ISNULL(SUM(ls.AvailableQuantity), 0)
-                        FROM [Inventory].[Recipe] r
-                        INNER JOIN [Inventory].[LocationStock] ls ON ls.ProductId = r.ProductId
-                        WHERE r.VariantId = @VariantId AND ls.LocationId = @LocationId;";
+                        ;WITH RecipeRequirement AS
+                        (
+                            SELECT
+                                r.ProductId,
+                                SUM(CAST([Inventory].[fnConvertQuantity](
+                                    r.ProductId,
+                                    r.UnitMeasureId,
+                                    p.UnitMeasureId,
+                                    r.QuantityRequired) AS DECIMAL(18, 6))) AS RequiredBaseQuantity
+                            FROM [Inventory].[Recipe] r
+                            INNER JOIN [Inventory].[Product] p ON p.Id = r.ProductId
+                            WHERE r.VariantId = @VariantId
+                            GROUP BY r.ProductId
+                        ),
+                        ProductStock AS
+                        (
+                            SELECT
+                                ls.ProductId,
+                                SUM(ISNULL(ls.AvailableQuantity, 0)) AS AvailableQuantity
+                            FROM [Inventory].[LocationStock] ls
+                            INNER JOIN [Inventory].[Location] l ON l.Id = ls.LocationId
+                            WHERE ls.LocationId = @LocationId
+                              AND l.BranchId = @BranchId
+                            GROUP BY ls.ProductId
+                        )
+                        SELECT CAST(ISNULL(
+                            FLOOR(MIN(ISNULL(ps.AvailableQuantity, 0) /
+                                NULLIF(rr.RequiredBaseQuantity, 0))), 0) AS DECIMAL(18, 3))
+                        FROM RecipeRequirement rr
+                        LEFT JOIN ProductStock ps ON ps.ProductId = rr.ProductId;";
 
+                    command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
                     command.Parameters.Add("@VariantId", SqlDbType.Int).Value = variantId;
                     command.Parameters.Add("@LocationId", SqlDbType.Int).Value = locationId;
 
@@ -591,7 +558,7 @@ ORDER BY p.Name;";
             }
         }
 
-        public async Task<IDictionary<int, decimal>> GetRetailItemStockByVariantAsync(IEnumerable<int> variantIds, int locationId)
+        public async Task<IDictionary<int, decimal>> GetRetailItemStockByVariantAsync(int branchId, IEnumerable<int> variantIds, int locationId)
         {
             var stocks = new Dictionary<int, decimal>();
             var ids = (variantIds ?? Enumerable.Empty<int>())
@@ -599,7 +566,7 @@ ORDER BY p.Name;";
                 .Distinct()
                 .ToList();
 
-            if (!ids.Any() || locationId <= 0)
+            if (branchId <= 0 || !ids.Any() || locationId <= 0)
                 return stocks;
 
             try
@@ -613,18 +580,44 @@ ORDER BY p.Name;";
 
                     command.CommandType = CommandType.Text;
                     command.CommandText = $@"
+                        ;WITH RecipeRequirement AS
+                        (
+                            SELECT
+                                r.VariantId,
+                                r.ProductId,
+                                SUM(CAST([Inventory].[fnConvertQuantity](
+                                    r.ProductId,
+                                    r.UnitMeasureId,
+                                    p.UnitMeasureId,
+                                    r.QuantityRequired) AS DECIMAL(18, 6))) AS RequiredBaseQuantity
+                            FROM [Inventory].[Recipe] r
+                            INNER JOIN [Inventory].[Product] p ON p.Id = r.ProductId
+                            WHERE r.VariantId IN ({string.Join(",", parameterNames)})
+                            GROUP BY r.VariantId, r.ProductId
+                        ),
+                        ProductStock AS
+                        (
+                            SELECT
+                                ls.ProductId,
+                                SUM(ISNULL(ls.AvailableQuantity, 0)) AS AvailableQuantity
+                            FROM [Inventory].[LocationStock] ls
+                            INNER JOIN [Inventory].[Location] l ON l.Id = ls.LocationId
+                            WHERE ls.LocationId = @LocationId
+                              AND l.BranchId = @BranchId
+                            GROUP BY ls.ProductId
+                        )
                         SELECT
-                            r.VariantId,
-                            ISNULL(SUM(ls.AvailableQuantity), 0) AS AvailableQuantity
-                        FROM [Inventory].[Recipe] r
-                        INNER JOIN [Inventory].[LocationStock] ls ON ls.ProductId = r.ProductId
-                        WHERE r.VariantId IN ({string.Join(",", parameterNames)})
-                          AND ls.LocationId = @LocationId
-                        GROUP BY r.VariantId;";
+                            rr.VariantId,
+                            CAST(ISNULL(FLOOR(MIN(ISNULL(ps.AvailableQuantity, 0) /
+                                NULLIF(rr.RequiredBaseQuantity, 0))), 0) AS DECIMAL(18, 3)) AS AvailableQuantity
+                        FROM RecipeRequirement rr
+                        LEFT JOIN ProductStock ps ON ps.ProductId = rr.ProductId
+                        GROUP BY rr.VariantId;";
 
                     for (var i = 0; i < ids.Count; i++)
                         command.Parameters.Add(parameterNames[i], SqlDbType.Int).Value = ids[i];
 
+                    command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
                     command.Parameters.Add("@LocationId", SqlDbType.Int).Value = locationId;
 
                     await connection.OpenAsync();

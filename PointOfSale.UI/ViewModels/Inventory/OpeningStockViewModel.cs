@@ -27,6 +27,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         private readonly IStockAdjustmentRepository _stockAdjustmentRepository;
         private readonly IInventoryRepository _inventoryRepository;
+        private readonly IProductRepository _productRepository;
         private readonly IExcelService _excelService;
         private readonly IUserSessionService _userSessionService;
         private readonly DispatcherTimer _draftTimer;
@@ -36,11 +37,13 @@ namespace PointOfSale.UI.ViewModels.Inventory
         public OpeningStockViewModel(
             IStockAdjustmentRepository stockAdjustmentRepository,
             IInventoryRepository inventoryRepository,
+            IProductRepository productRepository,
             IExcelService excelService,
             IUserSessionService userSessionService)
         {
             _stockAdjustmentRepository = stockAdjustmentRepository ?? throw new ArgumentNullException(nameof(stockAdjustmentRepository));
             _inventoryRepository = inventoryRepository ?? throw new ArgumentNullException(nameof(inventoryRepository));
+            _productRepository = productRepository ?? throw new ArgumentNullException(nameof(productRepository));
             _excelService = excelService ?? throw new ArgumentNullException(nameof(excelService));
             _userSessionService = userSessionService ?? throw new ArgumentNullException(nameof(userSessionService));
 
@@ -123,7 +126,20 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
                 SelectedLocation = Locations.FirstOrDefault();
 
-                var activeProducts = await _inventoryRepository.GetOpeningStockItemsAsync(SelectedLocation?.Id ?? 0);
+                var branchProducts = await _productRepository.GetProductsByBranchAsync(_userSessionService.BranchId);
+                var activeProducts = branchProducts
+                    .Where(product => product.IsActive)
+                    .Select(product => new OpeningStockItemModel
+                    {
+                        ProductId = product.ProductId,
+                        ProductName = product.ProductName,
+                        DefaultUOM = string.IsNullOrWhiteSpace(product.UnitMeasureCode)
+                            ? product.UnitMeasureName
+                            : product.UnitMeasureCode,
+                        CurrentStock = 0m,
+                        UnitCost = product.StandardCost
+                    })
+                    .ToList();
                 var draftItems = LoadDraftItems();
                 var draftByProductId = draftItems.ToDictionary(x => x.ProductId);
 
@@ -265,7 +281,10 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
             try
             {
-                var importedItems = await _excelService.ImportOpeningStockAsync(dialog.FileName, _userSessionService.UserId);
+                var importedItems = await _excelService.ImportOpeningStockAsync(
+                    dialog.FileName,
+                    _userSessionService.UserId,
+                    _userSessionService.BranchId);
                 ApplyImportedItems(importedItems);
                 SaveDraft();
 

@@ -91,6 +91,8 @@ namespace PointOfSale.UI.ViewModels.Sales
         private readonly System.Windows.Threading.DispatcherTimer _autoDiscountRefreshDebounceTimer;
         private readonly System.Windows.Threading.DispatcherTimer _productStockRefreshTimer;
         private bool _isRefreshingProductStocks;
+        private int _terminalStockLocationId;
+        private int _retailStockLocationId;
 
         public SalesViewModel(ISalesRepository salesRepository,
                               IDiscountRepository discountRepository,
@@ -262,7 +264,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         }
 
         private MenuCategory _selectedCategory;
-        private int? _teaSalesCategoryId;
+        private readonly HashSet<int> _salesCategoryIds = new HashSet<int>();
         public MenuCategory SelectedCategory
         {
             get => _selectedCategory;
@@ -879,6 +881,9 @@ namespace PointOfSale.UI.ViewModels.Sales
                 loadStep = "loading menu categories";
                 await LoadTeaSalesCategoriesAsync();
 
+                loadStep = "resolving branch stock locations";
+                await ResolveBranchStockLocationsAsync();
+
                 loadStep = "loading menu items";
                 await LoadMenuItemsAsync();
 
@@ -922,7 +927,7 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         public async Task LoadTeaSalesCategoriesAsync()
         {
-            _teaSalesCategoryId = null;
+            _salesCategoryIds.Clear();
             Categories.Clear();
             SelectedCategory = null;
             RefreshProductFilter();
@@ -931,15 +936,24 @@ namespace PointOfSale.UI.ViewModels.Sales
             {
                 var allCategories = (await _menuCategoryRepository.GetAllAsync()).ToList();
 
-                var teaSalesParent = allCategories.FirstOrDefault(c =>
-                    c.Name == "TEA SALES" && c.ParentId == null);
+                var allowedCategoryNames = _userSessionService.BranchId == 2
+                    ? new[] { "TEA SALES", "TEA CAFE" }
+                    : new[] { "TEA SALES" };
 
-                if (teaSalesParent != null)
+                foreach (var categoryName in allowedCategoryNames)
                 {
-                    _teaSalesCategoryId = teaSalesParent.Id;
-                    Categories.Add(teaSalesParent);
-                    SelectedCategory = teaSalesParent;
+                    var category = allCategories.FirstOrDefault(c =>
+                        c.ParentId == null &&
+                        string.Equals(c.Name, categoryName, StringComparison.OrdinalIgnoreCase));
+
+                    if (category == null)
+                        continue;
+
+                    _salesCategoryIds.Add(category.Id);
+                    Categories.Add(category);
                 }
+
+                SelectedCategory = Categories.FirstOrDefault();
             }
             catch (Exception ex)
             {
@@ -1025,26 +1039,31 @@ namespace PointOfSale.UI.ViewModels.Sales
             if (Products == null || !Products.Any())
                 return;
 
-            var stockLocationId = GetPositiveAppSetting(RetailStockLocationIdSettingName);
-            if (stockLocationId <= 0)
-                return;
-
-            var retailProducts = Products
-                .Where(IsRetailItem)
+            var productsByLocation = Products
+                .GroupBy(ResolveStockLocationId)
                 .ToList();
 
-            if (!retailProducts.Any())
-                return;
-
-            var stockByVariant = await _inventoryRepository.GetRetailItemStockByVariantAsync(
-                retailProducts.Select(x => x.VariantId),
-                stockLocationId);
-
-            foreach (var product in retailProducts)
+            foreach (var locationGroup in productsByLocation)
             {
-                product.AvailableQuantity = stockByVariant.TryGetValue(product.VariantId, out var quantity)
-                    ? quantity
-                    : 0m;
+                if (locationGroup.Key <= 0)
+                {
+                    foreach (var product in locationGroup)
+                        product.AvailableQuantity = 0m;
+
+                    continue;
+                }
+
+                var stockByVariant = await _inventoryRepository.GetRetailItemStockByVariantAsync(
+                    _userSessionService.BranchId,
+                    locationGroup.Select(product => product.VariantId),
+                    locationGroup.Key);
+
+                foreach (var product in locationGroup)
+                {
+                    product.AvailableQuantity = stockByVariant.TryGetValue(product.VariantId, out var quantity)
+                        ? quantity
+                        : 0m;
+                }
             }
         }
         #endregion
@@ -1076,6 +1095,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 SelectedProduct = productToAdd;
 
             decimal qtyToAdd = Quantity > 0 ? Quantity : 1;
+            decimal maxStock = decimal.MaxValue;
 
             if (IsRetailItem(productToAdd))
             {
@@ -1086,7 +1106,11 @@ namespace PointOfSale.UI.ViewModels.Sales
                     return;
                 }
 
-                var availableStock = await _inventoryRepository.GetRetailItemStockAsync(productToAdd.VariantId, stockLocationId);
+                var availableStock = await _inventoryRepository.GetRetailItemStockAsync(
+                    _userSessionService.BranchId,
+                    productToAdd.VariantId,
+                    stockLocationId);
+                maxStock = availableStock;
                 var currentCartQty = CartItems
                     .Where(x =>
                         !x.IsAutoGeneratedPromotionLine &&
@@ -1124,8 +1148,6 @@ namespace PointOfSale.UI.ViewModels.Sales
             }
             else
             {
-                decimal maxStock = decimal.MaxValue;
-
                 var baseDiscountPerUnit = IsProductExcludedFromActiveCategoryDiscount(productToAdd)
                     ? 0m
                     : Math.Max(0, productToAdd.DiscountAmount ?? 0);
@@ -1172,14 +1194,33 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private int ResolveStockLocationId(MenuVariantDto product)
         {
-            if (IsRetailItem(product))
-            {
-                var retailStockLocationId = GetPositiveAppSetting(RetailStockLocationIdSettingName);
-                if (retailStockLocationId > 0)
-                    return retailStockLocationId;
-            }
+            return IsRetailItem(product)
+                ? _retailStockLocationId
+                : _terminalStockLocationId;
+        }
 
-            return GetPositiveAppSetting(TerminalLocationIdSettingName);
+        private async Task ResolveBranchStockLocationsAsync()
+        {
+            var branchId = _userSessionService.BranchId;
+            var branchLocations = (await _inventoryRepository.GetLocationsByBranchAsync(branchId))
+                .Where(location => location != null && location.Id > 0)
+                .OrderBy(location => location.Id)
+                .ToList();
+
+            if (!branchLocations.Any())
+                throw new InvalidOperationException($"No inventory location is configured for BranchId {branchId}.");
+
+            var defaultLocationId = branchLocations[0].Id;
+            var configuredTerminalLocationId = GetPositiveAppSetting(TerminalLocationIdSettingName);
+            var configuredRetailLocationId = GetPositiveAppSetting(RetailStockLocationIdSettingName);
+
+            _terminalStockLocationId = branchLocations.Any(location => location.Id == configuredTerminalLocationId)
+                ? configuredTerminalLocationId
+                : defaultLocationId;
+
+            _retailStockLocationId = branchLocations.Any(location => location.Id == configuredRetailLocationId)
+                ? configuredRetailLocationId
+                : defaultLocationId;
         }
 
         private static int GetPositiveAppSetting(string key)
@@ -1435,9 +1476,8 @@ namespace PointOfSale.UI.ViewModels.Sales
             var product = item as MenuVariantDto;
             if (product == null) return false;
 
-            // Restrict the Sales menu even when the category selection is cleared.
-            if (!_teaSalesCategoryId.HasValue ||
-                product.MenuCategoryId != _teaSalesCategoryId.Value)
+            // Restrict the Sales menu to the categories allowed for the current branch.
+            if (!_salesCategoryIds.Contains(product.MenuCategoryId))
             {
                 return false;
             }
@@ -1468,10 +1508,10 @@ namespace PointOfSale.UI.ViewModels.Sales
             _productFilterDebounceTimer?.Stop();
             RefreshProductFilter();
 
-            // Sales menu scans must stay within the TEA SALES category.
+            // Sales menu scans must stay within the categories allowed for the current branch.
             _productByCode.TryGetValue(term, out var exactMatch);
             if (exactMatch != null &&
-                (!_teaSalesCategoryId.HasValue || exactMatch.MenuCategoryId != _teaSalesCategoryId.Value))
+                !_salesCategoryIds.Contains(exactMatch.MenuCategoryId))
             {
                 exactMatch = null;
             }
@@ -3208,6 +3248,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 var reconciliation = await _shiftRepository.CloseShiftAsync(
                     CurrentUser.CurrentShiftId.Value,
                     CurrentUser.UserId,
+                    CurrentUser.BranchId,
                     closeShiftDialogViewModel.PhysicalCash);
 
                 MessageBox.Show(

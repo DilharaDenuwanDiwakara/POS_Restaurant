@@ -10,7 +10,7 @@ namespace PointOfSale.Core.Interfaces.Services
 {
     public interface IExcelService
     {
-        Task<List<OpeningStockItemDto>> ImportOpeningStockAsync(string filePath, int userId);
+        Task<List<OpeningStockItemDto>> ImportOpeningStockAsync(string filePath, int userId, int branchId);
 
         void ExportSuppliers(IEnumerable<Supplier> suppliers, string filePath);
 

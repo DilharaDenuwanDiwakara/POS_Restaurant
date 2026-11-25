@@ -370,7 +370,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
                 var stations = await _stationRepository.GetAllAsync(branchId);
                 var locations = await _inventoryRepository.GetLocationsByBranchAsync(branchId);
-                var products = await _productRepository.GetAllAsync();
+                var products = await _productRepository.GetProductsByBranchAsync(branchId);
                 var menuItems = await _menuItemRepository.GetAllVariantsForSalesAsync();
                 var accounts = await _accountingRepository.GetAccountsAsync();
                 var accountMappings = await _accountMappingRepository.GetSystemAccountMappingsAsync();

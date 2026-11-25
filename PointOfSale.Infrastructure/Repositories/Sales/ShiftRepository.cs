@@ -36,7 +36,7 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
             return null;
         }
 
-        public async Task<TillShiftStatusDto> CheckActiveShiftAsync(string machineName, int userId)
+        public async Task<TillShiftStatusDto> CheckActiveShiftAsync(string machineName, int userId, int branchId)
         {
             if (string.IsNullOrWhiteSpace(machineName))
             {
@@ -48,6 +48,7 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
             {
                 command.Parameters.Add("@MachineName", SqlDbType.NVarChar, 100).Value = machineName.Trim();
                 command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
 
                 await connection.OpenAsync();
 
@@ -239,13 +240,14 @@ ORDER BY {(hasId ? "[Id] DESC" : "[ShiftId] DESC")};";
             }
         }
 
-        public async Task<ShiftReconciliationDto> CloseShiftAsync(int shiftId, int userId, decimal physicalCashDrop)
+        public async Task<ShiftReconciliationDto> CloseShiftAsync(int shiftId, int userId, int branchId, decimal physicalCashDrop)
         {
             using (var connection = GetConnection())
             using (var command = CreateCommand(connection, "[Sales].[uspCloseShift]"))
             {
                 command.Parameters.Add("@ShiftId", SqlDbType.Int).Value = shiftId;
                 command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
                 command.Parameters.Add("@PhysicalCashDrop", SqlDbType.Decimal).Value = physicalCashDrop;
                 command.Parameters["@PhysicalCashDrop"].Precision = 18;
                 command.Parameters["@PhysicalCashDrop"].Scale = 2;
@@ -264,9 +266,9 @@ ORDER BY {(hasId ? "[Id] DESC" : "[ShiftId] DESC")};";
             return null;
         }
 
-        public Task<ShiftReconciliationDto> CloseShiftAndGenerateZReportAsync(int shiftId, int userId, decimal physicalCash)
+        public Task<ShiftReconciliationDto> CloseShiftAndGenerateZReportAsync(int shiftId, int userId, int branchId, decimal physicalCash)
         {
-            return CloseShiftAsync(shiftId, userId, physicalCash);
+            return CloseShiftAsync(shiftId, userId, branchId, physicalCash);
         }
 
         public DataSet GetZReportDataSet(int shiftId)

@@ -244,7 +244,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
                 IsBusy = true;
                 var branchId = _userSessionService.BranchId;
                 var locationsTask = _inventoryRepository.GetLocationsByBranchAsync(branchId);
-                var productsTask = _productRepository.GetAllAsync();
+                var productsTask = _productRepository.GetProductsByBranchAsync(branchId);
                 await Task.WhenAll(locationsTask, productsTask);
                 var locations = (await locationsTask).ToList();
                 var products = (await productsTask).ToList();

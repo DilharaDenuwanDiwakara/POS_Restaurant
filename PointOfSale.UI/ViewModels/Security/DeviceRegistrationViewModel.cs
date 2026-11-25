@@ -91,7 +91,7 @@ namespace PointOfSale.UI.ViewModels.Security
         {
             SetMachineName(machineName);
             BranchId = branchId;
-            RegisterCode = "REG-01";
+            RegisterCode = $"REG-B{branchId}-01";
             RegisterName = "Ground Floor Cashier";
         }
 

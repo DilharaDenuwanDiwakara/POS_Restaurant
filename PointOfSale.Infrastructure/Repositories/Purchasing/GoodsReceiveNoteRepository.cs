@@ -67,7 +67,7 @@ namespace PointOfSale.Infrastructure.Repositories.Purchasing
             }
         }
 
-        public async Task<IEnumerable<GoodsReceiveNote>> GetAllAsync(int? supplierId, DateTime? dateFrom, DateTime? dateTo)
+        public async Task<IEnumerable<GoodsReceiveNote>> GetAllAsync(int branchId, int? supplierId, DateTime? dateFrom, DateTime? dateTo)
         {
             var receiveNotes = new List<GoodsReceiveNote>();
 
@@ -76,6 +76,7 @@ namespace PointOfSale.Infrastructure.Repositories.Purchasing
                 using (var connection = GetConnection())
                 using (var command = CreateCommand(connection, "[Purchasing].[uspGetAllGoodsReceiveNotes]"))
                 {
+                    command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
                     command.Parameters.AddWithValue("@SupplierID", (object)supplierId ?? DBNull.Value);
                     command.Parameters.AddWithValue("@DateFrom", (object)dateFrom ?? DBNull.Value);
                     command.Parameters.AddWithValue("@DateTo", (object)dateTo ?? DBNull.Value);
@@ -127,7 +128,7 @@ namespace PointOfSale.Infrastructure.Repositories.Purchasing
                 // Fallback path for environments where the approval SP is not deployed yet.
                 if (ex.Number == 2812) // Could not find stored procedure
                 {
-                    var existingItems = await GetAllAsync(supplierId, dateFrom, dateTo);
+                    var existingItems = await GetAllAsync(branchId, supplierId, dateFrom, dateTo);
                     return existingItems.Where(x =>
                         string.Equals(x.Status, GoodsReceiveNoteStatus.PENDING_APPROVAL.ToString(), StringComparison.OrdinalIgnoreCase));
                 }

@@ -488,7 +488,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
         {
             try
             {
-                var prods = await _productRepository.GetAllAsync();
+                var prods = await _productRepository.GetProductsByBranchAsync(_sessionService.BranchId);
                 Application.Current.Dispatcher.Invoke(() =>
                 {
                     Products.Clear();

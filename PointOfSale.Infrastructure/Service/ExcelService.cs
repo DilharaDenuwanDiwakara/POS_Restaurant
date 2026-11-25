@@ -27,14 +27,14 @@ namespace PointOfSale.Infrastructure.Service
         }
 
         #region Public
-        public async Task<List<OpeningStockItemDto>> ImportOpeningStockAsync(string filePath, int userId)
+        public async Task<List<OpeningStockItemDto>> ImportOpeningStockAsync(string filePath, int userId, int branchId)
         {
             EnsureFileSizeIsAllowed(filePath);
             EnsureFileIsNotLocked(filePath);
 
             var stockItems = new List<OpeningStockItemDto>();
             var errors = new List<string>();
-            var activeProducts = (await _productRepository.GetAllAsync())
+            var activeProducts = (await _productRepository.GetProductsByBranchAsync(branchId))
                 .Where(p => p.IsActive && !string.IsNullOrWhiteSpace(p.ProductCode))
                 .GroupBy(p => p.ProductCode.Trim(), StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);

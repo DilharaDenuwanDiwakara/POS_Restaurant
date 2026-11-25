@@ -13,7 +13,7 @@ namespace PointOfSale.Core.Interfaces.Repositories.Purchasing
         Task<int> SubmitDraftPurchaseOrderAsync(GoodPurchaseNote header, IEnumerable<GoodsPurchaseNoteLine> lines);
         Task<IEnumerable<GoodPurchaseNote>> GetAllAsync(int branchId, int? supplierId, DateTime? dateFrom, DateTime? dateTo);
 
-        Task<IEnumerable<GoodPurchaseNote>> GetPendingReceiptPOsAsync();
+        Task<IEnumerable<GoodPurchaseNote>> GetPendingReceiptPOsAsync(int branchId);
         Task<IEnumerable<GoodsPurchaseNoteLine>> GetPOLinesAsync(long purchaseNoteId);
         Task<IEnumerable<GoodsPurchaseNoteLine>> GetPendingPOLinesForGRNAsync(long purchaseNoteId);
         Task<DataTable> GetPurchaseOrderReportDataAsync(long purchaseNoteId);

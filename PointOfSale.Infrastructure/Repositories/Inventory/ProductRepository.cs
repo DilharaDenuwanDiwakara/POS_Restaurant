@@ -87,6 +87,30 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
             }
             return products;
         }
+        public async Task<IEnumerable<Product>> GetProductsByBranchAsync(int branchId)
+        {
+            if (branchId <= 0)
+                throw new ArgumentOutOfRangeException(nameof(branchId), "A valid branch is required.");
+
+            var products = new List<Product>();
+
+            using (var connection = GetConnection())
+            using (var command = CreateCommand(connection, "[Inventory].[uspGetProductsByBranch]"))
+            {
+                command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
+
+                await connection.OpenAsync();
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        products.Add(MapProduct(reader));
+                    }
+                }
+            }
+
+            return products;
+        }
         public async Task<IEnumerable<ItemTypeModel>> GetItemTypesAsync()
         {
             var itemTypes = new List<ItemTypeModel>();
@@ -139,9 +163,11 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
                 return products;
             }
         }
-        public async Task<IEnumerable<Product>> SearchProductWithFilterAsync(int locationId, string searchTerm, int? categoryId = null, int? itemTypeId = null)
+        public async Task<IEnumerable<Product>> SearchProductWithFilterAsync(int branchId, int locationId, string searchTerm, int? categoryId = null, int? itemTypeId = null)
         {
             var products = new List<Product>();
+            var allowedProductIds = new HashSet<int>(
+                (await GetProductsByBranchAsync(branchId)).Select(product => product.ProductId));
 
             using (var connection = GetConnection())
             {
@@ -168,7 +194,11 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
                     {
                         while (await reader.ReadAsync())
                         {
-                            products.Add(MapProduct(reader));
+                            var product = MapProduct(reader);
+                            if (allowedProductIds.Contains(product.ProductId))
+                            {
+                                products.Add(product);
+                            }
                         }
                     }
                 }

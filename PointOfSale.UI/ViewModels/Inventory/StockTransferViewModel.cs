@@ -315,7 +315,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
         }
         private async Task LoadProducts()
         {
-            var allProducts = await _productRepository.GetAllAsync();
+            var allProducts = await _productRepository.GetProductsByBranchAsync(_sessionService.BranchId);
             Products = new ObservableCollection<Product>(allProducts);
         }
         private async Task LoadAllowedUOMsAsync(int productId)

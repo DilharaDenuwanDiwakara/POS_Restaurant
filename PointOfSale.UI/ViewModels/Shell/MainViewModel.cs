@@ -480,7 +480,10 @@ namespace PointOfSale.UI.ViewModels.Shell
             try
             {
                 var machineName = Environment.MachineName;
-                var activeTillShift = await _shiftRepository.CheckActiveShiftAsync(machineName, _userSessionService.UserId);
+                var activeTillShift = await _shiftRepository.CheckActiveShiftAsync(
+                    machineName,
+                    _userSessionService.UserId,
+                    _userSessionService.BranchId);
 
                 if (!ResolveCashierShift(activeTillShift, machineName))
                 {
