@@ -1,0 +1,209 @@
+/*
+    uspProcessItemProvisioning - multi-batch FIFO input consumption.
+
+    Change vs previous version:
+      * When @InputBatchId is NULL/0 the input quantity is now consumed FIFO (BatchId ASC) across as many
+        LocationStock batches as needed, instead of requiring ONE batch that holds the whole quantity.
+      * Input cost = weighted average of the consumed batches (Sum(qty * batch cost)).
+      * One PROVISION_OUT StockTransaction per consumed batch.
+      * ItemProvisioning.InputBatchId (single column) stores the FIRST (oldest) consumed batch.
+        Output batches inherit Supplier / GRN line from that first batch; wastage lines reference it too.
+      * If @InputBatchId is supplied explicitly, only that batch is used (must hold enough stock).
+*/
+ALTER PROCEDURE [Inventory].[uspProcessItemProvisioning]
+    @BranchId INT,
+    @LocationId INT,
+    @InputProductId INT,
+    @InputUnitId INT,
+    @InputBatchId BIGINT,
+    @InputQty DECIMAL(18,3),
+    @InputUnitCost DECIMAL(18,2),
+    @CreatedBy INT,
+    @OutputLines [Inventory].[tvpItemProvisioningLine] READONLY
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    BEGIN TRY
+        BEGIN TRANSACTION;
+
+        -- 1. Check if Cost Allocation equals 100%
+        IF (SELECT ISNULL(SUM(CostAllocationPercentage), 0) FROM @OutputLines WHERE IsWastage = 0) <> 100.00
+            THROW 50001, 'Cost Allocation Percentages for usable items must equal 100.', 1;
+
+        -- 2. Resolve Base Units for Input Product
+        DECLARE @InputBaseUnitId INT;
+        SELECT @InputBaseUnitId = UnitMeasureId FROM [Inventory].[Product] WHERE Id = @InputProductId;
+
+        DECLARE @InputBaseQty DECIMAL(18,3) = [Inventory].[fnConvertQuantity](@InputProductId, @InputUnitId, @InputBaseUnitId, @InputQty);
+
+        -- 3. ALLOCATE INPUT QUANTITY ACROSS BATCHES (FIFO) - rows are locked to avoid concurrent over-consumption
+        DECLARE @Consumed TABLE
+        (
+            BatchId BIGINT PRIMARY KEY,
+            TakeQty DECIMAL(18,3) NOT NULL,
+            UnitCost DECIMAL(18,2) NOT NULL,
+            SupplierId INT NULL,
+            GRNLineId BIGINT NULL
+        );
+
+        ;WITH Stock AS
+        (
+            SELECT ls.BatchId,
+                   ls.AvailableQuantity,
+                   SUM(ls.AvailableQuantity) OVER (ORDER BY ls.BatchId ROWS UNBOUNDED PRECEDING) - ls.AvailableQuantity AS PriorQty
+            FROM [Inventory].[LocationStock] ls WITH (UPDLOCK, HOLDLOCK)
+            WHERE ls.LocationId = @LocationId
+              AND ls.ProductId = @InputProductId
+              AND ls.AvailableQuantity > 0
+              AND (ISNULL(@InputBatchId, 0) = 0 OR ls.BatchId = @InputBatchId)
+        ),
+        Alloc AS
+        (
+            SELECT BatchId,
+                   CAST(CASE WHEN PriorQty >= @InputBaseQty THEN 0
+                             WHEN PriorQty + AvailableQuantity > @InputBaseQty THEN @InputBaseQty - PriorQty
+                             ELSE AvailableQuantity END AS DECIMAL(18,3)) AS TakeQty
+            FROM Stock
+        )
+        INSERT INTO @Consumed (BatchId, TakeQty, UnitCost, SupplierId, GRNLineId)
+        SELECT a.BatchId, a.TakeQty, pb.CostPrice, pb.SupplierId, pb.GoodsReceiveNoteLineId
+        FROM Alloc a
+        INNER JOIN [Inventory].[ProductBatch] pb ON pb.Id = a.BatchId
+        WHERE a.TakeQty > 0;
+
+        IF ISNULL((SELECT SUM(TakeQty) FROM @Consumed), 0) < @InputBaseQty
+            THROW 50002, 'Insufficient stock in the selected location to process this quantity.', 1;
+
+        -- First (oldest) consumed batch is the representative batch for header / inherited data
+        DECLARE @InputSupplierId INT, @InputGRNLineId BIGINT;
+        SELECT TOP 1 @InputBatchId = BatchId, @InputSupplierId = SupplierId, @InputGRNLineId = GRNLineId
+        FROM @Consumed ORDER BY BatchId ASC;
+
+        -- 4. Weighted input cost
+        DECLARE @TotalInputCost DECIMAL(18,2) = (SELECT SUM(TakeQty * UnitCost) FROM @Consumed);
+        SET @InputUnitCost = CAST(@TotalInputCost / NULLIF(@InputBaseQty, 0) AS DECIMAL(18,2));
+
+        -- 5. Generate Document Number
+        DECLARE @DocNumber NVARCHAR(50);
+        EXEC [System].[uspGetNextCode] @BranchId = @BranchId, @Prefix = 'PROV', @FormattedCode = @DocNumber OUTPUT;
+
+        -- 6. Insert Header
+        DECLARE @ProvisioningId BIGINT;
+        INSERT INTO [Inventory].[ItemProvisioning]
+        ([BranchId], [ProvisionNumber], [LocationId], [InputProductId], [InputUnitId], [InputBatchId], [InputQty], [InputUnitCost], [CreatedBy], [CreatedDate])
+        VALUES (@BranchId, @DocNumber, @LocationId, @InputProductId, @InputUnitId, @InputBatchId, @InputQty, @InputUnitCost, @CreatedBy, GETDATE());
+
+        SET @ProvisioningId = SCOPE_IDENTITY();
+
+        -- 7. DEDUCT INPUT ITEM (per consumed batch)
+        UPDATE ls
+        SET ls.[AvailableQuantity] = ls.[AvailableQuantity] - c.TakeQty
+        FROM [Inventory].[LocationStock] ls
+        INNER JOIN @Consumed c ON c.BatchId = ls.BatchId
+        WHERE ls.[LocationId] = @LocationId AND ls.[ProductId] = @InputProductId;
+
+        INSERT INTO [Inventory].[StockTransaction]
+        ([BranchId], [LocationId], [ProductId], [BatchId], [TransactionType], [ReferenceId], [DocumentNumber], [Quantity], [UnitCost], [TransactionDate], [CreatedBy])
+        SELECT @BranchId, @LocationId, @InputProductId, c.BatchId, 'PROVISION_OUT', @ProvisioningId, @DocNumber, c.TakeQty * -1, c.UnitCost, GETDATE(), @CreatedBy
+        FROM @Consumed c;
+
+        DECLARE @InsertedBatches TABLE (BatchId BIGINT, ProductId INT, Quantity DECIMAL(18,3), UnitCost DECIMAL(18,2));
+
+        -- 8. PROCESS OUTPUT LINES USING CURSOR
+        DECLARE @OutProductId INT, @OutUnitId INT, @OutQty DECIMAL(18,3), @CostAlloc DECIMAL(5,2), @IsWastage BIT;
+        DECLARE @OutBaseUnitId INT, @OutBaseQty DECIMAL(18,3), @CalculatedBaseUnitCost DECIMAL(18,2), @NewBatchId BIGINT;
+        DECLARE @WastageId BIGINT = NULL, @WastageNumber NVARCHAR(50) = NULL;
+
+        DECLARE LineCursor CURSOR LOCAL FAST_FORWARD FOR
+            SELECT OutputProductId, OutputUnitId, OutputQty, CostAllocationPercentage, IsWastage FROM @OutputLines;
+
+        OPEN LineCursor;
+        FETCH NEXT FROM LineCursor INTO @OutProductId, @OutUnitId, @OutQty, @CostAlloc, @IsWastage;
+
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            SELECT @OutBaseUnitId = UnitMeasureId FROM [Inventory].[Product] WHERE Id = @OutProductId;
+            SET @OutBaseQty = [Inventory].[fnConvertQuantity](@OutProductId, @OutUnitId, @OutBaseUnitId, @OutQty);
+
+            IF @IsWastage = 0
+            BEGIN
+                SET @CalculatedBaseUnitCost = (@TotalInputCost * (@CostAlloc / 100.0)) / NULLIF(@OutBaseQty, 0);
+
+                INSERT INTO [Inventory].[ProductBatch] (GoodsReceiveNoteLineId, ProductId, SupplierId, ReceivedQuantity, CostPrice, SellingPrice, ReceivedDate, CreatedBy)
+                VALUES (@InputGRNLineId, @OutProductId, @InputSupplierId, @OutBaseQty, @CalculatedBaseUnitCost, 0, GETDATE(), @CreatedBy);
+
+                SET @NewBatchId = SCOPE_IDENTITY();
+                INSERT INTO @InsertedBatches (BatchId, ProductId, Quantity, UnitCost) VALUES (@NewBatchId, @OutProductId, @OutBaseQty, @CalculatedBaseUnitCost);
+
+                MERGE [Inventory].[LocationStock] AS target
+                USING (SELECT @LocationId AS LocId, @OutProductId AS ProdId, @NewBatchId AS BatId) AS source
+                ON (target.LocationId = source.LocId AND target.ProductId = source.ProdId AND target.BatchId = source.BatId)
+                WHEN MATCHED THEN
+                    UPDATE SET target.AvailableQuantity = target.AvailableQuantity + @OutBaseQty
+                WHEN NOT MATCHED THEN
+                    INSERT (LocationId, ProductId, BatchId, AvailableQuantity) VALUES (@LocationId, @OutProductId, @NewBatchId, @OutBaseQty);
+
+                INSERT INTO [Inventory].[StockTransaction]
+                ([BranchId], [LocationId], [ProductId], [BatchId], [TransactionType], [ReferenceId], [DocumentNumber], [Quantity], [UnitCost], [TransactionDate], [CreatedBy])
+                VALUES (@BranchId, @LocationId, @OutProductId, @NewBatchId, 'PROVISION_IN', @ProvisioningId, @DocNumber, @OutBaseQty, @CalculatedBaseUnitCost, GETDATE(), @CreatedBy);
+            END
+            ELSE
+            BEGIN
+                SET @CalculatedBaseUnitCost = 0;
+
+                IF @WastageId IS NULL
+                BEGIN
+                    EXEC [System].[uspGetNextCode] @BranchId = @BranchId, @Prefix = 'WST', @FormattedCode = @WastageNumber OUTPUT;
+                    INSERT INTO [Inventory].[Wastage] ([BranchId], [LocationId], [WastageNumber], [WastageDate], [Note], [Status], [CreatedBy], [CreatedDate])
+                    VALUES (@BranchId, @LocationId, @WastageNumber, GETDATE(), 'Auto-generated from Provisioning: ' + @DocNumber, 'COMPLETED', @CreatedBy, GETDATE());
+                    SET @WastageId = SCOPE_IDENTITY();
+                END
+
+                INSERT INTO [Inventory].[WastageLine] ([WastageId], [ProductId], [BatchId], [WastageReasonId], [Quantity], [UnitCost])
+                VALUES (@WastageId, @OutProductId, @InputBatchId, 1, @OutBaseQty, 0);
+            END
+
+            INSERT INTO [Inventory].[ItemProvisioningLine]
+            ([ProvisioningId], [OutputProductId], [OutputUnitId], [OutputQty], [CostAllocationPercentage], [CalculatedUnitCost], [IsWastage])
+            VALUES (@ProvisioningId, @OutProductId, @OutUnitId, @OutQty, @CostAlloc, @CalculatedBaseUnitCost, @IsWastage);
+
+            FETCH NEXT FROM LineCursor INTO @OutProductId, @OutUnitId, @OutQty, @CostAlloc, @IsWastage;
+        END
+
+        CLOSE LineCursor;
+        DEALLOCATE LineCursor;
+
+        -- 9. ENTERPRISE WAC CALCULATION FOR NEW ITEMS
+        IF EXISTS (SELECT 1 FROM @InsertedBatches)
+        BEGIN
+            ;WITH AggregatedNewBatches AS (
+                SELECT ProductId, SUM(Quantity) AS TotalNewQty, SUM(Quantity * UnitCost) AS TotalNewValue
+                FROM @InsertedBatches GROUP BY ProductId
+            ),
+            ProductWAC AS (
+                SELECT A.ProductId, A.TotalNewQty, A.TotalNewValue, P.StandardCost AS OldCost,
+                    ISNULL((SELECT SUM(LS.AvailableQuantity) FROM [Inventory].[LocationStock] LS WHERE LS.ProductId = A.ProductId AND LS.BatchId NOT IN (SELECT BatchId FROM @InsertedBatches)), 0) AS OldQty
+                FROM AggregatedNewBatches A INNER JOIN [Inventory].[Product] P ON P.Id = A.ProductId
+            )
+            UPDATE P
+            SET P.StandardCost =
+                CASE
+                    WHEN W.TotalNewQty = 0 THEN P.StandardCost
+                    WHEN W.OldQty <= 0 THEN W.TotalNewValue / W.TotalNewQty
+                    ELSE ((W.OldQty * W.OldCost) + W.TotalNewValue) / NULLIF((W.OldQty + W.TotalNewQty), 0)
+                END,
+                P.UpdatedBy = @CreatedBy, P.UpdatedDate = DATEADD(MINUTE, 330, GETUTCDATE())
+            FROM [Inventory].[Product] P INNER JOIN ProductWAC W ON P.Id = W.ProductId;
+        END
+
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
+        DECLARE @ErrorNumber INT = ERROR_NUMBER(), @ErrorProcedure NVARCHAR(128) = ERROR_PROCEDURE(), @ErrorLine INT = ERROR_LINE(), @ErrorMessage NVARCHAR(MAX) = ERROR_MESSAGE();
+        EXEC [Logging].[uspLogError] @ErrorNumber, @ErrorProcedure, @ErrorLine, @ErrorMessage;
+        THROW;
+    END CATCH
+END

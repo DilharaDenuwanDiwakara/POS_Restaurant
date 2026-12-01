@@ -22,7 +22,10 @@ namespace PointOfSale.UI.ViewModels.Inventory
         private readonly IUnitMeasureRepository _unitMeasureRepository;
         private readonly IUOMConversionService _uomConversionService;
         private readonly IUserSessionService _userSessionService;
+        private readonly IStockAdjustmentRepository _stockAdjustmentRepository;
 
+        private int _availabilityRequestVersion;
+        private decimal _selectedProductAvailableQuantity;
         private Location _selectedLocation;
         private Product _selectedInputProduct;
         private ProductUnitMeasureOption _selectedUOM;
@@ -41,8 +44,10 @@ namespace PointOfSale.UI.ViewModels.Inventory
             IProductRepository productRepository,
             IUnitMeasureRepository unitMeasureRepository,
             IUOMConversionService uomConversionService,
-            IUserSessionService userSessionService)
+            IUserSessionService userSessionService,
+            IStockAdjustmentRepository stockAdjustmentRepository)
         {
+            _stockAdjustmentRepository = stockAdjustmentRepository ?? throw new ArgumentNullException(nameof(stockAdjustmentRepository));
             _inventoryRepository = inventoryRepository ?? throw new ArgumentNullException(nameof(inventoryRepository));
             _productRepository = productRepository ?? throw new ArgumentNullException(nameof(productRepository));
             _unitMeasureRepository = unitMeasureRepository ?? throw new ArgumentNullException(nameof(unitMeasureRepository));
@@ -91,9 +96,20 @@ namespace PointOfSale.UI.ViewModels.Inventory
                 {
                     SelectedLocationId = value?.Id ?? 0;
                     OnPropertyChanged(nameof(SelectedLocationId));
+                    _ = RefreshSelectedProductAvailableQuantityAsync();
                     RaiseCommandStates();
                 }
             }
+        }
+
+        /// <summary>
+        /// Available stock (base unit) of the selected input product in the selected location,
+        /// read from Inventory.LocationStock.
+        /// </summary>
+        public decimal SelectedProductAvailableQuantity
+        {
+            get => _selectedProductAvailableQuantity;
+            private set => SetProperty(ref _selectedProductAvailableQuantity, value);
         }
 
         public DateTime FilterFromDate
@@ -132,6 +148,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
                     }
 
                     CalculateTotalInputCost();
+                    _ = RefreshSelectedProductAvailableQuantityAsync();
 
                     RaiseCommandStates();
                 }
@@ -284,10 +301,16 @@ namespace PointOfSale.UI.ViewModels.Inventory
         {
             try
             {
-                if (SelectedInputProduct != null && InputQty > SelectedInputProduct.AvailableQuantity)
+                await RefreshSelectedProductAvailableQuantityAsync();
+
+                if (SelectedInputProduct != null && SelectedUOM != null)
                 {
-                    ShowErrorMessage($"Cannot provision {InputQty:N3}. Only {SelectedInputProduct.AvailableQuantity:N3} available.");
-                    return;
+                    var requiredBaseQty = CalculateBaseQuantity(InputQty, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply);
+                    if (requiredBaseQty > SelectedProductAvailableQuantity)
+                    {
+                        ShowErrorMessage($"Cannot provision {InputQty:N3} {SelectedUOM.DisplayName}. Only {SelectedProductAvailableQuantity:N3} available in {SelectedLocation?.Name} (base unit).");
+                        return;
+                    }
                 }
 
                 await _inventoryRepository.ProcessItemProvisioningAsync(
@@ -307,6 +330,36 @@ namespace PointOfSale.UI.ViewModels.Inventory
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Provisioning", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task RefreshSelectedProductAvailableQuantityAsync()
+        {
+            var requestVersion = ++_availabilityRequestVersion;
+            var productId = SelectedInputProduct?.ProductId ?? 0;
+
+            if (SelectedLocationId <= 0 || productId <= 0)
+            {
+                SelectedProductAvailableQuantity = 0m;
+                return;
+            }
+
+            try
+            {
+                // Shared SP: [Inventory].[uspGetAvailableQuantityByProduct] (same one Batch Production uses)
+                var quantities = await _stockAdjustmentRepository.GetAvailableQty(SelectedLocationId, productId);
+                if (requestVersion == _availabilityRequestVersion)
+                {
+                    SelectedProductAvailableQuantity = quantities.FirstOrDefault()?.Quantity ?? 0m;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (requestVersion == _availabilityRequestVersion)
+                {
+                    SelectedProductAvailableQuantity = 0m;
+                    ErrorMessage = "Failed to load available stock: " + ex.Message;
+                }
             }
         }
 

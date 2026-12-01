@@ -67,7 +67,7 @@
                                 <TextBox Text="{Binding InputQty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N3}"
                                          Style="{StaticResource TextBoxStyle}"/>
                                 <TextBlock Foreground="Gray"
-                                           Text="{Binding SelectedInputProduct.AvailableQuantity, StringFormat='Available Stock: {0:N3}'}"/>
+                                           Text="{Binding SelectedProductAvailableQuantity, StringFormat='Available Stock: {0:N3}'}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="4" Margin="0,0,8,0">
