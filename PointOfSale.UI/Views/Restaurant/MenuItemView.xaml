@@ -271,9 +271,9 @@
                                               Style="{StaticResource DataGridStyle}" Margin="0,4,0,0">
                                         
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
-                                            <DataGridTextColumn Header="Portion" Binding="{Binding PortionSize}" Width="*"/>
-                                            <DataGridTextColumn Header="Price" Binding="{Binding Price, StringFormat='Rs. {0:N2}'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
+                                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" IsReadOnly="True" Width="*"/>
+                                            <DataGridTextColumn Header="Portion" Binding="{Binding PortionSize}" IsReadOnly="True" Width="*"/>
+                                            <DataGridTextColumn Header="Price" Binding="{Binding Price, StringFormat='Rs. {0:N2}'}" IsReadOnly="True" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <StaticResource ResourceKey="Style.View.MenuItemView.TextBlock.01" />
                                                 </DataGridTextColumn.ElementStyle>
@@ -377,25 +377,25 @@
                                               Style="{StaticResource DataGridStyle}" Margin="0,4,0,0">
 
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Ingredient" Binding="{Binding ProductName}" Width="2*"/>
-                                            <DataGridTextColumn Header="Qty" Binding="{Binding Qty, StringFormat='{}{0:N3}'}" Width="*"/>
-                                            <DataGridTextColumn Header="Unit" Binding="{Binding UnitName}" Width="*"/>
-                                            <DataGridTextColumn Header="Base Unit Cost" Binding="{Binding BaseUnitCost, StringFormat='Rs. {0:N2}'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
+                                            <DataGridTextColumn Header="Ingredient" Binding="{Binding ProductName}" Width="2*" IsReadOnly="True"/>
+                                            <DataGridTextColumn Header="Qty" Binding="{Binding Qty, StringFormat='{}{0:N3}'}" Width="*" IsReadOnly="True"/>
+                                            <DataGridTextColumn Header="Unit" Binding="{Binding UnitName}" Width="*" IsReadOnly="True"/>
+                                            <DataGridTextColumn Header="Base Unit Cost" Binding="{Binding BaseUnitCost, StringFormat='Rs. {0:N2}'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" IsReadOnly="True">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <StaticResource ResourceKey="Style.View.Shared.TextBlock.07" />
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="Wastage %" Binding="{Binding WastagePercentage, StringFormat='{}{0:N2}%'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
+                                            <DataGridTextColumn Header="Wastage %" Binding="{Binding WastagePercentage, StringFormat='{}{0:N2}%'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" IsReadOnly="True">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <StaticResource ResourceKey="Style.View.Shared.TextBlock.07" />
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="True Unit Cost" Binding="{Binding TrueUnitCost, StringFormat='Rs. {0:N2}'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
+                                            <DataGridTextColumn Header="True Unit Cost" Binding="{Binding TrueUnitCost, StringFormat='Rs. {0:N2}'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" IsReadOnly="True">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <StaticResource ResourceKey="Style.View.Shared.TextBlock.07" />
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
-                                            <DataGridTextColumn Header="Line Cost" Binding="{Binding LineCost, StringFormat='Rs. {0:N2}'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
+                                            <DataGridTextColumn Header="Line Cost" Binding="{Binding LineCost, StringFormat='Rs. {0:N2}'}" Width="*" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" IsReadOnly="True">
                                                 <DataGridTextColumn.ElementStyle>
                                                     <StaticResource ResourceKey="Style.View.MenuItemView.TextBlock.02" />
                                                 </DataGridTextColumn.ElementStyle>

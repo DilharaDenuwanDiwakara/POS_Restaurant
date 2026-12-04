@@ -43,6 +43,8 @@ BEGIN
         ISNULL(p.[MaxStockQuantity], 0) AS [MaxStockQuantity],
         ISNULL(p.[AdditionalStockQuantity], 0) AS [AdditionalStockQuantity],
         ISNULL(p.[WastagePercentage], 0) AS [WastagePercentage],
+        ISNULL(p.[Weight], 0) AS [Weight],
+        p.[PackSize],
         p.[CategoryId],
         p.[IsPurchasable],
         p.[IsActive],

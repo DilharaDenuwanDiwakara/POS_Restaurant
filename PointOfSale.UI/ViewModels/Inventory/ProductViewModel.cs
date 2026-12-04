@@ -302,6 +302,27 @@ namespace PointOfSale.UI.ViewModels.Inventory
             set => SetProperty(ref _wastagePercentage, value);
         }
 
+        private decimal _weight;
+        public decimal Weight
+        {
+            get => _weight;
+            set
+            {
+                if (SetProperty(ref _weight, value))
+                {
+                    ValidateWeight();
+                    RaiseCanExecuteChanged();
+                }
+            }
+        }
+
+        private string _packSize;
+        public string PackSize
+        {
+            get => _packSize;
+            set => SetProperty(ref _packSize, value);
+        }
+
         private bool _isPurchasable = true;
         public bool IsPurchasable
         {
@@ -412,6 +433,8 @@ namespace PointOfSale.UI.ViewModels.Inventory
                     SelectedProduct.MaxStockQuantity = MaxStockQuantity;
                     SelectedProduct.AdditionalStockQuantity = AdditionalStockQuantity;
                     SelectedProduct.WastagePercentage = WastagePercentage;
+                    SelectedProduct.Weight = Weight;
+                    SelectedProduct.PackSize = string.IsNullOrWhiteSpace(PackSize) ? null : PackSize.Trim();
 
                     SelectedProduct.IsPurchasable = IsPurchasable;
                     SelectedProduct.IsActive = IsActive;
@@ -437,6 +460,8 @@ namespace PointOfSale.UI.ViewModels.Inventory
                         MaxStockQuantity = MaxStockQuantity,
                         AdditionalStockQuantity = AdditionalStockQuantity,
                         WastagePercentage = WastagePercentage,
+                        Weight = Weight,
+                        PackSize = string.IsNullOrWhiteSpace(PackSize) ? null : PackSize.Trim(),
                         IsPurchasable = IsPurchasable,
                         IsActive = IsActive,
                         IsTaxApplicable = IsTaxApplicable,
@@ -598,6 +623,8 @@ namespace PointOfSale.UI.ViewModels.Inventory
             MaxStockQuantity = 0;
             AdditionalStockQuantity = 0;
             WastagePercentage = 0;
+            Weight = 0;
+            PackSize = null;
             IsPurchasable = true;
             IsActive = true;
             IsTaxApplicable = true;
@@ -635,6 +662,8 @@ namespace PointOfSale.UI.ViewModels.Inventory
                 MaxStockQuantity = SelectedProduct.MaxStockQuantity;
                 AdditionalStockQuantity = SelectedProduct.AdditionalStockQuantity;
                 WastagePercentage = SelectedProduct.WastagePercentage;
+                Weight = SelectedProduct.Weight;
+                PackSize = SelectedProduct.PackSize;
                 IsPurchasable = SelectedProduct.IsPurchasable;
                 IsActive = SelectedProduct.IsActive;
                 IsTaxApplicable = SelectedProduct.IsTaxApplicable;
@@ -770,6 +799,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
             ValidateProductName();
             ValidateUnitMeasure();
             ValidateReorderPoint();
+            ValidateWeight();
         }
 
         private void ValidateCategory()
@@ -819,6 +849,13 @@ namespace PointOfSale.UI.ViewModels.Inventory
             ClearErrors(nameof(ReorderPoint));
             if (ReorderPoint < 0)
                 AddError(nameof(ReorderPoint), "Min stock quantity cannot be negative.");
+        }
+
+        private void ValidateWeight()
+        {
+            ClearErrors(nameof(Weight));
+            if (Weight < 0)
+                AddError(nameof(Weight), "Weight cannot be negative.");
         }
         #endregion
     }

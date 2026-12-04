@@ -96,6 +96,43 @@ namespace PointOfSale.UI.Views.Inventory
             ValidatePaste(e, "^\\d*[.,]?\\d*$");
         }
 
+        private void Weight_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            if (!(sender is TextBox textBox))
+            {
+                e.Handled = true;
+                return;
+            }
+
+            var proposedText = textBox.Text.Remove(textBox.SelectionStart, textBox.SelectionLength)
+                .Insert(textBox.SelectionStart, e.Text);
+            e.Handled = !IsValidWeightText(proposedText);
+        }
+
+        private void Weight_Pasting(object sender, DataObjectPastingEventArgs e)
+        {
+            if (!(sender is TextBox textBox) || !e.DataObject.GetDataPresent(DataFormats.Text))
+            {
+                e.CancelCommand();
+                return;
+            }
+
+            var pastedText = e.DataObject.GetData(DataFormats.Text) as string;
+            var proposedText = textBox.Text.Remove(textBox.SelectionStart, textBox.SelectionLength)
+                .Insert(textBox.SelectionStart, pastedText ?? string.Empty);
+
+            if (!IsValidWeightText(proposedText))
+            {
+                e.CancelCommand();
+            }
+        }
+
+        private static bool IsValidWeightText(string text)
+        {
+            // decimal(18,3): at most 15 integer digits and 3 fractional digits.
+            return Regex.IsMatch(text ?? string.Empty, @"^\d{0,15}([.,]\d{0,3})?$");
+        }
+
         private static void ValidatePaste(DataObjectPastingEventArgs e, string pattern)
         {
             if (!e.DataObject.GetDataPresent(DataFormats.Text))

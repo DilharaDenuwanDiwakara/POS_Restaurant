@@ -20,6 +20,8 @@ namespace PointOfSale.Core.Models.Inventory
         public decimal MaxStockQuantity { get; set; }
         public decimal AdditionalStockQuantity { get; set; }
         public decimal WastagePercentage { get; set; }
+        public decimal Weight { get; set; }
+        public string PackSize { get; set; }
         public bool IsPurchasable { get; set; }
         public bool IsActive { get; set; }
         public bool IsTaxApplicable { get; set; }

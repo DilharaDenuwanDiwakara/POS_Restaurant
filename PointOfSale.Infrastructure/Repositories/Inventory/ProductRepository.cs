@@ -425,6 +425,11 @@ ORDER BY um.Name;";
             AddDecimalParameter(command, "@MaxStockQuantity", product.MaxStockQuantity);
             AddDecimalParameter(command, "@AdditionalStockQuantity", product.AdditionalStockQuantity);
             AddDecimalParameter(command, "@WastagePercentage", product.WastagePercentage);
+            AddDecimalParameter(command, "@Weight", product.Weight, 18, 3);
+            command.Parameters.Add("@PackSize", SqlDbType.NVarChar, 50).Value =
+                string.IsNullOrWhiteSpace(product.PackSize)
+                    ? (object)DBNull.Value
+                    : product.PackSize.Trim();
             command.Parameters.Add("@IsPurchasable", SqlDbType.Bit).Value = product.IsPurchasable;
             command.Parameters.Add("@IsActive", SqlDbType.Bit).Value = product.IsActive;
             command.Parameters.Add("@IsTaxApplicable", SqlDbType.Bit).Value = product.IsTaxApplicable;
@@ -436,11 +441,16 @@ ORDER BY um.Name;";
 
         }
 
-        private void AddDecimalParameter(SqlCommand command, string parameterName, decimal value)
+        private void AddDecimalParameter(
+            SqlCommand command,
+            string parameterName,
+            decimal value,
+            byte precision = 18,
+            byte scale = 4)
         {
             var parameter = command.Parameters.Add(parameterName, SqlDbType.Decimal);
-            parameter.Precision = 18;
-            parameter.Scale = 4;
+            parameter.Precision = precision;
+            parameter.Scale = scale;
             parameter.Value = value;
         }
 
@@ -513,6 +523,8 @@ ORDER BY um.Name;";
                 MaxStockQuantity = GetValue<decimal>(record, "MaxStockQuantity"),
                 AdditionalStockQuantity = GetValue<decimal>(record, "AdditionalStockQuantity"),
                 WastagePercentage = GetValue<decimal>(record, "WastagePercentage"),
+                Weight = HasColumn(record, "Weight") ? GetValue<decimal>(record, "Weight") : 0m,
+                PackSize = HasColumn(record, "PackSize") ? GetValue<string>(record, "PackSize") : null,
                 CategoryId = GetValue<int>(record, "CategoryId"),
                 IsPurchasable = GetValue<bool>(record, "IsPurchasable"),
                 IsActive = GetValue<bool>(record, "IsActive"),

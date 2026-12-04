@@ -174,7 +174,9 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="Database\Inventory\ProductUnitConversion_IsMultiply.sql" />
+    <None Include="Database\Inventory\Product_Weight_PackSize.sql" />
     <None Include="Database\Restaurant\RestaurantReportsDashboard.sql" />
+    <None Include="Database\Restaurant\uspDeleteMenuItemVariant.sql" />
     <None Include="Database\Inventory\StockAdjustment_MasterDetail_DatabaseChanges.sql" />
     <None Include="Database\Inventory\StockTransfer_UOM_DatabaseChanges.sql" />
     <None Include="Database\Inventory\uspGetBatchProductionHistory.sql" />

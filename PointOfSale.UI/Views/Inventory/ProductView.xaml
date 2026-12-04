@@ -224,6 +224,42 @@
                                 </Border>
                             </Expander>
 
+                            <!-- Weight & Pack Size -->
+                            <Grid Margin="0 0 0 12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Weight (Kg):" Style="{StaticResource LabelStyle}" Margin="0 0 8 0"/>
+                                <TextBox x:Name="WeightTextBox"
+                                         Grid.Row="1"
+                                         Text="{Binding Weight, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                                         MaxLength="19"
+                                         Style="{StaticResource TextBoxStyle}"
+                                         Validation.ErrorTemplate="{StaticResource ErrorTemplate}"
+                                         PreviewTextInput="Weight_PreviewTextInput"
+                                         DataObject.Pasting="Weight_Pasting"
+                                         PreviewKeyDown="MoveFocusOnEnter"
+                                         GotKeyboardFocus="SelectAllText_GotFocus"
+                                         Margin="0 0 8 0"/>
+
+                                <TextBlock Grid.Column="1" Text="Pack Size (Optional):" Style="{StaticResource LabelStyle}"/>
+                                <TextBox x:Name="PackSizeTextBox"
+                                         Grid.Column="1"
+                                         Grid.Row="1"
+                                         Text="{Binding PackSize, UpdateSourceTrigger=PropertyChanged}"
+                                         MaxLength="50"
+                                         Style="{StaticResource TextBoxStyle}"
+                                         PreviewKeyDown="MoveFocusOnEnter"
+                                         GotKeyboardFocus="SelectAllText_GotFocus"
+                                         Margin="0"/>
+                            </Grid>
+
                             <!-- Reorder Point & Max Stock Qty -->
                             <Grid Margin="0 0 0 12">
                                 <Grid.ColumnDefinitions>
@@ -441,6 +477,8 @@
                                 <DataGridTextColumn Header="Category" Binding="{Binding CategoryName}" Width="Auto" />
                                 <DataGridTextColumn Header="Item Type" Binding="{Binding ItemTypeName}" Width="Auto" />
                                 <DataGridTextColumn Header="Unit Measure" Binding="{Binding UnitMeasureName}" Width="Auto" />
+                                <DataGridTextColumn Header="Weight" Binding="{Binding Weight, StringFormat=N3}" Width="Auto" />
+                                <DataGridTextColumn Header="Pack Size" Binding="{Binding PackSize}" Width="Auto" />
                                 <DataGridTextColumn Header="Reorder Point" Binding="{Binding ReorderPoint}" Width="Auto" >
                                     <DataGridTextColumn.ElementStyle>
                                         <StaticResource ResourceKey="Style.View.Shared.TextBlock.02" />

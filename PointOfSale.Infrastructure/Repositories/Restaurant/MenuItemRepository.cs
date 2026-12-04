@@ -845,6 +845,9 @@ ORDER BY m.Name, v.Name, v.ItemCode, v.Id;";
 
         public async Task UpdateAsync(MenuItem menuItem, IEnumerable<int> taxIds, int updatedBy)
         {
+            if (menuItem == null) throw new ArgumentNullException(nameof(menuItem));
+            if (menuItem.Id <= 0) throw new ArgumentOutOfRangeException(nameof(menuItem.Id));
+
             using (var connection = GetConnection())
             {
                 await connection.OpenAsync();
@@ -852,6 +855,61 @@ ORDER BY m.Name, v.Name, v.ItemCode, v.Id;";
                 {
                     try
                     {
+                        // Determine which persisted variants were removed from the editor. The old
+                        // implementation only updated/inserted the submitted rows, so a removed row
+                        // was never deleted and reappeared the next time the item was loaded.
+                        var submittedVariantIds = menuItem.Variants
+                            .Where(variant => variant.Id > 0)
+                            .Select(variant => variant.Id)
+                            .ToList();
+
+                        if (submittedVariantIds.Count != submittedVariantIds.Distinct().Count())
+                            throw new InvalidOperationException("The menu item contains the same variant more than once.");
+
+                        var persistedVariantIds = new List<int>();
+                        using (var cmdExisting = connection.CreateCommand())
+                        {
+                            cmdExisting.Transaction = transaction;
+                            cmdExisting.CommandType = CommandType.Text;
+                            cmdExisting.CommandText = @"
+SELECT [Id]
+FROM [Restaurant].[Variant] WITH (UPDLOCK, HOLDLOCK)
+WHERE [MenuItemId] = @MenuItemId;";
+                            cmdExisting.Parameters.Add("@MenuItemId", SqlDbType.Int).Value = menuItem.Id;
+
+                            using (var reader = await cmdExisting.ExecuteReaderAsync())
+                            {
+                                while (await reader.ReadAsync())
+                                    persistedVariantIds.Add(reader.GetInt32(0));
+                            }
+                        }
+
+                        var foreignVariantId = submittedVariantIds.FirstOrDefault(id => !persistedVariantIds.Contains(id));
+                        if (foreignVariantId > 0)
+                            throw new InvalidOperationException(
+                                $"Variant {foreignVariantId} does not belong to this menu item. Reload the item and try again.");
+
+                        var removedVariantIds = persistedVariantIds
+                            .Except(submittedVariantIds)
+                            .OrderBy(id => id)
+                            .ToList();
+
+                        // The procedure owns the usage checks. If a variant has already been used by
+                        // a sale/order/internal issue (or is referenced by a promotion), it throws and
+                        // this outer transaction rolls back the complete menu-item update.
+                        foreach (var removedVariantId in removedVariantIds)
+                        {
+                            using (var cmdDelete = CreateCommand(
+                                connection,
+                                "[Restaurant].[uspDeleteMenuItemVariant]",
+                                transaction))
+                            {
+                                cmdDelete.Parameters.Add("@MenuItemId", SqlDbType.Int).Value = menuItem.Id;
+                                cmdDelete.Parameters.Add("@VariantId", SqlDbType.Int).Value = removedVariantId;
+                                await cmdDelete.ExecuteNonQueryAsync();
+                            }
+                        }
+
                         // 1. UPDATE HEADER
                         using (var cmd = CreateCommand(connection, "[Restaurant].[uspUpdateMenuItem]", transaction))
                         {
