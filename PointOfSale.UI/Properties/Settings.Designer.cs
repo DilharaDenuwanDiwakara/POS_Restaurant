@@ -23,15 +23,5 @@ namespace PointOfSale.UI.Properties {
             }
         }
         
-        [global::System.Configuration.ApplicationScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.SpecialSettingAttribute(global::System.Configuration.SpecialSetting.ConnectionString)]
-        [global::System.Configuration.DefaultSettingValueAttribute("Data Source=CeybaseDilhara;Initial Catalog=POS_Restaurant;Integrated Security=Tru" +
-            "e;Encrypt=True;TrustServerCertificate=True")]
-        public string POS_RestaurantConnectionString {
-            get {
-                return ((string)(this["POS_RestaurantConnectionString"]));
-            }
-        }
     }
 }

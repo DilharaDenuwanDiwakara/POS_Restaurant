@@ -5,7 +5,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
         xmlns:local="clr-namespace:PointOfSale.UI.Views.Security"
         mc:Ignorable="d" 
-        Width="650" Height="400"
+        Width="650" Height="450"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -35,7 +35,8 @@
 
                         <TextBlock VerticalAlignment="Center">
                             <Run Text="Nexora" Foreground="{StaticResource Brush.Text.OnDark}" FontWeight="SemiBold" FontSize="16"/>
-                            <Run Text=" | Restaurant" Foreground="{StaticResource Brush.Text.Muted}" FontSize="14"/>
+                            <Run Text=" | " Foreground="{StaticResource Brush.Text.Muted}" FontSize="14"/>
+                            <Run Text="{Binding SelectedProfileName, Mode=OneWay}" Foreground="{StaticResource Brush.Text.Muted}" FontSize="14"/>
                         </TextBlock>
                     </StackPanel>
 
@@ -94,6 +95,16 @@
                             </StackPanel>
                         </Border>
 
+                        <TextBlock Text="Database profile" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding Profiles}"
+                                  SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                                  DisplayMemberPath="DisplayName"
+                                  IsEnabled="{Binding CanSelectProfile}"
+                                  Style="{StaticResource ComboBoxStyle}"
+                                  Height="32"
+                                  Margin="0,0,0,12"
+                                  TabIndex="0"/>
+
                         <TextBlock Text="Username" Style="{StaticResource LabelStyle}"/>
                         <TextBox x:Name="UsernameTextBox"
                                  Text="{Binding Username, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
@@ -101,7 +112,7 @@
                                  Height="32"
                                  PreviewKeyDown="MoveFocusOnEnter"
                                  Margin="0,0,0,16"
-                                 TabIndex="0"/>
+                                 TabIndex="1"/>
 
                         <TextBlock Text="Password" Style="{StaticResource LabelStyle}"/>
                         <PasswordBox x:Name="PasswordBox"
@@ -109,7 +120,7 @@
                                      PreviewKeyDown="MoveFocusOnEnter"
                                      Style="{StaticResource PasswordBoxStyle}"
                                      Height="32"
-                                     TabIndex="1"/>
+                                     TabIndex="2"/>
 
                         <Button Content="Sign In"
                                 Command="{Binding LoginCommand}"
@@ -117,7 +128,14 @@
                                 IsDefault="True" 
                                 Margin="0,12,0,0"
                                 Width="Auto"
-                                TabIndex="2"/>
+                                TabIndex="3"/>
+
+                        <Button Content="{Binding ConfigureConnectionText}"
+                                Command="{Binding ConfigureConnectionCommand}"
+                                Style="{StaticResource LinkButtonStyle}"
+                                HorizontalAlignment="Center"
+                                Margin="0,8,0,0"
+                                TabIndex="4"/>
                     </StackPanel>
                 </Grid>
             </Grid>

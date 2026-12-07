@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\packages\Microsoft.NET.Test.Sdk.17.9.0\build\net462\Microsoft.NET.Test.Sdk.props" Condition="Exists('..\packages\Microsoft.NET.Test.Sdk.17.9.0\build\net462\Microsoft.NET.Test.Sdk.props')" />
   <Import Project="..\packages\Microsoft.CodeCoverage.17.9.0\build\netstandard2.0\Microsoft.CodeCoverage.props" Condition="Exists('..\packages\Microsoft.CodeCoverage.17.9.0\build\netstandard2.0\Microsoft.CodeCoverage.props')" />
@@ -521,6 +521,8 @@
     <Compile Include="ViewModels\Sales\SalesViewModel.BankPromotion.cs" />
     <Compile Include="ViewModels\Sales\MenuProductComparer.cs" />
     <Compile Include="ViewModels\Security\DeviceRegistrationViewModel.cs" />
+    <Compile Include="ViewModels\Security\DatabaseConnectionSetupViewModel.cs" />
+    <Compile Include="Services\DatabaseSetupPrompt.cs" />
     <Compile Include="ViewModels\Security\LoginViewModel.cs" />
     <Compile Include="ViewModels\Security\ManagerAuthorizationViewModel.cs" />
     <Compile Include="ViewModels\Security\UserProfileViewModel.cs" />
@@ -741,6 +743,9 @@
     </Compile>
     <Compile Include="Views\Security\Dialogs\UserProfileWindow.xaml.cs">
       <DependentUpon>UserProfileWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Security\Dialogs\DatabaseConnectionSetupWindow.xaml.cs">
+      <DependentUpon>DatabaseConnectionSetupWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Security\Dialogs\DeviceRegistrationWindow.xaml.cs">
       <DependentUpon>DeviceRegistrationWindow.xaml</DependentUpon>
@@ -1115,6 +1120,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Security\Dialogs\UserProfileWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Security\Dialogs\DatabaseConnectionSetupWindow.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

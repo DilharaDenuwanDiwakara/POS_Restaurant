@@ -23,17 +23,26 @@ namespace PointOfSale.UI.Services
         private readonly string _bucketName;
         private readonly string _publicBaseUrl;
         private readonly int _signedUrlMinutes;
+        private readonly string _configurationError;
 
         public CloudStorageService()
         {
 
-            var accessKeyId = GetRequiredSetting(AccessKeySettingName);
-            var secretAccessKey = GetRequiredSetting(SecretKeySettingName);
+            var accessKeyId = GetCredentialSetting(AccessKeySettingName, "NEXORA_R2_ACCESS_KEY_ID");
+            var secretAccessKey = GetCredentialSetting(SecretKeySettingName, "NEXORA_R2_SECRET_ACCESS_KEY");
             var serviceUrl = GetRequiredSetting(ServiceUrlSettingName).TrimEnd('/');
 
             _bucketName = GetRequiredSetting(BucketNameSettingName);
             _publicBaseUrl = GetRequiredSetting(PublicBaseUrlSettingName).TrimEnd('/');
             _signedUrlMinutes = GetSignedUrlMinutes();
+
+            if (string.IsNullOrWhiteSpace(accessKeyId) || string.IsNullOrWhiteSpace(secretAccessKey))
+            {
+                _configurationError =
+                    "Cloud storage is not configured. Set NEXORA_R2_ACCESS_KEY_ID and " +
+                    "NEXORA_R2_SECRET_ACCESS_KEY for the Windows account running Nexora.";
+                return;
+            }
 
             var credentials = new BasicAWSCredentials(accessKeyId, secretAccessKey);
 
@@ -55,6 +64,8 @@ namespace PointOfSale.UI.Services
 
         public async Task<string> UploadFileAsync(string localFilePath, string folderName, string fileName)
         {
+            EnsureCloudStorageConfigured();
+
             if (string.IsNullOrWhiteSpace(localFilePath))
             {
                 throw new ArgumentException("A local file path is required.", nameof(localFilePath));
@@ -95,6 +106,8 @@ namespace PointOfSale.UI.Services
 
         public async Task<string> UploadPublicFileAsync(string localFilePath, string folderName, string fileName)
         {
+            EnsureCloudStorageConfigured();
+
             if (string.IsNullOrWhiteSpace(localFilePath))
             {
                 throw new ArgumentException("A local file path is required.", nameof(localFilePath));
@@ -164,6 +177,8 @@ namespace PointOfSale.UI.Services
                 return objectKey;
             }
 
+            EnsureCloudStorageConfigured();
+
             var request = new GetPreSignedUrlRequest
             {
                 BucketName = _bucketName,
@@ -185,10 +200,28 @@ namespace PointOfSale.UI.Services
             var value = ConfigurationManager.AppSettings[key];
             if (string.IsNullOrWhiteSpace(value))
             {
-                throw new ConfigurationErrorsException($"Missing required App.config setting '{key}'.");
+                throw new ConfigurationErrorsException(
+                    $"Missing required setting '{key}'. Configure it outside source control using the Nexora environment variables.");
             }
 
             return value.Trim();
+        }
+
+        private static string GetCredentialSetting(string appSettingName, string environmentVariableName)
+        {
+            var value = Environment.GetEnvironmentVariable(environmentVariableName);
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                value = ConfigurationManager.AppSettings[appSettingName];
+            }
+
+            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        }
+
+        private void EnsureCloudStorageConfigured()
+        {
+            if (_s3Client == null)
+                throw new ConfigurationErrorsException(_configurationError ?? "Cloud storage is not configured.");
         }
 
         private static int GetSignedUrlMinutes()

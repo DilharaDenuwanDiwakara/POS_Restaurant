@@ -6,6 +6,13 @@ namespace PointOfSale.UI.Services
 {
     public class ConfigurationService : IConfigurationService
     {
+        private readonly IConnectionStringProvider _connectionStringProvider;
+
+        public ConfigurationService(IConnectionStringProvider connectionStringProvider)
+        {
+            _connectionStringProvider = connectionStringProvider ?? throw new ArgumentNullException(nameof(connectionStringProvider));
+        }
+
         public int GetLocalPosRegisterId()
         {
             var rawValue = ConfigurationManager.AppSettings["LocalPOSRegisterId"];
@@ -30,14 +37,7 @@ namespace PointOfSale.UI.Services
 
         public string GetConnectionString()
         {
-            var connection = ConfigurationManager.ConnectionStrings["ServerConnection"];
-
-            if (connection == null || string.IsNullOrWhiteSpace(connection.ConnectionString))
-            {
-                throw new InvalidOperationException("Connection string 'ServerConnection' is missing.");
-            }
-
-            return connection.ConnectionString;
+            return _connectionStringProvider.GetConnectionString();
         }
     }
 }

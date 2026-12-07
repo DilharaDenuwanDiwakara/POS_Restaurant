@@ -238,7 +238,7 @@
                                 <TextBlock Text="Weight (Kg):" Style="{StaticResource LabelStyle}" Margin="0 0 8 0"/>
                                 <TextBox x:Name="WeightTextBox"
                                          Grid.Row="1"
-                                         Text="{Binding Weight, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                                         Text="{Binding Weight, UpdateSourceTrigger=LostFocus, ValidatesOnNotifyDataErrors=True, StringFormat=F3}"
                                          MaxLength="19"
                                          Style="{StaticResource TextBoxStyle}"
                                          Validation.ErrorTemplate="{StaticResource ErrorTemplate}"

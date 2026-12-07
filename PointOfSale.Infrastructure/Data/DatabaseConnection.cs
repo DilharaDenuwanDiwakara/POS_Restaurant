@@ -1,31 +1,26 @@
 ﻿using System;
-using System.Configuration;
 using System.Data.SqlClient;
+using PointOfSale.Core.Interfaces.Services;
 
 namespace PointOfSale.Infrastructure
 {
     public class DatabaseConnection
     {
-        private const string DefaultConnectionName = "ActiveConnection";
-
-        private readonly string _connectionString;
+        private readonly IConnectionStringProvider _connectionStringProvider;
 
         public DatabaseConnection()
+            : this(new ConnectionStringProvider(new ActiveDatabaseContext(), new DpapiConnectionProfileStore()))
         {
-            var activeConnectionName = ConfigurationManager.AppSettings["ActiveConnection"];
-            if (string.IsNullOrWhiteSpace(activeConnectionName))
-                activeConnectionName = DefaultConnectionName;
+        }
 
-            var connection = ConfigurationManager.ConnectionStrings[activeConnectionName];
-            if (connection == null)
-                throw new InvalidOperationException($"Connection string '{activeConnectionName}' was not found in App.config.");
-
-            _connectionString = connection.ConnectionString;
+        public DatabaseConnection(IConnectionStringProvider connectionStringProvider)
+        {
+            _connectionStringProvider = connectionStringProvider ?? throw new ArgumentNullException(nameof(connectionStringProvider));
         }
 
         public SqlConnection GetConnection()
         {
-            return new SqlConnection(_connectionString);
+            return new SqlConnection(_connectionStringProvider.GetConnectionString());
         }
     }
 }

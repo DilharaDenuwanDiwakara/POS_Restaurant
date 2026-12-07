@@ -25,19 +25,22 @@ namespace PointOfSale.UI.ViewModels.Inventory
         private readonly IInventoryRepository _inventoryRepository;
         private readonly IUOMConversionService _uomConversionService;
         private readonly IUserSessionService _sessionService;// For saving transfer & loading batches
+        private readonly IConfigurationService _configurationService;
 
         public StockTransferViewModel(
                 IProductRepository productRepository,
                 IInventoryRepository inventoryRepository,
                 IProductBatchRepository productBatchRepository,
                 IUOMConversionService uomConversionService,
-                IUserSessionService sessionService)
+                IUserSessionService sessionService,
+                IConfigurationService configurationService)
         {
             _productRepository = productRepository;
             _inventoryRepository = inventoryRepository;
             _productBatchRepository = productBatchRepository;
             _uomConversionService = uomConversionService ?? throw new ArgumentNullException(nameof(uomConversionService));
             _sessionService = sessionService;
+            _configurationService = configurationService ?? throw new ArgumentNullException(nameof(configurationService));
 
             // Initialize Collections
             Locations = new ObservableCollection<Location>();
@@ -685,7 +688,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
         {
             // 1. Get your application's connection string
             // (Adjust this line to where you store your connection string)
-            string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["CoreConnection"].ConnectionString;
+            string connectionString = _configurationService.GetConnectionString();
 
             // 2. Parse the connection string to get the parts
             var builder = new SqlConnectionStringBuilder(connectionString);

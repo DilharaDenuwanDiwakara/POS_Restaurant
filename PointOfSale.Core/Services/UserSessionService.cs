@@ -40,7 +40,9 @@ namespace PointOfSale.Core.Services
             CurrentUser = null;
             UserId = 0;
             BranchId = 0;
+            BranchName = string.Empty;
             Username = string.Empty;
+            FullName = string.Empty;
             RoleId = 0;
             RoleName = string.Empty;
             CurrentShiftId = null;

@@ -30,6 +30,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
         private readonly IProductRepository _productRepository;
         private readonly IExcelService _excelService;
         private readonly IUserSessionService _userSessionService;
+        private readonly IActiveDatabaseContext _activeDatabaseContext;
         private readonly DispatcherTimer _draftTimer;
         private readonly string _draftFilePath;
         private bool _isLoading;
@@ -39,13 +40,15 @@ namespace PointOfSale.UI.ViewModels.Inventory
             IInventoryRepository inventoryRepository,
             IProductRepository productRepository,
             IExcelService excelService,
-            IUserSessionService userSessionService)
+            IUserSessionService userSessionService,
+            IActiveDatabaseContext activeDatabaseContext)
         {
             _stockAdjustmentRepository = stockAdjustmentRepository ?? throw new ArgumentNullException(nameof(stockAdjustmentRepository));
             _inventoryRepository = inventoryRepository ?? throw new ArgumentNullException(nameof(inventoryRepository));
             _productRepository = productRepository ?? throw new ArgumentNullException(nameof(productRepository));
             _excelService = excelService ?? throw new ArgumentNullException(nameof(excelService));
             _userSessionService = userSessionService ?? throw new ArgumentNullException(nameof(userSessionService));
+            _activeDatabaseContext = activeDatabaseContext ?? throw new ArgumentNullException(nameof(activeDatabaseContext));
 
             Locations = new ObservableCollection<Location>();
             StockItems = new ObservableCollection<OpeningStockItemModel>();
@@ -59,6 +62,10 @@ namespace PointOfSale.UI.ViewModels.Inventory
             _draftFilePath = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 DraftFolderName,
+                "Drafts",
+                GetSafePathPart(_activeDatabaseContext.ActiveProfileKey),
+                "Branch-" + _userSessionService.BranchId,
+                "User-" + _userSessionService.UserId,
                 DraftFileName);
 
             _draftTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(600) };
@@ -426,6 +433,13 @@ namespace PointOfSale.UI.ViewModels.Inventory
             {
                 File.Delete(_draftFilePath);
             }
+        }
+
+        private static string GetSafePathPart(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return "UnknownProfile";
+            var invalidCharacters = Path.GetInvalidFileNameChars();
+            return new string(value.Select(character => invalidCharacters.Contains(character) ? '_' : character).ToArray());
         }
 
         private void OpenOpeningStockReport(string documentNumber)

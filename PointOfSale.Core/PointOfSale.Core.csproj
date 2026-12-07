@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -192,6 +192,12 @@
     <Compile Include="Interfaces\Services\IBatchProductionService.cs" />
     <Compile Include="Interfaces\Services\IBarcodeService.cs" />
     <Compile Include="Interfaces\Services\IConfigurationService.cs" />
+    <Compile Include="Exception\DatabaseProfileUnavailableException.cs" />
+    <Compile Include="Interfaces\Services\IDatabaseProfileConfigurationService.cs" />
+    <Compile Include="Models\System\DatabaseConnectionSettings.cs" />
+    <Compile Include="Interfaces\Services\IActiveDatabaseContext.cs" />
+    <Compile Include="Interfaces\Services\IConnectionStringProvider.cs" />
+    <Compile Include="Interfaces\Services\IDatabaseProfileService.cs" />
     <Compile Include="Interfaces\Services\IDialogService.cs" />
     <Compile Include="Interfaces\Services\IDiscountProductCatalogService.cs" />
     <Compile Include="Interfaces\Services\IExcelService.cs" />
@@ -293,6 +299,7 @@
     <Compile Include="Models\System\BankBranch.cs" />
     <Compile Include="Models\System\Branch.cs" />
     <Compile Include="Models\System\Company.cs" />
+    <Compile Include="Models\System\DatabaseProfile.cs" />
     <Compile Include="Models\System\TaxConfiguration.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\AuthService.cs" />

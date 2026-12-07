@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Linq;
 using System.Security.Authentication;
@@ -8,11 +9,14 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Extensions.DependencyInjection;
 using PointOfSale.Core.DTOs;
+using PointOfSale.Core.Exception;
 using PointOfSale.Core.Interfaces.Repositories.Sales;
 using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Core.Models.Security;
+using PointOfSale.Core.Models.System;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
+using PointOfSale.UI.Services;
 using PointOfSale.UI.ViewModels.Sales;
 using PointOfSale.UI.ViewModels.Shell;
 using PointOfSale.UI.Views.Sales;
@@ -28,26 +32,68 @@ namespace PointOfSale.UI.ViewModels.Security
         private readonly IServiceProvider _serviceProvider;
         private readonly IShiftRepository _shiftRepository;
         private readonly IDialogService _dialogService;
+        private readonly IDatabaseProfileService _databaseProfileService;
+        private readonly IActiveDatabaseContext _activeDatabaseContext;
+        private readonly IDatabaseSetupPrompt _databaseSetupPrompt;
 
         public LoginViewModel(
             IAuthService authService,
             IUserSessionService userSessionService,
             IServiceProvider serviceProvider,
             IShiftRepository shiftRepository,
-            IDialogService dialogService)
+            IDialogService dialogService,
+            IDatabaseProfileService databaseProfileService,
+            IActiveDatabaseContext activeDatabaseContext,
+            IDatabaseSetupPrompt databaseSetupPrompt)
         {
             _authService = authService ?? throw new ArgumentNullException(nameof(authService));
             _userSessionService = userSessionService ?? throw new ArgumentNullException(nameof(userSessionService));
             _serviceProvider = serviceProvider ?? throw new ArgumentNullException(nameof(serviceProvider));
             _shiftRepository = shiftRepository ?? throw new ArgumentNullException(nameof(shiftRepository));
             _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+            _databaseProfileService = databaseProfileService ?? throw new ArgumentNullException(nameof(databaseProfileService));
+            _activeDatabaseContext = activeDatabaseContext ?? throw new ArgumentNullException(nameof(activeDatabaseContext));
+
+            _databaseSetupPrompt = databaseSetupPrompt ?? throw new ArgumentNullException(nameof(databaseSetupPrompt));
+
+            Profiles = _databaseProfileService.Profiles;
+            SelectedProfile = Profiles.FirstOrDefault(
+                profile => string.Equals(profile.Key, _activeDatabaseContext.ActiveProfileKey, StringComparison.OrdinalIgnoreCase))
+                ?? Profiles.FirstOrDefault();
 
             // Initialize commands
+            ConfigureConnectionCommand = new RelayCommand(_ => ConfigureConnection());
             LoginCommand = new AsyncRelayCommand(async _ => await HandleLoginAsync(), _ => CanExecute);
 
         }
 
         #region Properties
+        public IReadOnlyList<DatabaseProfile> Profiles { get; }
+
+        private DatabaseProfile _selectedProfile;
+        public DatabaseProfile SelectedProfile
+        {
+            get => _selectedProfile;
+            set
+            {
+                if (SetProperty(ref _selectedProfile, value))
+                {
+                    OnPropertyChanged(nameof(SelectedProfileName));
+                    OnPropertyChanged(nameof(ConfigureConnectionText));
+                    RaiseCanExecuteChanged();
+                }
+            }
+        }
+
+        public string ConfigureConnectionText => SelectedProfile != null &&
+            _databaseProfileService.IsConfigured(SelectedProfile.Key)
+            ? $"Change {SelectedProfile.DisplayName} connection"
+            : $"Set up {SelectedProfile?.DisplayName} connection";
+
+        public string SelectedProfileName => SelectedProfile?.DisplayName ?? "Database";
+        public bool CanSelectProfile => _userSessionService.CurrentUser == null ||
+            _userSessionService.HasPermission("SETTINGS_SWITCH_PROFILE");
+
         private string _username;
         public string Username
         {
@@ -80,16 +126,38 @@ namespace PointOfSale.UI.ViewModels.Security
 
         // Validation gate for save button
         public bool CanExecute => !HasErrors &&
+            SelectedProfile != null &&
             !string.IsNullOrWhiteSpace(Username) &&
             !string.IsNullOrWhiteSpace(Password);
         #endregion
 
         #region Commands
         public ICommand LoginCommand { get; }
+        public ICommand ConfigureConnectionCommand { get; }
         #endregion
 
         #region Methods
+        // Lets one machine configure every profile (Restaurant, Tea Center, ...) independently.
+        private void ConfigureConnection()
+        {
+            if (SelectedProfile == null) return;
+            ErrorMessage = null;
+            var targetKey = SelectedProfile.Key;
+            if (_databaseSetupPrompt.Prompt(targetKey))
+            {
+                // The dialog may have saved a different profile than the one selected here.
+                SelectedProfile = Profiles.FirstOrDefault(p => string.Equals(
+                    p.Key, _activeDatabaseContext.ActiveProfileKey, StringComparison.OrdinalIgnoreCase)) ?? SelectedProfile;
+            }
+            OnPropertyChanged(nameof(ConfigureConnectionText));
+        }
+
         private async Task HandleLoginAsync()
+        {
+            await HandleLoginAsync(true);
+        }
+
+        private async Task HandleLoginAsync(bool allowProfileSetup)
         {
             ErrorMessage = null;
             ValidateAll();
@@ -97,12 +165,40 @@ namespace PointOfSale.UI.ViewModels.Security
 
             try
             {
+                _databaseProfileService.SelectProfile(SelectedProfile.Key);
+                var loginGeneration = _activeDatabaseContext.SwitchGeneration;
                 var user = await _authService.LoginAsync(Username, Password);
+
+                if (loginGeneration != _activeDatabaseContext.SwitchGeneration)
+                {
+                    _userSessionService.ClearSession();
+                    throw new InvalidOperationException("The database profile changed during login. Please sign in again.");
+                }
+
                 _userSessionService.SetCurrentUser(user);
 
                 await ContinueAuthenticatedLoginAsync(user, true);
             }
+            catch (DatabaseProfileUnavailableException ex)
+            {
+                // Missing / undecryptable profile (new machine or different Windows user): offer setup.
+                if (allowProfileSetup && _databaseSetupPrompt.Prompt(ex.ProfileKey, ex.Message))
+                {
+                    await HandleLoginAsync(false);
+                    return;
+                }
+
+                ErrorMessage = ex.Message;
+            }
             catch (AuthenticationException ex)
+            {
+                ErrorMessage = ex.Message;
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                ErrorMessage = ex.Message;
+            }
+            catch (InvalidOperationException ex)
             {
                 ErrorMessage = ex.Message;
             }

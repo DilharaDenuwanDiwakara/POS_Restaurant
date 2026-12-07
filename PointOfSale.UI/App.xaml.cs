@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Threading;
 using System.Windows;
 using System.Windows.Markup;
@@ -57,11 +57,19 @@ namespace PointOfSale.UI
             ConfigureServices(services);
 
             _serviceProvider = services.BuildServiceProvider();
+            RuntimeConnectionProvider.Configure(_serviceProvider.GetRequiredService<IConnectionStringProvider>());
         }
 
         private void ConfigureServices(IServiceCollection services)
         {
             // Register Database 
+            services.AddSingleton<IActiveDatabaseContext, ActiveDatabaseContext>();
+            services.AddSingleton<DpapiConnectionProfileStore>();
+            services.AddSingleton<IConnectionStringProvider, ConnectionStringProvider>();
+            services.AddSingleton<IDatabaseProfileService, DatabaseProfileService>();
+            services.AddSingleton<IDatabaseProfileConfigurationService, DatabaseProfileConfigurationService>();
+            services.AddSingleton<IDatabaseSetupPrompt, DatabaseSetupPrompt>();
+            services.AddTransient<DatabaseConnectionSetupViewModel>();
             services.AddSingleton<DatabaseConnection>();
             services.AddSingleton<CentralAccountConnection>();
 
@@ -265,11 +273,21 @@ namespace PointOfSale.UI
             System.Net.ServicePointManager.SecurityProtocol =
                 System.Net.SecurityProtocolType.Tls12 | System.Net.SecurityProtocolType.Tls13;
 
+            // The setup dialog may be the first window shown; don't let its closing end the app.
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var activeProfileKey = _serviceProvider.GetRequiredService<IActiveDatabaseContext>().ActiveProfileKey;
+            if (!_serviceProvider.GetRequiredService<IDatabaseSetupPrompt>().EnsureConfigured(activeProfileKey))
+            {
+                Shutdown();
+                return;
+            }
+
             var loginView = new LoginView()
             {
                 DataContext = _serviceProvider.GetRequiredService<LoginViewModel>()
             };
 
+            ShutdownMode = ShutdownMode.OnLastWindowClose;
             loginView.ShowDialog();
         }
 
