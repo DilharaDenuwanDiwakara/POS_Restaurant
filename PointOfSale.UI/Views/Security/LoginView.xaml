@@ -13,6 +13,10 @@
         ResizeMode="NoResize"
         FocusManager.FocusedElement="{Binding ElementName=UsernameTextBox}">
 
+    <Window.InputBindings>
+        <KeyBinding Key="F12" Modifiers="Ctrl+Shift" Command="{Binding RevealConfigureConnectionCommand}"/>
+    </Window.InputBindings>
+
     <Border Style="{StaticResource WindowBorderStyle}">
         <Grid>
             
@@ -135,7 +139,8 @@
                                 Style="{StaticResource LinkButtonStyle}"
                                 HorizontalAlignment="Center"
                                 Margin="0,8,0,0"
-                                TabIndex="4"/>
+                                TabIndex="4"
+                                Visibility="{Binding ShowConfigureConnection, Converter={StaticResource BoolToVisibility}}"/>
                     </StackPanel>
                 </Grid>
             </Grid>

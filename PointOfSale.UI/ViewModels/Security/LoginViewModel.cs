@@ -63,6 +63,11 @@ namespace PointOfSale.UI.ViewModels.Security
 
             // Initialize commands
             ConfigureConnectionCommand = new RelayCommand(_ => ConfigureConnection());
+            RevealConfigureConnectionCommand = new RelayCommand(_ =>
+            {
+                _connectionSetupRevealed = !_connectionSetupRevealed;
+                OnPropertyChanged(nameof(ShowConfigureConnection));
+            });
             LoginCommand = new AsyncRelayCommand(async _ => await HandleLoginAsync(), _ => CanExecute);
 
         }
@@ -80,6 +85,7 @@ namespace PointOfSale.UI.ViewModels.Security
                 {
                     OnPropertyChanged(nameof(SelectedProfileName));
                     OnPropertyChanged(nameof(ConfigureConnectionText));
+                    OnPropertyChanged(nameof(ShowConfigureConnection));
                     RaiseCanExecuteChanged();
                 }
             }
@@ -89,6 +95,13 @@ namespace PointOfSale.UI.ViewModels.Security
             _databaseProfileService.IsConfigured(SelectedProfile.Key)
             ? $"Change {SelectedProfile.DisplayName} connection"
             : $"Set up {SelectedProfile?.DisplayName} connection";
+
+        // The link is only needed for first-time setup. Once the selected profile is configured it is
+        // hidden from ordinary users; Ctrl+Shift+F12 on the login window reveals it for administrators.
+        private bool _connectionSetupRevealed;
+        public bool ShowConfigureConnection => _connectionSetupRevealed ||
+            SelectedProfile == null ||
+            !_databaseProfileService.IsConfigured(SelectedProfile.Key);
 
         public string SelectedProfileName => SelectedProfile?.DisplayName ?? "Database";
         public bool CanSelectProfile => _userSessionService.CurrentUser == null ||
@@ -134,6 +147,7 @@ namespace PointOfSale.UI.ViewModels.Security
         #region Commands
         public ICommand LoginCommand { get; }
         public ICommand ConfigureConnectionCommand { get; }
+        public ICommand RevealConfigureConnectionCommand { get; }
         #endregion
 
         #region Methods
@@ -149,7 +163,9 @@ namespace PointOfSale.UI.ViewModels.Security
                 SelectedProfile = Profiles.FirstOrDefault(p => string.Equals(
                     p.Key, _activeDatabaseContext.ActiveProfileKey, StringComparison.OrdinalIgnoreCase)) ?? SelectedProfile;
             }
+            _connectionSetupRevealed = false;
             OnPropertyChanged(nameof(ConfigureConnectionText));
+            OnPropertyChanged(nameof(ShowConfigureConnection));
         }
 
         private async Task HandleLoginAsync()

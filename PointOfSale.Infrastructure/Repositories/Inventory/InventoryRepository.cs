@@ -160,7 +160,7 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
                     throw new InvalidOperationException(ex.Message, ex);
                 }
 
-                throw new InvalidOperationException("A database error occurred while saving opening stock.", ex);
+                throw new InvalidOperationException("A database error occurred while saving opening stock: " + ex.Message + " (SQL error " + ex.Number + ", line " + ex.LineNumber + ", proc " + ex.Procedure + ")", ex);
             }
         }
 
@@ -209,7 +209,7 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
                     throw new InvalidOperationException(ex.Message, ex);
                 }
 
-                throw new InvalidOperationException("A database error occurred while saving opening stock.", ex);
+                throw new InvalidOperationException("A database error occurred while saving opening stock: " + ex.Message + " (SQL error " + ex.Number + ", line " + ex.LineNumber + ", proc " + ex.Procedure + ")", ex);
             }
         }
 

@@ -790,7 +790,7 @@
                             <Button
                                 Command="{Binding SelectPaymentMethodCommand}"
                                 CommandParameter="{x:Static enums:SalesPaymentMethod.CREDIT}"
-                                Content="STAFF CREDIT (F3)"
+                                Content="CREDIT (F3)"
                                 Style="{StaticResource PaymentModeButtonStyle}" />
                             <Button
                                 Command="{Binding SelectPaymentMethodCommand}"
