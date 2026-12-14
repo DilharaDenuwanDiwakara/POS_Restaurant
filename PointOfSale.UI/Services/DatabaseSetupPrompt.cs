@@ -39,7 +39,7 @@ namespace PointOfSale.UI.Services
 
         public bool Prompt(string profileKey, string reason = null)
         {
-            // Inside an active session: require the admin permission AND a fresh manager PIN confirmation.
+            // Inside an active session, require the admin permission.
             // On the login screen / first run there is no session and no reachable database to check
             // against, so the SQL credentials entered in the dialog are the gate.
             if (_userSessionService.CurrentUser != null)
@@ -52,16 +52,6 @@ namespace PointOfSale.UI.Services
                         DialogMessageType.Warning);
                     return false;
                 }
-
-                var auth = _dialogService.ShowDialog<ManagerAuthorizationViewModel>(
-                    vm =>
-                    {
-                        vm.RequiredPermission = AdminPermission;
-                        vm.ActionDescription = "change the database connection";
-                    },
-                    out var authVm);
-                if (auth != true || authVm == null || !authVm.IsAuthorized)
-                    return false;
             }
 
             var result = _dialogService.ShowDialog<DatabaseConnectionSetupViewModel>(

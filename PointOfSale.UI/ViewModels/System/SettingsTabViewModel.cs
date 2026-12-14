@@ -12,6 +12,7 @@ namespace PointOfSale.UI.ViewModels.Settings
             BankViewModel bankViewModel,
             PaymentTerminalViewModel paymentTerminalViewModel,
             AccountMappingViewModel accountMappingViewModel,
+            CloudStorageSettingsViewModel cloudStorageSettingsViewModel,
             IUserSessionService sessionService)
         {
             CompanySettingsViewModel = companySettingsViewModel;
@@ -19,6 +20,7 @@ namespace PointOfSale.UI.ViewModels.Settings
             BankViewModel = bankViewModel;
             PaymentTerminalViewModel = paymentTerminalViewModel;
             AccountMappingViewModel = accountMappingViewModel;
+            CloudStorageSettingsViewModel = cloudStorageSettingsViewModel;
             _userSessionService = sessionService;
 
             SetFirstAvailableTab();
@@ -30,6 +32,7 @@ namespace PointOfSale.UI.ViewModels.Settings
         public bool CanNavBank => _userSessionService.HasPermission("SETTINGS_CONFIG_BANK");
         public bool CanNavPaymentTerminal => _userSessionService.HasPermission("SETTINGS_CONFIG_TERMINAL");
         public bool CanNavAccountMapping => _userSessionService.HasPermission("SETTINGS_CONFIG_ACCOUNT_MAPPING");
+        public bool CanNavCloudStorage => _userSessionService.HasPermission("SETTINGS_CONFIG_CLOUD_STORAGE");
         #endregion
 
         public CompanySettingsViewModel CompanySettingsViewModel { get; }
@@ -37,6 +40,7 @@ namespace PointOfSale.UI.ViewModels.Settings
         public BankViewModel BankViewModel { get; }
         public PaymentTerminalViewModel PaymentTerminalViewModel { get; }
         public AccountMappingViewModel AccountMappingViewModel { get; }
+        public CloudStorageSettingsViewModel CloudStorageSettingsViewModel { get; }
 
         private int _selectedTabIndex;
         public int SelectedTabIndex
@@ -55,6 +59,7 @@ namespace PointOfSale.UI.ViewModels.Settings
             else if (CanNavBank) SelectedTabIndex = 2;
             else if (CanNavPaymentTerminal) SelectedTabIndex = 3;
             else if (CanNavAccountMapping) SelectedTabIndex = 4;
+            else if (CanNavCloudStorage) SelectedTabIndex = 5;
             else SelectedTabIndex = -1; // Fallback if they somehow have zero permissions here
         }
     }

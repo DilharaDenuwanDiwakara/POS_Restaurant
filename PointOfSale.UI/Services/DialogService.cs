@@ -7,6 +7,7 @@ using PointOfSale.UI.ViewModels.Inventory;
 using PointOfSale.UI.ViewModels.Restaurant;
 using PointOfSale.UI.ViewModels.Sales;
 using PointOfSale.UI.ViewModels.Security;
+using PointOfSale.UI.ViewModels.Settings;
 using PointOfSale.UI.Views.Accounts;
 using PointOfSale.UI.Views.Accounts.Dialogs;
 using PointOfSale.UI.Views.Inventory.Dialogs;
@@ -51,6 +52,7 @@ namespace PointOfSale.UI.Services
             else if (typeof(TViewModel) == typeof(DeviceRegistrationViewModel)) window = new DeviceRegistrationWindow();
             else if (typeof(TViewModel) == typeof(AccountTypeRegisterViewModel)) window = new AccountTypeRegisterWindow();
             else if (typeof(TViewModel) == typeof(DatabaseConnectionSetupViewModel)) window = new DatabaseConnectionSetupWindow();
+            else if (typeof(TViewModel) == typeof(CloudStorageSetupViewModel)) window = new CloudStorageSetupWindow();
             else if (typeof(TViewModel) == typeof(ManagerAuthorizationViewModel)) window = new ManagerAuthorizationWindow();
             else if (typeof(TViewModel) == typeof(SalesReturnViewModel)) window = new SalesReturnWindow();
             if (window == null) throw new InvalidOperationException($"No Window registered for {typeof(TViewModel).Name}");

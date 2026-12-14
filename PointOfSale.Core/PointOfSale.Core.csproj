@@ -194,6 +194,7 @@
     <Compile Include="Interfaces\Services\IConfigurationService.cs" />
     <Compile Include="Exception\DatabaseProfileUnavailableException.cs" />
     <Compile Include="Interfaces\Services\IDatabaseProfileConfigurationService.cs" />
+    <Compile Include="Interfaces\Services\IR2CredentialStore.cs" />
     <Compile Include="Models\System\DatabaseConnectionSettings.cs" />
     <Compile Include="Interfaces\Services\IActiveDatabaseContext.cs" />
     <Compile Include="Interfaces\Services\IConnectionStringProvider.cs" />

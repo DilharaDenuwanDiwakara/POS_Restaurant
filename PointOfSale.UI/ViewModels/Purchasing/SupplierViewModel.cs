@@ -27,6 +27,8 @@ namespace PointOfSale.UI.ViewModels.Purchasing
     public class SupplierViewModel : BaseViewModel
     {
         private readonly CloudStorageService _storageService;
+        private readonly ICloudStorageSetupPrompt _setupPrompt;
+        private readonly List<string> _tempPreviewFiles = new List<string>();
         private readonly ISupplierRepository _supplierRepository;
         private readonly IUserSessionService _userSessionService;
         private readonly IExcelService _excelService;
@@ -52,7 +54,8 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             IExcelService excelService,
             IBankRepository bankRepository,
             IBankBranchRepository bankBranchRepository,
-            CloudStorageService storageService)
+            CloudStorageService storageService,
+            ICloudStorageSetupPrompt setupPrompt)
         {
             _supplierRepository = supplierRepository ?? throw new ArgumentNullException(nameof(supplierRepository));
             _userSessionService = userSessionService ?? throw new ArgumentNullException(nameof(userSessionService));
@@ -60,6 +63,11 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             _bankRepository = bankRepository ?? throw new ArgumentNullException(nameof(bankRepository));
             _bankBranchRepository = bankBranchRepository ?? throw new ArgumentNullException(nameof(bankBranchRepository));
             _storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
+            _setupPrompt = setupPrompt ?? throw new ArgumentNullException(nameof(setupPrompt));
+
+            CloudStorageService.CleanupStalePreviews(TimeSpan.FromHours(12));
+            if (Application.Current != null)
+                Application.Current.Exit += (s, e) => DeleteTrackedPreviews();
 
             SaveSupplierCommand = new AsyncRelayCommand(async _ => await SaveSupplierAsync(), _ => CanSaveSupplier);
             LoadSupplierCommand = new AsyncRelayCommand(async _ => await LoadSupplierAsync());
@@ -70,7 +78,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             EditContactCommand = new RelayCommand<SupplierContact>(EditContact);
             RemoveContactCommand = new RelayCommand<SupplierContact>(RemoveContact);
             AddDocumentCommand = new AsyncRelayCommand(async _ => await UploadAndAddDocumentAsync());
-            OpenDocumentCommand = new RelayCommand(doc => OpenDocument(doc as SupplierDocument));
+            OpenDocumentCommand = new AsyncRelayCommand(async doc => await OpenDocumentAsync(doc as SupplierDocument));
             RemoveDocumentCommand = new RelayCommand(doc => RemoveDocument(doc as SupplierDocument));
             ExportToExcelCommand = new RelayCommand(_ => ExportToExcel(), _ => SuppliersList.Any());
 
@@ -526,8 +534,11 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                     SelectedSupplier.UpdatedBy = _currentUserId;
 
                     await _supplierRepository.UpdateAsync(SelectedSupplier);
-                    await SyncDocumentsAsync(SelectedSupplier.SupplierId);
-                    MessageBox.Show("Supplier updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    var syncError = await TrySyncDocumentsAsync(SelectedSupplier.SupplierId);
+                    if (syncError == null)
+                        MessageBox.Show("Supplier updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    else
+                        MessageBox.Show(syncError, "Documents Not Uploaded", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
                 else
                 {
@@ -550,8 +561,11 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                         CreatedBy = _currentUserId
                     };
                     int newSupplierId = await _supplierRepository.CreateAsync(newSupplier);
-                    await SyncDocumentsAsync(newSupplierId);
-                    MessageBox.Show("Supplier saved successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    var syncError = await TrySyncDocumentsAsync(newSupplierId);
+                    if (syncError == null)
+                        MessageBox.Show("Supplier saved successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
+                    else
+                        MessageBox.Show(syncError, "Documents Not Uploaded", MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
 
                 await LoadSupplierAsync();
@@ -725,7 +739,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
         {
             var dialog = new OpenFileDialog
             {
-                Filter = "Registration Files (*.jpg;*.jpeg;*.pdf)|*.jpg;*.jpeg;*.pdf",
+                Filter = FileUploadConstraints.SupplierDocumentDialogFilter,
                 CheckFileExists = true,
                 Multiselect = true
             };
@@ -737,12 +751,11 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             {
                 foreach (var filePath in dialog.FileNames)
                 {
-                    var extension = Path.GetExtension(filePath);
-                    if (!string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase) &&
-                        !string.Equals(extension, ".jpeg", StringComparison.OrdinalIgnoreCase) &&
-                        !string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase))
+                    var fileName = Path.GetFileName(filePath);
+
+                    if (!FileUploadConstraints.IsSupplierDocumentExtensionAllowed(fileName))
                     {
-                        MessageBox.Show($"Skipped '{Path.GetFileName(filePath)}': only JPG and PDF files are supported.", "Invalid File", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show($"Skipped '{fileName}': only {FileUploadConstraints.SupplierDocumentTypesDisplayText} files are supported.", "Invalid File", MessageBoxButton.OK, MessageBoxImage.Warning);
                         continue;
                     }
 
@@ -753,14 +766,18 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                         continue;
                     }
 
-                    var fileName = Path.GetFileName(filePath);
+                    if (Documents.Any(d => string.Equals(d.LocalFilePath, filePath, StringComparison.OrdinalIgnoreCase)))
+                        continue;
 
+                    // Staged only: the file is uploaded and linked once a valid SupplierId exists (see SyncDocumentsAsync).
                     Documents.Add(new SupplierDocument
                     {
                         Id = 0,
                         SupplierId = SupplierId,
                         DocumentName = fileName,
                         LocalFilePath = filePath,
+                        ContentType = CloudStorageService.GetContentType(fileName),
+                        FileSize = fileInfo.Length,
                         UploadedDate = DateTime.Now,
                         UploadedBy = _currentUserId
                     });
@@ -774,7 +791,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             return Task.CompletedTask;
         }
 
-        private void OpenDocument(SupplierDocument document)
+        private async Task OpenDocumentAsync(SupplierDocument document)
         {
             if (document == null ||
                 (string.IsNullOrWhiteSpace(document.DocumentUrl) && string.IsNullOrWhiteSpace(document.LocalFilePath)))
@@ -785,22 +802,35 @@ namespace PointOfSale.UI.ViewModels.Purchasing
 
             try
             {
-                var secureUrl = File.Exists(document.LocalFilePath)
-                    ? document.LocalFilePath
-                    : !string.IsNullOrWhiteSpace(document.SecureDocumentUrl)
-                        ? document.SecureDocumentUrl
-                        : _storageService.GetSecureFileUrl(document.DocumentUrl);
+                string path;
 
-                Process.Start(new ProcessStartInfo
+                if (!string.IsNullOrWhiteSpace(document.LocalFilePath) && File.Exists(document.LocalFilePath))
                 {
-                    FileName = secureUrl,
-                    UseShellExecute = true
-                });
+                    // Not uploaded yet (staged) - open the original file.
+                    path = document.LocalFilePath;
+                }
+                else
+                {
+                    path = await _setupPrompt.ExecuteAsync(
+                        () => _storageService.DownloadToTempFileAsync(document.ObjectKey, document.DocumentName));
+                    _tempPreviewFiles.Add(path);
+                }
+
+                // Do not delete on process exit: browsers/PDF viewers hand off to an existing instance and the
+                // launched process exits at once. Temp copies are removed on app exit and by the startup sweep.
+                Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Failed to open document: {ex.Message}", "Open Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private void DeleteTrackedPreviews()
+        {
+            foreach (var path in _tempPreviewFiles)
+                CloudStorageService.DeleteTempPreview(path);
+            _tempPreviewFiles.Clear();
         }
 
         private void RemoveDocument(SupplierDocument document)
@@ -820,18 +850,19 @@ namespace PointOfSale.UI.ViewModels.Purchasing
 
             var docs = await _supplierRepository.GetDocumentsBySupplierIdAsync(supplierId);
             foreach (var doc in docs)
-            {
-                doc.SecureDocumentUrl = _storageService.GetSecureFileUrl(doc.DocumentUrl);
                 Documents.Add(doc);
-            }
         }
 
         private async Task SyncDocumentsAsync(int supplierId)
         {
-            foreach (var id in _pendingDeleteDocumentIds)
-                await _supplierRepository.DeleteDocumentAsync(id);
+            if (supplierId <= 0)
+                throw new InvalidOperationException("A saved supplier is required before documents can be linked.");
 
-            _pendingDeleteDocumentIds.Clear();
+            foreach (var id in _pendingDeleteDocumentIds.ToList())
+            {
+                await _supplierRepository.DeleteDocumentAsync(id);
+                _pendingDeleteDocumentIds.Remove(id);
+            }
 
             foreach (var doc in Documents.Where(d => d.Id == 0).ToList())
             {
@@ -845,11 +876,27 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                         throw new FileNotFoundException($"Supplier document file is missing: {doc.DocumentName}");
                     }
 
-                    doc.DocumentUrl = await _storageService.UploadFileAsync(doc.LocalFilePath, "supplier-documents", doc.DocumentName);
-                    doc.SecureDocumentUrl = _storageService.GetSecureFileUrl(doc.DocumentUrl);
+                    var localPath = doc.LocalFilePath;
+                    doc.ObjectKey = await _setupPrompt.ExecuteAsync(
+                        () => _storageService.UploadSupplierDocumentAsync(supplierId, localPath, doc.DocumentName));
                 }
 
                 doc.Id = await _supplierRepository.AddDocumentAsync(doc);
+            }
+        }
+
+        /// <summary>The supplier row is already committed when this runs, so failures are reported without losing that fact.</summary>
+        private async Task<string> TrySyncDocumentsAsync(int supplierId)
+        {
+            try
+            {
+                await SyncDocumentsAsync(supplierId);
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return "The supplier was saved, but the documents could not be uploaded: " + ex.Message +
+                       "\nOpen the supplier with Edit and attach the documents again.";
             }
         }
         #endregion

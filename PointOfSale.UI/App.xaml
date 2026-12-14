@@ -336,6 +336,10 @@
                 <viewsystem:SettingsTabView />
             </DataTemplate>
 
+            <DataTemplate DataType="{x:Type viewmodelsystem:CloudStorageSettingsViewModel}">
+                <viewsystem:CloudStorageSettingsView />
+            </DataTemplate>
+
             <DataTemplate DataType="{x:Type viewmodelsystem:CompanySettingsViewModel}">
                 <viewsystem:CompanySettingsView />
             </DataTemplate>

@@ -438,6 +438,10 @@
     <Compile Include="Services\SalesInvoiceReportPreviewService.cs" Condition="'$(HasCrystalReports)' == 'true'" />
     <Compile Include="Services\UnavailableSalesInvoiceReportPreviewService.cs" Condition="'$(HasCrystalReports)' != 'true'" />
     <Compile Include="Services\CloudStorageService.cs" />
+    <Compile Include="Services\CloudStorageNotConfiguredException.cs" />
+    <Compile Include="Services\CloudStorageSetupPrompt.cs" />
+    <Compile Include="ViewModels\System\CloudStorageSetupViewModel.cs" />
+    <Compile Include="ViewModels\System\CloudStorageSettingsViewModel.cs" />
     <Compile Include="ViewModels\Accounts\AccountRegisterViewModel.cs" />
     <Compile Include="ViewModels\Accounts\AccountInquiryViewModel.cs" />
     <Compile Include="Views\Accounts\AccountInquiryView.xaml.cs">
@@ -743,6 +747,12 @@
     </Compile>
     <Compile Include="Views\Security\Dialogs\UserProfileWindow.xaml.cs">
       <DependentUpon>UserProfileWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Security\Dialogs\CloudStorageSetupWindow.xaml.cs">
+      <DependentUpon>CloudStorageSetupWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\System\CloudStorageSettingsView.xaml.cs">
+      <DependentUpon>CloudStorageSettingsView.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Security\Dialogs\DatabaseConnectionSetupWindow.xaml.cs">
       <DependentUpon>DatabaseConnectionSetupWindow.xaml</DependentUpon>
@@ -1120,6 +1130,14 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Security\Dialogs\UserProfileWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Security\Dialogs\CloudStorageSetupWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\System\CloudStorageSettingsView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

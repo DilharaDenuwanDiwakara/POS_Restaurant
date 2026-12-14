@@ -6,6 +6,21 @@ namespace PointOfSale.Core.Common
         public const int MaxFileSizeMegabytes = 20;
         public const string MaxFileSizeDisplayText = "20 MB";
 
+        public static readonly string[] SupplierDocumentExtensions = { ".pdf", ".jpg", ".jpeg", ".png", ".docx", ".xlsx" };
+
+        public const string SupplierDocumentDialogFilter =
+            "Supplier Documents (*.pdf;*.jpg;*.jpeg;*.png;*.docx;*.xlsx)|*.pdf;*.jpg;*.jpeg;*.png;*.docx;*.xlsx";
+
+        public const string SupplierDocumentTypesDisplayText = "PDF, JPG, PNG, DOCX or XLSX";
+
+        public static bool IsSupplierDocumentExtensionAllowed(string fileName)
+        {
+            var extension = System.IO.Path.GetExtension(fileName ?? string.Empty);
+            return System.Array.Exists(
+                SupplierDocumentExtensions,
+                e => string.Equals(e, extension, System.StringComparison.OrdinalIgnoreCase));
+        }
+
         public static string BuildFileTooLargeMessage(string fileName)
         {
             return string.IsNullOrWhiteSpace(fileName)

@@ -26,7 +26,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
-                    <TextBlock Text="Restaurant Management Dashboard"
+                    <TextBlock Text="Dashboard"
                                Style="{StaticResource HeaderTextStyle}"
                                Margin="0,0,0,2"/>
                     <TextBlock Text="{Binding DateRangeText}"

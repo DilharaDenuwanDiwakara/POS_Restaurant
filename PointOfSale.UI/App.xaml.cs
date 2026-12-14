@@ -70,6 +70,10 @@ namespace PointOfSale.UI
             services.AddSingleton<IDatabaseProfileConfigurationService, DatabaseProfileConfigurationService>();
             services.AddSingleton<IDatabaseSetupPrompt, DatabaseSetupPrompt>();
             services.AddTransient<DatabaseConnectionSetupViewModel>();
+            services.AddSingleton<IR2CredentialStore, DpapiR2CredentialStore>();
+            services.AddSingleton<ICloudStorageSetupPrompt, CloudStorageSetupPrompt>();
+            services.AddTransient<CloudStorageSetupViewModel>();
+            services.AddTransient<CloudStorageSettingsViewModel>();
             services.AddSingleton<DatabaseConnection>();
             services.AddSingleton<CentralAccountConnection>();
 
