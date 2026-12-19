@@ -9,6 +9,8 @@ using System.Windows;
 using System.Windows.Input;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
+using SkiaSharp;
 using Microsoft.Win32;
 using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.System;
@@ -30,6 +32,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         private readonly AsyncRelayCommand _printReportCommand;
         private readonly AsyncRelayCommand _exportCommand;
         private DataTable _lastPaymentReport;
+        private DataTable _rawReport;
 
         public SalesReportsViewModel(
             ISalesReportService salesReportService,
@@ -58,7 +61,7 @@ namespace PointOfSale.UI.ViewModels.Sales
             _printReportCommand = new AsyncRelayCommand(_ => PrintReportAsync(), _ => !IsProcessing);
             PrintReportCommand = _printReportCommand;
 
-            _exportCommand = new AsyncRelayCommand(_ => ExportAsync(), _ => !IsProcessing && ReportRows != null && ReportRows.Count > 0);
+            _exportCommand = new AsyncRelayCommand(_ => ExportAsync(), _ => !IsProcessing && _rawReport != null && _rawReport.Rows.Count > 0);
             ExportCommand = _exportCommand;
 
             _ = LoadInitialDataAsync();
@@ -148,6 +151,85 @@ namespace PointOfSale.UI.ViewModels.Sales
             set => SetProperty(ref _paymentBreakdownSeries, value);
         }
 
+        private string _recordCountNote = string.Empty;
+        public string RecordCountNote
+        {
+            get => _recordCountNote;
+            set => SetProperty(ref _recordCountNote, value);
+        }
+
+        private string _totalAmountLabel = "Total Amount";
+        public string TotalAmountLabel
+        {
+            get => _totalAmountLabel;
+            set => SetProperty(ref _totalAmountLabel, value);
+        }
+
+        private string _gridFooter = string.Empty;
+        public string GridFooter
+        {
+            get => _gridFooter;
+            set
+            {
+                if (SetProperty(ref _gridFooter, value))
+                    OnPropertyChanged(nameof(HasGridFooter));
+            }
+        }
+
+        public bool HasGridFooter => !string.IsNullOrEmpty(_gridFooter);
+
+        private string _trendTitle = "Daily Sales Trend";
+        public string TrendTitle
+        {
+            get => _trendTitle;
+            set => SetProperty(ref _trendTitle, value);
+        }
+
+        private Axis[] _dailySalesYAxes = new Axis[0];
+        public Axis[] DailySalesYAxes
+        {
+            get => _dailySalesYAxes;
+            set => SetProperty(ref _dailySalesYAxes, value);
+        }
+
+        private bool _hasTrendData;
+        public bool HasTrendData
+        {
+            get => _hasTrendData;
+            set
+            {
+                if (SetProperty(ref _hasTrendData, value))
+                    OnPropertyChanged(nameof(IsTrendEmpty));
+            }
+        }
+        public bool IsTrendEmpty => !_hasTrendData;
+
+        private bool _hasPaymentData;
+        public bool HasPaymentData
+        {
+            get => _hasPaymentData;
+            set
+            {
+                if (SetProperty(ref _hasPaymentData, value))
+                    OnPropertyChanged(nameof(IsPaymentEmpty));
+            }
+        }
+        public bool IsPaymentEmpty => !_hasPaymentData;
+
+        private KpiCard[] _accountantKpis = new KpiCard[0];
+        public KpiCard[] AccountantKpis
+        {
+            get => _accountantKpis;
+            set => SetProperty(ref _accountantKpis, value);
+        }
+
+        private KpiCard[] _managerKpis = new KpiCard[0];
+        public KpiCard[] ManagerKpis
+        {
+            get => _managerKpis;
+            set => SetProperty(ref _managerKpis, value);
+        }
+
         private bool _isProcessing;
         public bool IsProcessing
         {
@@ -206,23 +288,55 @@ namespace PointOfSale.UI.ViewModels.Sales
                 ErrorMessage = string.Empty;
 
                 var request = CreateRequest();
-                var selectedReport = await _salesReportService.GenerateReportAsync(SelectedReportType.Key, request);
+                var selectedKey = SelectedReportType.Key;
+                var cache = new System.Collections.Generic.Dictionary<string, DataTable>();
 
-                ReportRows = selectedReport.DefaultView;
-                UpdateSummaryMetrics(selectedReport);
+                async Task<DataTable> LoadAsync(string key)
+                {
+                    if (!cache.TryGetValue(key, out var table))
+                    {
+                        table = await _salesReportService.GenerateReportAsync(key, request);
+                        cache[key] = table;
+                    }
+                    return table;
+                }
+
+                var selectedReport = await LoadAsync(selectedKey);
+                _rawReport = selectedReport;
+
+                var displayTable = selectedKey == SalesReportService.SalesSummaryKey
+                    ? SalesReportAnalytics.BuildSummaryBreakdown(selectedReport)
+                    : null;
+                displayTable = displayTable ?? SalesReportAnalytics.BuildDisplayTable(
+                    selectedReport,
+                    selectedKey == SalesReportService.SalesDetailKey);
+                RecordCountNote = selectedKey == SalesReportService.SalesSummaryKey && displayTable != null && displayTable.TableName == "SalesSummaryBreakdown"
+                    ? $"{displayTable.Rows.Count} categories grouped from {selectedReport.Rows.Count} SP item rows"
+                    : $"{selectedReport.Rows.Count} SP rows";
+
+                ReportRows = (displayTable ?? selectedReport).DefaultView;
+                UpdateSummaryMetrics(selectedReport, displayTable);
                 _exportCommand?.RaiseCanExecuteChanged();
 
-                var trendSource = SelectedReportType.Key == SalesReportService.SalesSummaryKey
-                    ? selectedReport
-                    : await _salesReportService.GenerateReportAsync(SalesReportService.SalesSummaryKey, request);
+                var summary = await LoadAsync(SalesReportService.SalesSummaryKey);
+                var detail = await LoadAsync(SalesReportService.SalesDetailKey);
+                var payment = await LoadAsync(SalesReportService.PaymentModeWiseKey);
+                var returns = await LoadAsync(SalesReportService.SalesReturnDetailKey);
+                _lastPaymentReport = payment;
 
-                var paymentSource = SelectedReportType.Key == SalesReportService.PaymentModeWiseKey
-                    ? selectedReport
-                    : await _salesReportService.GenerateReportAsync(SalesReportService.PaymentModeWiseKey, request);
-                _lastPaymentReport = paymentSource;
+                BuildDailySalesTrend(SalesReportAnalytics.BuildTrend(detail, returns, StartDate, EndDate));
 
-                BuildDailySalesTrend(trendSource);
-                BuildPaymentBreakdown(paymentSource);
+                var totals = SalesReportAnalytics.BuildTotals(summary, detail, returns);
+                var slices = SalesReportAnalytics.BuildPaymentSlices(summary, payment, totals.Net);
+                BuildPaymentBreakdown(slices);
+
+                SalesReportAnalytics.BuildKpis(totals, slices, out var accountant, out var manager, out _, out _);
+                GridFooter = selectedKey == SalesReportService.SalesReturnDetailKey ? string.Empty : SalesReportAnalytics.BuildFooter(
+                    displayTable ?? selectedReport,
+                    totals,
+                    selectedKey == SalesReportService.SalesSummaryKey || selectedKey == SalesReportService.SalesDetailKey);
+                AccountantKpis = accountant;
+                ManagerKpis = manager;
 
                 if (selectedReport.Rows.Count == 0)
                     MessageBox.Show("No records found for the selected sales report filters.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -300,7 +414,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 return;
             }
 
-            if (ReportRows?.Table == null || ReportRows.Count == 0)
+            if (_rawReport == null || _rawReport.Rows.Count == 0)
             {
                 MessageBox.Show("Please generate a Sales Summary report before exporting.", "Export Excel", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
@@ -321,7 +435,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 IsProcessing = true;
                 ErrorMessage = string.Empty;
 
-                var table = CreateSalesSummaryExportTable(ReportRows.Table);
+                var table = CreateSalesSummaryExportTable(_rawReport);
                 var companyName = GetFirstString(table, "CompanyName")
                     ?? (SelectedBranch != null && SelectedBranch.Id > 0 ? SelectedBranch.Name : "Nexora");
                 var filePath = saveDialog.FileName;
@@ -509,85 +623,134 @@ namespace PointOfSale.UI.ViewModels.Sales
             return 0m;
         }
 
-        private void BuildDailySalesTrend(DataTable table)
+        private void BuildDailySalesTrend(TrendResult trend)
         {
-            var dateColumn = FindColumn(table, "SalesDate", "SaleDate", "ReturnDate", "ReportDate", "Date", "BusinessDate");
-            var amountColumn = FindColumn(table, "NetAmount", "TotalSales", "SalesAmount", "TotalAmount", "HeaderTotalRefund", "LineRefundAmount", "Amount", "GrossAmount");
+            TrendTitle = trend.Title;
 
-            if (dateColumn == null || amountColumn == null || table.Rows.Count == 0)
+            if (!trend.HasData)
             {
+                HasTrendData = false;
                 DailySalesSeries = new ISeries[0];
                 DailySalesXAxes = new Axis[0];
+                DailySalesYAxes = new Axis[0];
                 return;
             }
 
-            var points = table.Rows.Cast<DataRow>()
-                .Where(row => row[dateColumn] != DBNull.Value)
-                .GroupBy(row => Convert.ToDateTime(row[dateColumn]).Date)
-                .OrderBy(group => group.Key)
-                .Select(group => new
+            var brand = SKColor.Parse("#29378D");
+            var secondary = SKColor.Parse("#1875BB");
+            var danger = SKColor.Parse("#E74C3C");
+
+            var gross = trend.Buckets.Select(b => (double)b.Gross).ToArray();
+            var net = trend.Buckets.Select(b => (double)b.Net).ToArray();
+            var returns = trend.Buckets.Select(b => (double)b.Returns).ToArray();
+
+            ISeries grossSeries = trend.IsHourly
+                ? (ISeries)new ColumnSeries<double>
                 {
-                    Date = group.Key,
-                    Amount = group.Sum(row => GetDecimal(row, amountColumn))
-                })
-                .ToList();
+                    Name = "Gross Sales",
+                    Values = gross,
+                    Fill = new SolidColorPaint(brand),
+                    MaxBarWidth = 28
+                }
+                : new LineSeries<double>
+                {
+                    Name = "Gross Sales",
+                    Values = gross,
+                    GeometrySize = 7,
+                    Fill = null,
+                    Stroke = new SolidColorPaint(brand) { StrokeThickness = 2 },
+                    GeometryStroke = new SolidColorPaint(brand) { StrokeThickness = 2 },
+                    GeometryFill = new SolidColorPaint(SKColors.White)
+                };
 
             DailySalesSeries = new ISeries[]
             {
+                new ColumnSeries<double>
+                {
+                    Name = "Returns",
+                    Values = returns,
+                    Fill = new SolidColorPaint(danger.WithAlpha(190)),
+                    MaxBarWidth = 28
+                },
+                grossSeries,
                 new LineSeries<double>
                 {
-                    Name = "Daily Sales",
-                    Values = points.Select(p => (double)p.Amount).ToArray(),
-                    GeometrySize = 8,
-                    Fill = null
+                    Name = trend.NetLabel,
+                    Values = net,
+                    GeometrySize = 7,
+                    Fill = null,
+                    Stroke = new SolidColorPaint(secondary) { StrokeThickness = 2 },
+                    GeometryStroke = new SolidColorPaint(secondary) { StrokeThickness = 2 },
+                    GeometryFill = new SolidColorPaint(SKColors.White)
                 }
             };
 
-            DailySalesXAxes = new Axis[]
+            DailySalesXAxes = new[]
             {
-                new Axis
-                {
-                    Labels = points.Select(p => p.Date.ToString("dd MMM", CultureInfo.CurrentCulture)).ToArray()
-                }
+                new Axis { Labels = trend.Buckets.Select(b => b.Label).ToArray(), LabelsRotation = trend.Buckets.Count > 12 ? 30 : 0 }
             };
+            DailySalesYAxes = new[]
+            {
+                new Axis { MinLimit = 0, Labeler = value => value.ToString("N0", CultureInfo.CurrentCulture) }
+            };
+
+            HasTrendData = true;
         }
 
-        private void BuildPaymentBreakdown(DataTable table)
+        private void BuildPaymentBreakdown(System.Collections.Generic.IList<PaymentSlice> slices)
         {
-            var methodColumn = FindColumn(table, "PaymentMethod", "PaymentMode", "PaymentType", "Mode");
-            var amountColumn = FindColumn(table, "Amount", "TotalAmount", "NetAmount", "PaidAmount", "SalesAmount");
+            var total = slices.Sum(s => s.Amount);
 
-            if (methodColumn == null || amountColumn == null || table.Rows.Count == 0)
+            if (slices.Count == 0 || total <= 0m)
             {
+                HasPaymentData = false;
                 PaymentBreakdownSeries = new ISeries[0];
                 return;
             }
 
-            PaymentBreakdownSeries = table.Rows.Cast<DataRow>()
-                .GroupBy(row => Convert.ToString(row[methodColumn]))
-                .Where(group => !string.IsNullOrWhiteSpace(group.Key))
-                .Select(group => new PieSeries<double>
+            var palette = new System.Collections.Generic.Dictionary<string, string>
+            {
+                { "CASH", "#27AE60" },
+                { "CARD", "#1875BB" },
+                { "BANK_TRANSFER", "#29378D" },
+                { "CREDIT", "#F39C12" }
+            };
+
+            PaymentBreakdownSeries = slices
+                .Select(slice =>
                 {
-                    Name = group.Key,
-                    Values = new[] { (double)group.Sum(row => GetDecimal(row, amountColumn)) },
-                    ToolTipLabelFormatter = point => $"{point.Context.Series.Name}: {point.Coordinate.PrimaryValue:N2}",
-                    DataLabelsPosition = LiveChartsCore.Measure.PolarLabelsPosition.Middle,
-                    DataLabelsFormatter = point => $"{point.Context.Series.Name}"
+                    var percent = slice.Amount / total;
+                    var text = $"{slice.Method}: {slice.Amount:N2} ({percent:P1})";
+                    var color = SKColor.Parse(palette.TryGetValue(slice.Method, out var hex) ? hex : "#9CA3AF");
+
+                    return (ISeries)new PieSeries<double>
+                    {
+                        Name = text,
+                        Values = new[] { (double)slice.Amount },
+                        Fill = new SolidColorPaint(color),
+                        ToolTipLabelFormatter = point => text
+                    };
                 })
-                .Cast<ISeries>()
                 .ToArray();
+
+            HasPaymentData = true;
         }
 
-        private void UpdateSummaryMetrics(DataTable table)
+        private void UpdateSummaryMetrics(DataTable raw, DataTable display)
         {
             if (SelectedReportType?.Key == SalesReportService.SalesReturnDetailKey)
             {
-                UpdateSalesReturnSummaryMetrics(table);
+                TotalAmountLabel = "Total Refund";
+                GridFooter = string.Empty;
+                UpdateSalesReturnSummaryMetrics(raw);
                 return;
             }
 
-            RecordCount = table?.Rows.Count ?? 0;
-            TotalSalesAmount = ResolveTotalAmount(table);
+            var table = display ?? raw;
+            SalesReportAnalytics.ResolveRecordMetrics(table, out var records, out var total, out var label);
+            RecordCount = records;
+            TotalSalesAmount = total;
+            TotalAmountLabel = label;
         }
 
         private void UpdateSalesReturnSummaryMetrics(DataTable table)
@@ -620,14 +783,6 @@ namespace PointOfSale.UI.ViewModels.Sales
             TotalSalesAmount = lineRefundColumn == null
                 ? 0m
                 : table.Rows.Cast<DataRow>().Sum(row => GetDecimal(row, lineRefundColumn));
-        }
-
-        private decimal ResolveTotalAmount(DataTable table)
-        {
-            var amountColumn = FindColumn(table, "NetAmount", "TotalSales", "SalesAmount", "TotalAmount", "HeaderTotalRefund", "LineRefundAmount", "Amount", "GrossAmount");
-            return amountColumn == null
-                ? 0m
-                : table.Rows.Cast<DataRow>().Sum(row => GetDecimal(row, amountColumn));
         }
 
         private static string FindColumn(DataTable table, params string[] candidates)

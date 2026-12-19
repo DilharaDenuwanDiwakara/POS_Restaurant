@@ -10,27 +10,29 @@ namespace PointOfSale.UI.Views.Sales
     public partial class SalesReportsView : UserControl
     {
         private static readonly string[] WholeQuantityColumns = { "TotalQuantity", "Qty", "ReturnQuantity" };
-        private static readonly string[] HiddenGridColumns =
-        {
-            "CompanyName",
-            "CompanyAddress",
-            "CompanyContact",
-            "CompanyContactNumber",
-            "ReportTitle",
-            "ReportFromDate",
-            "ReportToDate"
-        };
 
         public SalesReportsView()
         {
             InitializeComponent();
         }
 
+        private static bool IsMoneyColumn(string name)
+        {
+            if (name.IndexOf("Qty", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                name.IndexOf("Quantity", StringComparison.OrdinalIgnoreCase) >= 0)
+                return false;
+
+            return name.IndexOf("Amount", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   name.IndexOf("Total", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   name.IndexOf("Vat", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   name.IndexOf("Average", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         private void ReportGrid_AutoGeneratingColumn(object sender, DataGridAutoGeneratingColumnEventArgs e)
         {
             var columnName = e.PropertyName;
 
-            if (Array.Exists(HiddenGridColumns, name => string.Equals(name, columnName, StringComparison.OrdinalIgnoreCase)))
+            if (PointOfSale.UI.ViewModels.Sales.SalesReportAnalytics.IsHiddenGridColumn(columnName))
             {
                 e.Cancel = true;
                 return;
@@ -47,7 +49,7 @@ namespace PointOfSale.UI.Views.Sales
             {
                 binding.StringFormat = "N3";
             }
-            else if (columnName.IndexOf("Amount", StringComparison.OrdinalIgnoreCase) >= 0)
+            else if (IsMoneyColumn(columnName))
             {
                 binding.StringFormat = "N2";
             }

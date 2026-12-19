@@ -519,6 +519,7 @@
     <Compile Include="ViewModels\Sales\InvoiceLineItemModel.cs" />
     <Compile Include="ViewModels\Sales\InvoiceSummaryModel.cs" />
     <Compile Include="ViewModels\Sales\SalesListViewModel.cs" />
+    <Compile Include="ViewModels\Sales\SalesReportAnalytics.cs" />
     <Compile Include="ViewModels\Sales\SalesReportsViewModel.cs" />
     <Compile Include="ViewModels\Sales\SalesReturnViewModel.cs" />
     <Compile Include="ViewModels\Sales\SalesViewModel.cs" />

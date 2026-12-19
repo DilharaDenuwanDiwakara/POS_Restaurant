@@ -322,6 +322,7 @@ namespace PointOfSale.Infrastructure.Service
             var cashColumn = FindColumn(data, "PayModeCashTotal", "CashTotal", "CashAmount");
             var cardColumn = FindColumn(data, "PayModeCardTotal", "CardTotal", "CardAmount");
             var bankTransferColumn = FindColumn(data, "PayModeBankTransferTotal", "BankTransferTotal", "BankTransferAmount");
+            var creditColumn = FindColumn(data, "PayModeCreditTotal", "CreditTotal", "CreditAmount");
 
             using (var workbook = new XLWorkbook())
             {
@@ -456,6 +457,7 @@ namespace PointOfSale.Infrastructure.Service
                 WritePayModeRow(worksheet, row++, "CASH", GetFirstDecimal(data.Rows.Cast<DataRow>(), cashColumn));
                 WritePayModeRow(worksheet, row++, "CARD", GetFirstDecimal(data.Rows.Cast<DataRow>(), cardColumn));
                 WritePayModeRow(worksheet, row++, "BANK TRANSFER", GetFirstDecimal(data.Rows.Cast<DataRow>(), bankTransferColumn));
+                WritePayModeRow(worksheet, row++, "CREDIT", GetFirstDecimal(data.Rows.Cast<DataRow>(), creditColumn));
                 ApplyTableBorder(worksheet.Range(payModeFirstRow, 1, row - 1, 2));
 
                 worksheet.Columns(4, 8).Style.NumberFormat.Format = "#,##0.00";
@@ -465,8 +467,123 @@ namespace PointOfSale.Infrastructure.Service
                 worksheet.SheetView.FreezeRows(4);
                 worksheet.Columns().AdjustToContents();
 
+                WriteSalesSummaryReconciliationSheet(
+                    workbook, data, categoryColumn, fromDate, toDate,
+                    cashColumn, cardColumn, bankTransferColumn, creditColumn);
+
                 workbook.SaveAs(filePath);
             }
+        }
+
+        /// <summary>Totals / reconciliation sheet: report-level figures written once, never per row.</summary>
+        private static void WriteSalesSummaryReconciliationSheet(
+            XLWorkbook workbook,
+            DataTable data,
+            string categoryColumn,
+            DateTime fromDate,
+            DateTime toDate,
+            string cashColumn,
+            string cardColumn,
+            string bankTransferColumn,
+            string creditColumn)
+        {
+            var rows = data.Rows.Cast<DataRow>().ToList();
+            var grossColumn = FindColumn(data, "TotalAmount");
+            var netColumn = FindColumn(data, "NetAmount");
+            var vatColumn = FindColumn(data, "VatAmount");
+            var netVatColumn = FindColumn(data, "NetVatAmount");
+            var returnColumn = FindColumn(data, "CategoryToDateReturnTotal", "CategoryReturnTotal");
+            var returnVatColumn = FindColumn(data, "CategoryToDateReturnVat", "CategoryReturnVat");
+            var exVatColumn = FindColumn(data, "ToDateSalesTotal", "TodaySalesTotal");
+
+            var gross = rows.Sum(r => GetDecimal(r, grossColumn));
+            var netIncl = rows.Sum(r => GetDecimal(r, netColumn));
+            var grossVat = rows.Sum(r => GetDecimal(r, vatColumn));
+            var netVat = rows.Sum(r => GetDecimal(r, netVatColumn));
+
+            // return columns repeat per item row inside a category: count them once per category
+            var categoryGroups = rows
+                .GroupBy(r => string.IsNullOrWhiteSpace(GetString(r, categoryColumn)) ? "UNCATEGORIZED" : GetString(r, categoryColumn))
+                .ToList();
+            var returns = returnColumn == null ? gross - netIncl : categoryGroups.Sum(g => GetDecimal(g.First(), returnColumn));
+            var returnVat = returnVatColumn == null ? grossVat - netVat : categoryGroups.Sum(g => GetDecimal(g.First(), returnVatColumn));
+
+            var netExVat = rows.Count > 0 && exVatColumn != null ? GetDecimal(rows[0], exVatColumn) : netIncl - netVat;
+
+            var cash = GetFirstDecimal(rows, cashColumn);
+            var card = GetFirstDecimal(rows, cardColumn);
+            var bank = GetFirstDecimal(rows, bankTransferColumn);
+            var credit = GetFirstDecimal(rows, creditColumn);
+            var tenders = cash + card + bank + credit;
+
+            var sheet = workbook.Worksheets.Add("Reconciliation");
+            var r0 = 1;
+
+            sheet.Range(r0, 1, r0, 2).Merge();
+            sheet.Cell(r0, 1).Value = "SALES SUMMARY - TOTALS / RECONCILIATION";
+            sheet.Cell(r0, 1).Style.Font.Bold = true;
+            sheet.Cell(r0, 1).Style.Font.FontSize = 14;
+            r0++;
+            sheet.Cell(r0, 1).Value = $"From: {fromDate:dd/MM/yyyy}   To: {toDate:dd/MM/yyyy}";
+            r0 += 2;
+
+            void Section(string title)
+            {
+                sheet.Range(r0, 1, r0, 2).Merge();
+                sheet.Cell(r0, 1).Value = title;
+                StyleSectionHeader(sheet.Range(r0, 1, r0, 2));
+                r0++;
+            }
+
+            void Line(string label, decimal value, bool bold = false)
+            {
+                sheet.Cell(r0, 1).Value = label;
+                sheet.Cell(r0, 2).Value = value;
+                sheet.Cell(r0, 2).Style.NumberFormat.Format = "#,##0.00";
+                if (bold)
+                    sheet.Range(r0, 1, r0, 2).Style.Font.Bold = true;
+                r0++;
+            }
+
+            var first = r0;
+            Section("SALES");
+            Line("Gross Sales (incl. VAT)", gross);
+            Line("Sales Returns", returns);
+            Line("Net Sales (incl. VAT)", netIncl, true);
+            Line("Net Sales (ex-VAT)", netExVat, true);
+            ApplyTableBorder(sheet.Range(first, 1, r0 - 1, 2));
+            r0++;
+
+            first = r0;
+            Section("VAT");
+            Line("Gross VAT", grossVat);
+            Line("Return VAT", returnVat);
+            Line("Output VAT (Net)", netVat, true);
+            ApplyTableBorder(sheet.Range(first, 1, r0 - 1, 2));
+            r0++;
+
+            first = r0;
+            Section("TENDERS (NET OF RETURNS)");
+            Line("Cash", cash);
+            Line("Card", card);
+            Line("Bank Transfer", bank);
+            Line("Credit (Open AR)", credit);
+            Line("Total Tenders", tenders, true);
+            Line("Variance vs Net Sales (incl. VAT)", netIncl - tenders, true);
+            ApplyTableBorder(sheet.Range(first, 1, r0 - 1, 2));
+            r0++;
+
+            first = r0;
+            Section("SOURCE");
+            sheet.Cell(r0, 1).Value = "SP item rows";
+            sheet.Cell(r0, 2).Value = rows.Count;
+            r0++;
+            sheet.Cell(r0, 1).Value = "Categories";
+            sheet.Cell(r0, 2).Value = categoryGroups.Count;
+            r0++;
+            ApplyTableBorder(sheet.Range(first, 1, r0 - 1, 2));
+
+            sheet.Columns().AdjustToContents();
         }
         #endregion
 
