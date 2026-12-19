@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Data;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -24,6 +25,8 @@ namespace PointOfSale.UI.ViewModels.Inventory
 {
     public class InventoryReportViewModel : BaseViewModel
     {
+        private const int DefaultExpiryAlertPeriodDays = 30;
+
         private readonly IInventoryReportRepository _reportRepository;
         private readonly ICategoryRepository _categoryRepository;
         private readonly IBranchRepository _branchRepository;
@@ -71,6 +74,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
                 {
                     OnPropertyChanged(nameof(IsLedgerReportSelected));
                     OnPropertyChanged(nameof(IsStandardReportSelected));
+                    UpdateLocationOptionsForReportType();
                 }
             }
         }
@@ -227,7 +231,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
                 foreach (var loc in locations)
                     Locations.Add(loc);
 
-                SelectedLocation = Locations.FirstOrDefault();
+                UpdateLocationOptionsForReportType();
             }
             catch (Exception ex)
             {
@@ -309,7 +313,14 @@ namespace PointOfSale.UI.ViewModels.Inventory
                         break;
 
                     case "Expiry Reach List":
-                        data = await _reportRepository.GetExpiryListAsync(SelectedLocation.Id);
+                        int? expiryLocationId = SelectedLocation.Id > 0
+                            ? (int?)SelectedLocation.Id
+                            : null;
+                        data = await _reportRepository.GetExpiryListAsync(
+                            SelectedBranch.Id,
+                            expiryLocationId,
+                            ReportDate,
+                            DefaultExpiryAlertPeriodDays);
                         reportFileName = "ExpiryList";
                         rptFileName = "ExpiryReport.rpt";
                         break;
@@ -333,7 +344,13 @@ namespace PointOfSale.UI.ViewModels.Inventory
             }
             catch (Exception ex)
             {
-                ErrorMessage = $"Error: {ex.Message}";
+                var detail = ex.GetBaseException().Message;
+                ErrorMessage = $"Error: {detail}";
+                MessageBox.Show(
+                    $"Unable to generate the {SelectedReportType} report.\n\n{detail}",
+                    "Report Generation Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
             finally
             {
@@ -394,7 +411,13 @@ namespace PointOfSale.UI.ViewModels.Inventory
             }
             catch (Exception ex)
             {
-                ErrorMessage = $"Error: {ex.Message}";
+                var detail = ex.GetBaseException().Message;
+                ErrorMessage = $"Error: {detail}";
+                MessageBox.Show(
+                    $"Unable to generate the Stock Movement Ledger.\n\n{detail}",
+                    "Report Generation Failed",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
             finally
             {
@@ -421,6 +444,34 @@ namespace PointOfSale.UI.ViewModels.Inventory
             }
         }
 
+        private void UpdateLocationOptionsForReportType()
+        {
+            var allLocations = Locations.FirstOrDefault(location => location.Id == 0);
+
+            if (SelectedReportType == "Expiry Reach List")
+            {
+                if (allLocations == null && SelectedBranch != null)
+                {
+                    allLocations = new Location
+                    {
+                        Id = 0,
+                        BranchId = SelectedBranch.Id,
+                        Name = "ALL LOCATIONS"
+                    };
+                    Locations.Insert(0, allLocations);
+                }
+
+                SelectedLocation = allLocations ?? Locations.FirstOrDefault();
+                return;
+            }
+
+            if (allLocations != null)
+                Locations.Remove(allLocations);
+
+            if (SelectedLocation == null || SelectedLocation.Id <= 0)
+                SelectedLocation = Locations.FirstOrDefault();
+        }
+
         private void ExportReportToDisk(DataTable data, string filePath, string rptFileName)
         {
             using (ReportDocument report = new ReportDocument())
@@ -430,6 +481,24 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
                 report.Load(reportPath);
                 report.SetDataSource(data);
+
+                if (rptFileName == "ExpiryReport.rpt")
+                {
+                    // SetDataSource(DataTable) detaches stored-procedure parameters from Crystal's
+                    // formula compiler. Render the date selected by the UI as a literal while still
+                    // passing @AsOfDate to SQL above when the report data is retrieved.
+                    var displayAsOfDate = ReportDate.ToString(
+                        "dd/MM/yyyy",
+                        CultureInfo.InvariantCulture);
+                    SetFormulaIfPresent(
+                        report,
+                        "DisplayAsOfDate",
+                        $"\"{displayAsOfDate}\"");
+                    SetParameterIfPresent(report, "@BranchId", SelectedBranch?.Id ?? 0);
+                    SetParameterIfPresent(report, "@LocationId", SelectedLocation?.Id ?? 0);
+                    SetParameterIfPresent(report, "@AsOfDate", ReportDate.Date);
+                    SetParameterIfPresent(report, "@AlertPeriodDays", DefaultExpiryAlertPeriodDays);
+                }
 
                 if (report.ParameterFields["LocationName"] != null)
                     report.SetParameterValue("LocationName", SelectedLocation?.Name ?? SelectedBranch?.Name);
@@ -445,6 +514,19 @@ namespace PointOfSale.UI.ViewModels.Inventory
                 if (MessageBox.Show("Report saved. Open now?", "Success", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
                     Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
             });
+        }
+
+        private static void SetParameterIfPresent(ReportDocument report, string parameterName, object value)
+        {
+            if (report.ParameterFields[parameterName] != null)
+                report.SetParameterValue(parameterName, value);
+        }
+
+        private static void SetFormulaIfPresent(ReportDocument report, string formulaName, string formulaText)
+        {
+            var formula = report.DataDefinition.FormulaFields[formulaName];
+            if (formula != null)
+                formula.Text = formulaText;
         }
 
         private void ExportLedgerReportToDisk(DataTable data, string filePath)

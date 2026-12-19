@@ -2,6 +2,7 @@ using System;
 using System.Configuration;
 using System.Data.SqlClient;
 using PointOfSale.Core.DTOs;
+using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Infrastructure;
 using PointOfSale.Infrastructure.Repositories.Sales;
 
@@ -21,7 +22,7 @@ internal static class BankCheckoutPersistenceChecks
         config.Save(ConfigurationSaveMode.Modified);
         ConfigurationManager.RefreshSection("appSettings");
         ConfigurationManager.RefreshSection("connectionStrings");
-        var repository = new SalesRepository(new DatabaseConnection());
+        var repository = new SalesRepository(new DatabaseConnection(new FixedConnectionStringProvider(connectionString)));
         var request = new HoldSaleRequestDto
         {
             BranchId = 1, CreatedBy = 1, TotalAmount = 100, Discount = 10,
@@ -84,5 +85,19 @@ internal static class BankCheckoutPersistenceChecks
             Check((string)command.ExecuteScalar() == "01234567", "The repository must persist all eight reference digits, including the leading zero, via the existing payment TVP");
         }
         Console.WriteLine("Repository checks: hold/recall, atomic rollback, promotion removal and eight-digit payment reference database round trip passed.");
+    }
+
+    private sealed class FixedConnectionStringProvider : IConnectionStringProvider
+    {
+        private readonly string _connectionString;
+
+        public FixedConnectionStringProvider(string connectionString)
+        {
+            _connectionString = connectionString;
+        }
+
+        public bool IsConfigured(string profileKey) => true;
+        public string GetConnectionString() => _connectionString;
+        public string GetConnectionString(string profileKey) => _connectionString;
     }
 }

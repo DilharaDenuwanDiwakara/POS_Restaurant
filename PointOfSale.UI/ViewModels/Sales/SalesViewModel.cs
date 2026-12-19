@@ -703,6 +703,8 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         public decimal ChangeDueAmount => RemainingBalance < 0 ? Math.Abs(RemainingBalance) : 0m;
         public bool HasRemainingBalance => RemainingBalance > 0;
+        public bool IsZeroNetSale => CartItems?.Any() == true && SubTotal > 0m && NetAmount <= 0m;
+        public bool IsSettleEnabled => CanSaveSale();
         public bool HasAppliedPayments => AppliedPayments.Any();
         public bool IsPaymentWorkflowVisible => IsPaymentPanelVisible || HasAppliedPayments;
 
@@ -756,7 +758,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         public bool IsPaymentValid =>
             BankPaymentEntryIsValid() &&
             IsPaymentPanelVisible &&
-            CurrentPaymentAmount > 0 &&
+            (CurrentPaymentAmount > 0 || CanAddZeroNetReferencePayment()) &&
             (!IsPaymentTypeCard || (SelectedPaymentTerminal != null && HasValidCardReference(ReferenceNumber))) &&
             (!IsPaymentTypeCredit || (HasSelectedStoreCreditCustomer() && !string.IsNullOrWhiteSpace(ReferenceNumber))) &&
             (!IsPaymentTypeBankTransfer || !string.IsNullOrWhiteSpace(ReferenceNumber));
@@ -1294,6 +1296,7 @@ namespace PointOfSale.UI.ViewModels.Sales
             if (!BankPaymentEntryIsValid()) return false;
             if (CartItems?.Any() != true) return false;
             if (!IsPaymentPanelVisible) return false;
+            if (IsZeroNetSale) return CanAddZeroNetReferencePayment();
             if (CurrentPaymentAmount <= 0) return false;
             if (!IsPaymentTypeCash && CurrentPaymentAmount > RemainingBalance) return false;
 
@@ -1309,6 +1312,40 @@ namespace PointOfSale.UI.ViewModels.Sales
                 return false;
 
             return true;
+        }
+
+        private bool CanAddZeroNetReferencePayment()
+        {
+            if (!IsZeroNetSale || CurrentPaymentAmount != 0m || IsPaymentTypeCash)
+                return false;
+
+            if (IsPaymentTypeCard)
+                return SelectedPaymentTerminal != null && HasValidCardReference(ReferenceNumber);
+
+            if (IsPaymentTypeCredit)
+                return HasSelectedStoreCreditCustomer() && !string.IsNullOrWhiteSpace(ReferenceNumber);
+
+            if (IsPaymentTypeBankTransfer)
+                return !string.IsNullOrWhiteSpace(ReferenceNumber);
+
+            return false;
+        }
+
+        private bool IsValidZeroNetReferencePayment(PaymentDetail payment)
+        {
+            if (payment == null || payment.Amount != 0m || string.IsNullOrWhiteSpace(payment.PaymentMethod))
+                return false;
+
+            if (string.Equals(payment.PaymentMethod, CardPaymentMethod, StringComparison.OrdinalIgnoreCase))
+                return payment.PaymentTerminalId.HasValue && HasValidCardReference(payment.ReferenceNumber);
+
+            if (string.Equals(payment.PaymentMethod, CreditPaymentMethod, StringComparison.OrdinalIgnoreCase))
+                return HasSelectedStoreCreditCustomer() && !string.IsNullOrWhiteSpace(payment.ReferenceNumber);
+
+            if (string.Equals(payment.PaymentMethod, BankTransferPaymentMethod, StringComparison.OrdinalIgnoreCase))
+                return !string.IsNullOrWhiteSpace(payment.ReferenceNumber);
+
+            return false;
         }
 
         private bool CanAttemptAddPayment()
@@ -1609,6 +1646,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 OnPropertyChanged(nameof(PromoType));
 
                 NetAmount = Math.Max(0, SubTotal - BillDiscount);
+                OnPropertyChanged(nameof(IsZeroNetSale));
 
                 const decimal serviceChargeRate = 0.10m;
                 const decimal taxRate = 0.18m;
@@ -1711,6 +1749,11 @@ namespace PointOfSale.UI.ViewModels.Sales
             // 1. Must have items
             if (CartItems?.Any() != true) return false;
 
+            // A fully discounted bill has nothing to collect. It may be finalized with
+            // no payments, or with validated zero-value reference-only entries.
+            if (IsZeroNetSale)
+                return AppliedPayments.All(IsValidZeroNetReferencePayment);
+
             // 2. Must have at least one applied payment
             if (!AppliedPayments.Any()) return false;
 
@@ -1769,22 +1812,40 @@ namespace PointOfSale.UI.ViewModels.Sales
                 decimal balanceToPay = NetAmount; // Use your ViewModel's NetAmount property
                 var cappedPayments = new List<PaymentDetail>();
 
-                foreach (var payment in AppliedPayments)
+                if (IsZeroNetSale)
                 {
-                    // Capps the payment so it never exceeds what is owed
-                    decimal amountToApply = Math.Min(payment.Amount, balanceToPay);
-
-                    if (amountToApply > 0)
+                    // Keep optional reference-only rows so the finalize procedure receives
+                    // the selected method/reference even though there is no amount to collect.
+                    foreach (var payment in AppliedPayments.Where(IsValidZeroNetReferencePayment))
                     {
                         cappedPayments.Add(new PaymentDetail
                         {
                             PaymentMethod = payment.PaymentMethod,
                             PaymentTerminalId = payment.PaymentTerminalId,
                             ReferenceNumber = payment.ReferenceNumber,
-                            Amount = amountToApply // The capped amount!
+                            Amount = 0m
                         });
+                    }
+                }
+                else
+                {
+                    foreach (var payment in AppliedPayments)
+                    {
+                        // Caps the payment so it never exceeds what is owed.
+                        decimal amountToApply = Math.Min(payment.Amount, balanceToPay);
 
-                        balanceToPay -= amountToApply;
+                        if (amountToApply > 0)
+                        {
+                            cappedPayments.Add(new PaymentDetail
+                            {
+                                PaymentMethod = payment.PaymentMethod,
+                                PaymentTerminalId = payment.PaymentTerminalId,
+                                ReferenceNumber = payment.ReferenceNumber,
+                                Amount = amountToApply
+                            });
+
+                            balanceToPay -= amountToApply;
+                        }
                     }
                 }
 
@@ -1849,6 +1910,19 @@ namespace PointOfSale.UI.ViewModels.Sales
 
                 if (finalizedServedOrder != null)
                     ServedOrders.Remove(finalizedServedOrder);
+
+                // Re-query instead of relying only on the local removal. uspFinalizeSale closes
+                // the linked order, open account and table in the same transaction. A refresh
+                // failure must not leave an already-finalized invoice stuck in the checkout UI.
+                try
+                {
+                    await LoadServedOrdersAsync();
+                }
+                catch
+                {
+                    // The finalized row was already removed above; the manual refresh command can
+                    // recover the rest of the list if this transient refresh fails.
+                }
 
                 ExecuteCancelInvoice();
                 await RefreshProductStocksSafeAsync();
@@ -3369,7 +3443,11 @@ namespace PointOfSale.UI.ViewModels.Sales
             {
                 PaymentErrorMessage = string.Empty;
             }
-            else if (CurrentPaymentAmount <= 0)
+            else if (IsZeroNetSale && IsPaymentTypeCash)
+            {
+                PaymentErrorMessage = "No payment is required. Click Settle / Pay to complete this fully discounted invoice.";
+            }
+            else if (CurrentPaymentAmount <= 0 && !IsZeroNetSale)
             {
                 PaymentErrorMessage = string.Empty;
             }
@@ -3512,6 +3590,7 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private void RaiseSaveCommandState()
         {
+            OnPropertyChanged(nameof(IsSettleEnabled));
             (AddPaymentCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (SaveSaleCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
             (SaveAndPrintCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();

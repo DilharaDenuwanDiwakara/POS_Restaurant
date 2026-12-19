@@ -6,17 +6,46 @@
              mc:Ignorable="d"
              d:DesignHeight="520" d:DesignWidth="900">
 
-    <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="285"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+    <UserControl.Resources>
+        <Style x:Key="HintTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="ModeBadgeStyle" TargetType="Border">
+            <Setter Property="Background" Value="#E8F5E9"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="SelectableRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource Style.DataGrid.Row}">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#D6E8FF"/>
+                    <Setter Property="BorderBrush" Value="#1E6FD9"/>
+                    <Setter Property="BorderThickness" Value="3,0,0,0"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
 
-        <!-- ===================== Left Panel: Bank Zone ===================== -->
-        <Border Grid.Column="0" Style="{StaticResource PanelCardStyle}" Margin="0,0,8,0">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===================== Group 1: Bank Form + Bank List ===================== -->
+        <Grid Grid.Row="0" Margin="0,0,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="285"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Style="{StaticResource PanelCardStyle}" Margin="0,0,8,4">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
@@ -25,7 +54,13 @@
                         <!-- Bank Form Header -->
                         <TextBlock Text="Bank Form"
                                    Style="{StaticResource SubHeaderTextStyle}"
-                                   Margin="0,0,0,12"/>
+                                   Margin="0,0,0,4"/>
+
+                        <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,0,0,8"
+                                   Text="Add a new bank to the master list: enter Bank Code and Bank Name, then Save. Click a bank in the list to edit it."/>
+                        <Border Style="{StaticResource ModeBadgeStyle}" HorizontalAlignment="Left" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding BankFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#2E7D32"/>
+                        </Border>
 
                         <!-- Bank Code -->
                         <TextBlock Text="Bank Code:" Style="{StaticResource LabelStyle}"/>
@@ -68,27 +103,13 @@
                         <Button Content="Clear"
                                 Command="{Binding NewBankCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
-                                Margin="0,0,8,0"/>
-                        
-                        <Button Content="Edit"
-                                Command="{Binding EditBankCommand}"
-                                Style="{StaticResource SecondaryButtonStyle}"/>
+                                ToolTip="Clear the form and start a new bank"/>
                     </StackPanel>
                 </Border>
             </Grid>
         </Border>
-
-        <!-- ===================== Right Panel: Bank & Branch Lists ===================== -->
-        <Border Grid.Column="1" Style="{StaticResource PanelCardStyle}" Margin="0">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <!-- Top: Bank List Section -->
-                <Grid Grid.Row="0">
+            <Border Grid.Column="1" Style="{StaticResource PanelCardStyle}" Margin="0,0,0,4">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -102,6 +123,9 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="2" Style="{StaticResource HintTextStyle}" VerticalAlignment="Center" TextAlignment="Right"
+                                       Text="Step 1: click a bank to edit it and manage its branches"/>
 
                             <TextBlock Text="Bank List"
                                        Style="{StaticResource SubHeaderTextStyle}"
@@ -125,6 +149,7 @@
                               AutoGenerateColumns="False"
                               SelectionMode="Single"
                               CanUserAddRows="False"
+                              RowStyle="{StaticResource SelectableRowStyle}"
                               IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID"
@@ -143,113 +168,95 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
+            </Border>
+        </Grid>
 
-                <!-- Splitter -->
-                <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="#E0E0E0" Margin="0,4"/>
+        <!-- ===================== Group 2: Branch Form + Branch List ===================== -->
+        <Grid Grid.Row="1" Margin="0,4,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="285"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Style="{StaticResource PanelCardStyle}" Margin="0,4,8,0"
+                    IsEnabled="{Binding IsBranchFormEnabled}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+                    <TextBlock Text="Branch Form" Style="{StaticResource SubHeaderTextStyle}" Margin="0,0,0,4"/>
+                    <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,0,0,8"
+                               Text="Select a bank in the list first. Enter Branch Code and Branch Name, then Save. Click a branch row to edit it."/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <Border Style="{StaticResource ModeBadgeStyle}">
+                            <TextBlock Text="{Binding BranchFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#2E7D32"/>
+                        </Border>
+                        <TextBlock Text="{Binding SelectedBankName, StringFormat=Bank: {0}}" Style="{StaticResource HintTextStyle}"
+                                   VerticalAlignment="Center" Margin="8,0,0,0"/>
+                    </StackPanel>
 
-                <!-- Bottom: Branch Section (Disabled if SelectedBank is null) -->
-                <Grid Grid.Row="2" IsEnabled="{Binding IsBranchFormEnabled}">
+                    <TextBlock Text="Branch Code:" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Text="{Binding BranchCode, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                             MaxLength="20" CharacterCasing="Upper"
+                             Style="{StaticResource TextBoxStyle}"
+                             PreviewKeyDown="MoveFocusOnEnter"/>
+
+                    <TextBlock Text="Branch Name:" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Text="{Binding BranchName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                             MaxLength="100" CharacterCasing="Upper"
+                             Style="{StaticResource TextBoxStyle}"
+                             PreviewKeyDown="MoveFocusOnEnter"/>
+
+                    <CheckBox Content="Is Active"
+                              IsChecked="{Binding IsBranchActive, UpdateSourceTrigger=PropertyChanged}"
+                              Style="{StaticResource CheckBoxStyle}"
+                              Margin="0,8,0,0" Focusable="False"/>
+
+                    <Border BorderThickness="0,1,0,0" BorderBrush="#E0E0E0" Padding="0,12,0,0" Margin="0,12,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="{Binding BranchSaveButtonText}"
+                                    Command="{Binding SaveBranchCommand}"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    ToolTip="Add a new branch, or update the selected one"
+                                    Margin="0,0,8,0"/>
+                            <Button Content="Clear"
+                                    Command="{Binding NewBranchCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    ToolTip="Clear the form and deselect the branch"
+                                    Margin="0,0,8,0"/>
+                            <Button Command="{Binding DeleteBranchCommand}"
+                                    Style="{StaticResource DeleteButtonStyle}"
+                                    ToolTip="Delete Branch"
+                                    VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel></ScrollViewer>
+            </Border>
+            <Border Grid.Column="1" Style="{StaticResource PanelCardStyle}" Margin="0,4,0,0">
+                <Grid IsEnabled="{Binding IsBranchFormEnabled}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/> <!-- Dynamic Header -->
-                        <RowDefinition Height="Auto"/> <!-- Horizontal Branch Form -->
                         <RowDefinition Height="*"/>    <!-- Branch DataGrid -->
                     </Grid.RowDefinitions>
 
                     <!-- Branch Dynamic Header -->
                     <Border Background="#F1F2F6" Padding="12,8">
-                        <TextBlock Text="{Binding BranchHeaderTitle}"
-                                   Style="{StaticResource SubHeaderTextStyle}"
-                                   VerticalAlignment="Center"
-                                   Margin="0"/>
-                    </Border>
-
-                    <!-- Horizontal Inline Branch Form -->
-                    <Border Grid.Row="1" BorderBrush="#E0E0E0" BorderThickness="0,0,0,1" Padding="12,8" Background="#FAFAFA">
                         <Grid>
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/> <!-- Branch Code Input -->
-                                <ColumnDefinition Width="*"/>    <!-- Branch Name Input -->
-                                <ColumnDefinition Width="Auto"/> <!-- Active CheckBox -->
-                                <ColumnDefinition Width="Auto"/> <!-- Save Button -->
-                                <ColumnDefinition Width="Auto"/> <!-- Edit Button -->
-                                <ColumnDefinition Width="Auto"/> <!-- Delete Button -->
-                                <ColumnDefinition Width="Auto"/> <!-- Clear Button -->
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-
-                            <!-- Branch Code -->
-                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
-                                <TextBlock Text="Branch Code:" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox Text="{Binding BranchCode, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
-                                         MaxLength="20"
-                                         CharacterCasing="Upper"
-                                         Style="{StaticResource TextBoxStyle}"
-                                         Width="90"
-                                         VerticalAlignment="Center"
-                                         PreviewKeyDown="MoveFocusOnEnter"/>
-                            </StackPanel>
-
-                            <!-- Branch Name -->
-                            <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Branch Name:" Style="{StaticResource LabelStyle}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox Grid.Column="1" Text="{Binding BranchName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
-                                         MaxLength="100"
-                                         Style="{StaticResource TextBoxStyle}"
-                                         CharacterCasing="Upper"
-                                         VerticalAlignment="Center"
-                                         PreviewKeyDown="MoveFocusOnEnter"/>
-                            </Grid>
-
-                            <!-- Is Branch Active CheckBox -->
-                            <CheckBox Grid.Column="2" Content="Active"
-                                      IsChecked="{Binding IsBranchActive, UpdateSourceTrigger=PropertyChanged}"
-                                      Style="{StaticResource CheckBoxStyle}"
-                                      VerticalAlignment="Center"
-                                      Margin="0,0,16,0"
-                                      Focusable="False"/>
-
-                            <!-- Save / Add Branch Button -->
-                            <Button Grid.Column="3" 
-                                    Content="{Binding BranchSaveButtonText}"
-                                    Command="{Binding SaveBranchCommand}"
-                                    Style="{StaticResource PrimaryButtonStyle}"
-                                    VerticalAlignment="Center"
-                                    Margin="0,0,6,0"
-                                    Padding="12,4"/>
-
-                            <!-- Edit Branch Button -->
-                            <Button Grid.Column="4" 
-                                    Content="Edit"
-                                    Command="{Binding EditBranchCommand}"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    VerticalAlignment="Center"
-                                    Margin="0,0,6,0"
-                                    Padding="12,4"/>
-
-                            <!-- Delete Branch Button -->
-                            <Button Grid.Column="5" 
-                                    Content="Delete"
-                                    Command="{Binding DeleteBranchCommand}"
-                                    Style="{StaticResource DangerButtonStyle}"
-                                    VerticalAlignment="Center"
-                                    Margin="0,0,6,0"
-                                    Padding="12,4"/>
-
-                            <!-- Clear Branch Form Button -->
-                            <Button Grid.Column="6" 
-                                    Content="Clear"
-                                    Command="{Binding NewBranchCommand}"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    VerticalAlignment="Center"
-                                    Padding="12,4"/>
+                            <TextBlock Text="{Binding BranchHeaderTitle}"
+                                       Style="{StaticResource SubHeaderTextStyle}"
+                                       VerticalAlignment="Center"
+                                       Margin="0"/>
+                            <Border Grid.Column="1" Style="{StaticResource ModeBadgeStyle}" Margin="10,0,0,0">
+                                <TextBlock Text="{Binding BranchFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#2E7D32"/>
+                            </Border>
+                            <TextBlock Grid.Column="2" Style="{StaticResource HintTextStyle}" VerticalAlignment="Center" TextAlignment="Right"
+                                       Text="Step 2: add branches from the Branch Form on the left; click a row to edit or delete it"/>
                         </Grid>
                     </Border>
 
                     <!-- Branch Data Grid -->
-                    <DataGrid Grid.Row="2"
+                    <DataGrid Grid.Row="1"
                               ItemsSource="{Binding BranchList}"
                               SelectedItem="{Binding SelectedBranch, UpdateSourceTrigger=PropertyChanged}"
                               Style="{StaticResource DataGridStyle}"
@@ -257,6 +264,7 @@
                               AutoGenerateColumns="False"
                               SelectionMode="Single"
                               CanUserAddRows="False"
+                              RowStyle="{StaticResource SelectableRowStyle}"
                               IsReadOnly="True">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="ID"
@@ -275,7 +283,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
-            </Grid>
-        </Border>
+            </Border>
+        </Grid>
     </Grid>
 </UserControl>

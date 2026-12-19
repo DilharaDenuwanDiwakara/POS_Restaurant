@@ -10,6 +10,7 @@ using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.Sales;
 using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Core.Models.Sales;
+using PointOfSale.Core.Models.Security;
 using PointOfSale.Core.Models.System;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Services;
@@ -23,6 +24,8 @@ internal static class BankCheckoutChecks
     }
     private static bool Can(SalesViewModel vm, string method) => (bool)typeof(SalesViewModel)
         .GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(vm, null);
+    private static void SetCustomer(SalesViewModel vm, Customer customer) => typeof(SalesViewModel)
+        .GetField("_selectedCustomer", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(vm, customer);
     private static BankPromoWithExclusionsDto Offer(int id = 1, decimal rate = 10)
     {
         var offer = new BankPromoWithExclusionsDto { BankPromotionId = id, BankId = id, PromoName = "Test bank offer", DiscountPercentage = rate };
@@ -31,8 +34,10 @@ internal static class BankCheckoutChecks
     }
     private static SalesViewModel ViewModel(FakeSales sales)
     {
+        var session = new UserSessionService();
+        session.SetCurrentUser(new User { UserId = 1 });
         return new SalesViewModel(sales, null, null, null, null, null, null, null, null, null,
-            null, null, null, null, new Reports(), null,
+            null, session, null, null, new Reports(), null,
             (CloudStorageService)FormatterServices.GetUninitializedObject(typeof(CloudStorageService)));
     }
     private static void Wait(Task task)
@@ -80,6 +85,39 @@ internal static class BankCheckoutChecks
             Check(service.ApplyBankPromotionAsync(longerBin, cart).GetAwaiter().GetResult().DiscountAmount == 10, "Checkout accepts seven and eight digit BINs");
         Check(CheckoutService.CalculateBankPromotion(Offer(1, 5), new[] { new SalesLine { UnitPrice = 0.10m, Quantity = 1 } }).DiscountAmount == 0.01m,
             "Half-cent discounts must round away from zero, matching SQL ROUND");
+
+        var zeroNet = ViewModel(new FakeSales());
+        zeroNet.CartItems.Add(new SalesLine { ProductId = 101, UnitPrice = 100, Quantity = 1 });
+        zeroNet.LineDiscountPercent = 100m;
+        SetCustomer(zeroNet, new Customer { Id = 7, CustomerName = "Reference customer" });
+        Check(zeroNet.IsZeroNetSale && zeroNet.NetAmount == 0m && Can(zeroNet, "CanSaveSale"),
+            "A fully discounted invoice must settle directly without a payment row");
+        zeroNet.IsPaymentInputVisible = true;
+        zeroNet.SelectedPaymentMethod = "CREDIT";
+        zeroNet.ReferenceNumber = "cbc finance";
+        Check(Can(zeroNet, "CanAddPayment"), "Zero-net credit may add a customer-backed reference-only row");
+        zeroNet.AddPaymentCommand.Execute(null);
+        Check(zeroNet.AppliedPayments.Count == 1 && zeroNet.AppliedPayments[0].Amount == 0m &&
+            zeroNet.AppliedPayments[0].ReferenceNumber == "cbc finance" && Can(zeroNet, "CanSaveSale"),
+            "Reference-only payment rows must retain the note and keep zero-net settlement enabled");
+        var finalizeRequest = (FinalizeSaleRequestDto)typeof(SalesViewModel)
+            .GetMethod("BuildFinalizeSaleRequest", BindingFlags.NonPublic | BindingFlags.Instance)
+            .Invoke(zeroNet, new object[] { 99L, zeroNet.AppliedPayments, 0m });
+        Check(finalizeRequest.CustomerId == 7 && finalizeRequest.CashGiven == 0m &&
+            finalizeRequest.Payments.Count == 1 && finalizeRequest.Payments[0].Amount == 0m &&
+            finalizeRequest.Payments[0].ReferenceNumber == "cbc finance",
+            "Finalize request must carry customer, zero cash and the optional reference-only row");
+
+        var positiveNet = ViewModel(new FakeSales());
+        positiveNet.CartItems.Add(new SalesLine { ProductId = 101, UnitPrice = 100, Quantity = 1 });
+        SetCustomer(positiveNet, new Customer { Id = 7, CustomerName = "Reference customer" });
+        positiveNet.IsPaymentInputVisible = true;
+        positiveNet.SelectedPaymentMethod = "CREDIT";
+        positiveNet.ReferenceNumber = "ordinary credit";
+        positiveNet.CurrentPaymentAmount = 0m;
+        Check(!Can(positiveNet, "CanAddPayment"), "Positive-balance invoices must continue rejecting zero-value payments");
+        positiveNet.CurrentPaymentAmount = 100m;
+        Check(Can(positiveNet, "CanAddPayment"), "Positive-balance credit retains its existing amount validation");
 
         var limited = Offer();
         limited.MinBillAmount = limited.MaxBillAmount = 470m;

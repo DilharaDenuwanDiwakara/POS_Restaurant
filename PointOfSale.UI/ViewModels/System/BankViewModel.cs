@@ -21,13 +21,11 @@ namespace PointOfSale.UI.ViewModels.Settings
             _bankBranchRepository = bankBranchRepository ?? throw new ArgumentNullException(nameof(bankBranchRepository));
 
             SaveBankCommand = new AsyncRelayCommand(async _ => await SaveBankAsync(), _ => CanSaveBank);
-            EditBankCommand = new RelayCommand(_ => SetEditMode(true), _ => SelectedBank != null);
             DeleteBankCommand = new AsyncRelayCommand(async _ => await DeleteBankAsync(), _ => SelectedBank != null);
             NewBankCommand = new RelayCommand(_ => CreateNewBank());
             LoadBankCommand = new AsyncRelayCommand(async _ => await LoadBanksAsync());
 
             SaveBranchCommand = new AsyncRelayCommand(async _ => await SaveBranchAsync(), _ => CanSaveBranch);
-            EditBranchCommand = new RelayCommand(_ => SetBranchEditMode(true), _ => SelectedBranch != null);
             DeleteBranchCommand = new AsyncRelayCommand(async _ => await DeleteBranchAsync(), _ => SelectedBranch != null);
             NewBranchCommand = new RelayCommand(_ => CreateNewBranch());
 
@@ -46,9 +44,11 @@ namespace PointOfSale.UI.ViewModels.Settings
             {
                 if (SetProperty(ref _selectedBank, value))
                 {
-                    SetEditMode(false);
+                    SetEditMode(value != null);
                     RaiseCanExecuteChanged();
                     OnPropertyChanged(nameof(IsBranchFormEnabled));
+                    OnPropertyChanged(nameof(HasSelectedBank));
+                    OnPropertyChanged(nameof(SelectedBankName));
                     OnPropertyChanged(nameof(BranchHeaderTitle));
                     _ = LoadBranchesAsync();
                 }
@@ -101,10 +101,17 @@ namespace PointOfSale.UI.ViewModels.Settings
             {
                 SetProperty(ref _isEditing, value);
                 OnPropertyChanged(nameof(SaveButtonText));
+                OnPropertyChanged(nameof(BankFormModeText));
             }
         }
 
         public string SaveButtonText => IsEditing ? "Update" : "Save";
+
+        public string BankFormModeText => IsEditing ? "Editing selected bank" : "New bank";
+
+        public bool HasSelectedBank => SelectedBank != null;
+
+        public string SelectedBankName => SelectedBank != null ? SelectedBank.BankName : "None";
 
         public bool CanSaveBank => !HasErrors && !string.IsNullOrWhiteSpace(BankName);
 
@@ -120,7 +127,7 @@ namespace PointOfSale.UI.ViewModels.Settings
             {
                 if (SetProperty(ref _selectedBranch, value))
                 {
-                    SetBranchEditMode(false);
+                    SetBranchEditMode(value != null);
                     RaiseBranchCanExecuteChanged();
                 }
             }
@@ -170,11 +177,14 @@ namespace PointOfSale.UI.ViewModels.Settings
                 if (SetProperty(ref _isBranchEditing, value))
                 {
                     OnPropertyChanged(nameof(BranchSaveButtonText));
+                    OnPropertyChanged(nameof(BranchFormModeText));
                 }
             }
         }
 
         public string BranchSaveButtonText => IsBranchEditing ? "Update" : "Save";
+
+        public string BranchFormModeText => IsBranchEditing ? "Editing selected branch" : "New branch";
 
         public bool CanSaveBranch => !HasErrors && !string.IsNullOrWhiteSpace(BranchName) && SelectedBank != null;
 
@@ -182,7 +192,7 @@ namespace PointOfSale.UI.ViewModels.Settings
 
         public string BranchHeaderTitle => SelectedBank != null
             ? $"Branch List - {SelectedBank.BankName}"
-            : "Select a Bank to view branches";
+            : "Branch List - select a bank first";
 
         #endregion
 
@@ -191,13 +201,11 @@ namespace PointOfSale.UI.ViewModels.Settings
         #region Commands
 
         public ICommand SaveBankCommand { get; }
-        public ICommand EditBankCommand { get; }
         public ICommand DeleteBankCommand { get; }
         public ICommand NewBankCommand { get; }
         public ICommand LoadBankCommand { get; }
 
         public ICommand SaveBranchCommand { get; }
-        public ICommand EditBranchCommand { get; }
         public ICommand DeleteBranchCommand { get; }
         public ICommand NewBranchCommand { get; }
 
@@ -304,6 +312,14 @@ namespace PointOfSale.UI.ViewModels.Settings
                 BankName = SelectedBank.BankName;
                 IsActive = SelectedBank.IsActive;
             }
+            else
+            {
+                Id = 0;
+                BankCode = string.Empty;
+                BankName = string.Empty;
+                IsActive = true;
+                ClearAllErrors();
+            }
         }
 
         private void CreateNewBank()
@@ -321,7 +337,6 @@ namespace PointOfSale.UI.ViewModels.Settings
         private void RaiseCanExecuteChanged()
         {
             (SaveBankCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
-            (EditBankCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (DeleteBankCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
         }
 
@@ -453,6 +468,14 @@ namespace PointOfSale.UI.ViewModels.Settings
                 BranchName = SelectedBranch.BranchName;
                 IsBranchActive = SelectedBranch.IsActive;
             }
+            else
+            {
+                BranchCode = string.Empty;
+                BranchName = string.Empty;
+                IsBranchActive = true;
+                ClearErrors(nameof(BranchCode));
+                ClearErrors(nameof(BranchName));
+            }
         }
 
         private void CreateNewBranch()
@@ -471,7 +494,6 @@ namespace PointOfSale.UI.ViewModels.Settings
         private void RaiseBranchCanExecuteChanged()
         {
             (SaveBranchCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
-            (EditBranchCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (DeleteBranchCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
         }
 

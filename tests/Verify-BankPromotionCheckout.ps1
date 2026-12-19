@@ -91,6 +91,19 @@ UPDATE [Sales].[Sales] SET PromoType='BANK',PromoBankId=1,BankPromotionId=1,Bank
     } catch [System.Data.SqlClient.SqlException] { if ($_.Exception.Number -ne 52038) { throw } }
     Assert-Sql $connection '(SELECT COUNT(*) FROM Sales.Payment)=1 AND (SELECT SUM(AvailableQuantity) FROM Inventory.LocationStock)=297' 'Duplicate settlement must not change stock or payments'
     Invoke-Sql $connection @'
+INSERT INTO Restaurant.OpenAccount VALUES(44,1,NULL);
+INSERT INTO Restaurant.RestaurantTable VALUES(44,'OCCUPIED');
+INSERT INTO Restaurant.[Order] VALUES(44,'SERVED',0,44,44);
+INSERT INTO Restaurant.OrderItem VALUES(44,44,'SERVED');
+INSERT INTO Sales.Sales(Id,BranchId,OrderId,InvoiceNumber,SubTotal,DiscountAmount,TaxAmount,ServiceCharge,CustomerId,PaymentStatus,AmountPaid,BalanceAmount,CashGiven)
+VALUES(4,1,44,'TEST-ZERO-NET',100,100,0,0,NULL,'UNPAID',0,100,0);
+INSERT INTO Sales.SalesLine VALUES(4,101,1,100,0,0);
+DECLARE @zero Sales.PaymentListType;
+EXEC Sales.uspFinalizeSale @SalesId=4,@CustomerId=7,@CashGiven=0,@CreatedBy=1,@Payments=@zero;
+'@
+    Assert-Sql $connection "(SELECT PaymentStatus FROM Sales.Sales WHERE Id=4)='PAID' AND (SELECT BalanceAmount FROM Sales.Sales WHERE Id=4)=0 AND (SELECT CustomerId FROM Sales.Sales WHERE Id=4)=7 AND NOT EXISTS(SELECT 1 FROM Sales.Payment WHERE SalesId=4)" 'Zero-net invoice must finalize with customer and an empty payment TVP'
+    Assert-Sql $connection "(SELECT Status FROM Restaurant.[Order] WHERE Id=44)='COMPLETED' AND (SELECT IsPaid FROM Restaurant.[Order] WHERE Id=44)=1 AND (SELECT Status FROM Restaurant.OrderItem WHERE Id=44)='COMPLETED' AND (SELECT IsOpen FROM Restaurant.OpenAccount WHERE Id=44)=0 AND (SELECT CurrentStatus FROM Restaurant.RestaurantTable WHERE Id=44)='AVAILABLE'" 'Zero-net settlement must close the order item open account and table'
+    Invoke-Sql $connection @'
 UPDATE Sales.BankPromotion SET DiscountPercentage=50 WHERE Id=1;
 INSERT INTO Sales.Sales(Id,BranchId,InvoiceNumber,SubTotal,DiscountAmount,TaxAmount,ServiceCharge,PromoType,PromoBankId,BankPromotionId,BankDiscountAmount)
 VALUES(2,1,'TEST-FRACTION',1.01,0.50,0,0,'BANK',1,1,0.50);

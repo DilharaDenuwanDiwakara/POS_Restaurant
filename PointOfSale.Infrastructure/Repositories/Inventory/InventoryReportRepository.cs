@@ -14,7 +14,11 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
         {
         }
 
-        public async Task<DataTable> GetExpiryListAsync(int locationId)
+        public async Task<DataTable> GetExpiryListAsync(
+            int branchId,
+            int? locationId,
+            DateTime asOfDate,
+            int alertPeriodDays = 30)
         {
             var dataTable = new DataTable();
 
@@ -24,7 +28,13 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
                 {
                     using (var command = CreateCommand(connection, "[Inventory].[uspGetExpiryReachReport]"))
                     {
-                        command.Parameters.Add("@LocationId", SqlDbType.Int).Value = locationId;
+                        command.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
+                        command.Parameters.Add("@LocationId", SqlDbType.Int).Value =
+                            locationId.HasValue && locationId.Value > 0
+                                ? (object)locationId.Value
+                                : DBNull.Value;
+                        command.Parameters.Add("@AsOfDate", SqlDbType.Date).Value = asOfDate.Date;
+                        command.Parameters.Add("@AlertPeriodDays", SqlDbType.Int).Value = alertPeriodDays;
 
                         await connection.OpenAsync();
 
@@ -37,7 +47,7 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
             }
             catch (SqlException ex)
             {
-                throw new InvalidOperationException("Failed to generate Reorder Level report.", ex);
+                throw new InvalidOperationException("Failed to generate Expiry Reach report.", ex);
             }
 
             return dataTable;
