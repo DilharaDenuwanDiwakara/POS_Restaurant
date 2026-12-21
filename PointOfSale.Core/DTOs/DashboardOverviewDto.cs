@@ -18,6 +18,18 @@ namespace PointOfSale.Core.DTOs
         public decimal CardSales { get; set; }
         public decimal CreditSales { get; set; }
         public decimal OtherSales { get; set; }
+        public decimal BankTransferSales { get; set; }
+
+        // Return-adjusted figures reconciled with Reports -> Sales Reports (Sales Summary SP).
+        // TotalSales / TodaySales above stay gross (invoice subtotals); these are the net view.
+        public bool HasReconciledTotals { get; set; }
+        public decimal ReturnsTotal { get; set; }
+        public decimal NetSalesInclVat { get; set; }
+        public decimal NetSalesExVat { get; set; }
+        public decimal TodayReturnsTotal { get; set; }
+        public decimal TodayNetSalesInclVat { get; set; }
+        public decimal TodayNetSalesExVat { get; set; }
+
         public decimal TodaySales { get; set; }
         public int TodayOrderCount { get; set; }
 

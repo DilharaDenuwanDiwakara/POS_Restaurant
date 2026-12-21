@@ -59,7 +59,8 @@
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- Row 2: KPI Stat Cards -->
             <!-- ═══════════════════════════════════════════════════════ -->
-            <Grid Grid.Row="2" Margin="0,0,0,12">
+            <StackPanel Grid.Row="2" Margin="0,0,0,12">
+            <Grid Margin="0,0,0,8">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="12"/>
@@ -84,8 +85,8 @@
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
-                        <TextBlock Text="Total Sales"
-                                   ToolTip="Invoice subtotals before bill discounts"
+                        <TextBlock Text="Total Sales (Gross)"
+                                   ToolTip="Gross: invoice subtotals before bill discounts and before sales returns"
                                    Foreground="{StaticResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
@@ -165,8 +166,8 @@
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
-                        <TextBlock Text="Today's Sales"
-                                   ToolTip="Today's completed invoice subtotals before bill discounts"
+                        <TextBlock Text="Today's Sales (Gross)"
+                                   ToolTip="Gross: today's completed invoice subtotals before bill discounts and before sales returns"
                                    Foreground="{StaticResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
@@ -218,6 +219,86 @@
                     </StackPanel>
                 </Border>
             </Grid>
+
+            <!-- Net view (return-adjusted), reconciled with Reports > Sales Reports -->
+            <Grid Visibility="{Binding HasNetTotals, Converter={StaticResource BoolToVisibility}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="3*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Background="{StaticResource Brush.Card.Surface}"
+                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,10">
+                    <StackPanel>
+                        <TextBlock Text="Returns"
+                                   ToolTip="Sales returns / credit notes in the selected period"
+                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding ReturnsTotal, StringFormat='LKR {0:N0}'}"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#C62828"/>
+                        <TextBlock Text="{Binding ReturnsSubText}"
+                                   FontSize="10"
+                                   Foreground="{StaticResource Brush.Text.Muted}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2"
+                        Background="{StaticResource Brush.Card.Surface}"
+                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,10">
+                    <StackPanel>
+                        <TextBlock Text="Net Sales (incl. VAT)"
+                                   ToolTip="Gross sales less returns, VAT included - matches Sales Reports"
+                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding NetSalesInclVat, StringFormat='LKR {0:N0}'}"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#2E7D32"/>
+                        <TextBlock Text="{Binding NetInclSubText}"
+                                   FontSize="10"
+                                   Foreground="{StaticResource Brush.Text.Muted}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="4"
+                        Background="{StaticResource Brush.Card.Surface}"
+                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="14,10">
+                    <StackPanel>
+                        <TextBlock Text="Net Sales (ex-VAT)"
+                                   ToolTip="Net sales excluding output VAT, after returns - matches Sales Reports"
+                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding NetSalesExVat, StringFormat='LKR {0:N0}'}"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#1565C0"/>
+                        <TextBlock Text="{Binding NetExSubText}"
+                                   FontSize="10"
+                                   Foreground="{StaticResource Brush.Text.Muted}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            </StackPanel>
 
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- Row 3: Inventory Alert Cards -->
@@ -370,6 +451,7 @@
                                                     Height="{Binding Value, Converter={StaticResource ScaleConverter}, ConverterParameter=1.8}"
                                                     Background="{Binding Color}"
                                                     CornerRadius="4,4,0,0"
+                                                    MaxWidth="48"
                                                     VerticalAlignment="Bottom">
                                                 <Border.ToolTip>
                                                     <ToolTip Content="{Binding ToolTipText}"/>
@@ -466,6 +548,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <TextBlock Text="Payment Mix"
                                        FontSize="15"
@@ -503,6 +586,22 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <TextBlock Grid.Row="2"
+                                       Text="{Binding PaymentMixSummary}"
+                                       TextWrapping="Wrap"
+                                       FontSize="10"
+                                       Margin="0,2,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding PaymentMixHasVariance}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </Grid>
                     </Border>
 

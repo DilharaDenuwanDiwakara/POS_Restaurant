@@ -72,6 +72,70 @@ namespace PointOfSale.UI.ViewModels.Shell
             set => SetProperty(ref _totalSales, value);
         }
 
+        // ----- Return-adjusted (net) view, reconciled with Reports -> Sales Reports -----
+        private bool _hasNetTotals;
+        public bool HasNetTotals
+        {
+            get => _hasNetTotals;
+            set => SetProperty(ref _hasNetTotals, value);
+        }
+
+        private decimal _returnsTotal;
+        public decimal ReturnsTotal
+        {
+            get => _returnsTotal;
+            set => SetProperty(ref _returnsTotal, value);
+        }
+
+        private decimal _netSalesInclVat;
+        public decimal NetSalesInclVat
+        {
+            get => _netSalesInclVat;
+            set => SetProperty(ref _netSalesInclVat, value);
+        }
+
+        private decimal _netSalesExVat;
+        public decimal NetSalesExVat
+        {
+            get => _netSalesExVat;
+            set => SetProperty(ref _netSalesExVat, value);
+        }
+
+        private string _returnsSubText = string.Empty;
+        public string ReturnsSubText
+        {
+            get => _returnsSubText;
+            set => SetProperty(ref _returnsSubText, value);
+        }
+
+        private string _netInclSubText = string.Empty;
+        public string NetInclSubText
+        {
+            get => _netInclSubText;
+            set => SetProperty(ref _netInclSubText, value);
+        }
+
+        private string _netExSubText = string.Empty;
+        public string NetExSubText
+        {
+            get => _netExSubText;
+            set => SetProperty(ref _netExSubText, value);
+        }
+
+        private string _paymentMixSummary = string.Empty;
+        public string PaymentMixSummary
+        {
+            get => _paymentMixSummary;
+            set => SetProperty(ref _paymentMixSummary, value);
+        }
+
+        private bool _paymentMixHasVariance;
+        public bool PaymentMixHasVariance
+        {
+            get => _paymentMixHasVariance;
+            set => SetProperty(ref _paymentMixHasVariance, value);
+        }
+
         private int _orderCount;
         public int OrderCount
         {
@@ -183,6 +247,14 @@ namespace PointOfSale.UI.ViewModels.Shell
                     ? $"{Math.Round(dashboard.AverageTableTurnMinutes.Value, 0):N0}m"
                     : "N/A";
 
+                HasNetTotals = dashboard.HasReconciledTotals;
+                ReturnsTotal = dashboard.ReturnsTotal;
+                NetSalesInclVat = dashboard.NetSalesInclVat;
+                NetSalesExVat = dashboard.NetSalesExVat;
+                ReturnsSubText = $"Today LKR {dashboard.TodayReturnsTotal:N0}";
+                NetInclSubText = $"Today LKR {dashboard.TodayNetSalesInclVat:N0}";
+                NetExSubText = $"Today LKR {dashboard.TodayNetSalesExVat:N0}";
+
                 TodaySales = dashboard.TodaySales;
                 TodayOrderCount = dashboard.TodayOrderCount;
                 LowStockItemCount = dashboard.LowStockItemCount;
@@ -221,19 +293,39 @@ namespace PointOfSale.UI.ViewModels.Shell
             var maxAmount = dashboard.DailySales.Any() ? dashboard.DailySales.Max(x => x.SalesAmount) : 0m;
             var maxAmountSafe = maxAmount <= 0 ? 1 : maxAmount;
 
+            // Scale against a padded axis maximum so the tallest bar never fills the whole plot
+            // (a single-day range used to render as a full-height solid block).
+            var axisMax = GetPaddedAxisMax(maxAmountSafe);
+
             foreach (var point in dashboard.DailySales)
             {
-                var ratio = (double)(point.SalesAmount / maxAmountSafe) * 100d;
-                var color = ratio >= 85 ? "#2E7D32" : ratio >= 60 ? "#4CAF50" : "#A5D6A7";
+                var relative = (double)(point.SalesAmount / maxAmountSafe) * 100d;
+                var height = (double)(point.SalesAmount / axisMax) * 100d;
+                var color = relative >= 85 ? "#2E7D32" : relative >= 60 ? "#4CAF50" : "#A5D6A7";
 
                 WeeklySales.Add(new ChartBar
                 {
                     Label = point.Day.ToString("ddd"),
-                    Value = ratio,
+                    Value = height,
                     Color = color,
-                    ToolTipText = $"LKR {point.SalesAmount:N0} ({point.OrderCount} orders)"
+                    ToolTipText = $"{point.Day:dd MMM yyyy}: LKR {point.SalesAmount:N0} ({point.OrderCount} orders)"
                 });
             }
+        }
+
+        /// <summary>Axis maximum with ~15% headroom, rounded up to a 1/2/2.5/5 x 10^n step.</summary>
+        private static decimal GetPaddedAxisMax(decimal maxValue)
+        {
+            var padded = (double)maxValue * 1.15d;
+            var magnitude = Math.Pow(10, Math.Floor(Math.Log10(padded)));
+            foreach (var step in new[] { 1d, 2d, 2.5d, 5d, 10d })
+            {
+                var candidate = step * magnitude;
+                if (candidate >= padded)
+                    return (decimal)candidate;
+            }
+
+            return (decimal)padded;
         }
 
         private void BindHourlySales(Core.DTOs.DashboardOverviewDto dashboard)
@@ -299,40 +391,41 @@ namespace PointOfSale.UI.ViewModels.Shell
         {
             PaymentBreakdown.Clear();
 
-            var total = dashboard.CashSales + dashboard.CardSales + dashboard.CreditSales + dashboard.OtherSales;
+            var total = dashboard.CashSales + dashboard.CardSales + dashboard.BankTransferSales
+                        + dashboard.CreditSales + dashboard.OtherSales;
             var divisor = total <= 0 ? 1 : total;
 
-            PaymentBreakdown.Add(new PaymentMetricDto
-            {
-                Method = "Cash",
-                Amount = dashboard.CashSales,
-                Percentage = (int)Math.Round((dashboard.CashSales / divisor) * 100, 0),
-                Color = "#2E7D32"
-            });
-            PaymentBreakdown.Add(new PaymentMetricDto
-            {
-                Method = "Card",
-                Amount = dashboard.CardSales,
-                Percentage = (int)Math.Round((dashboard.CardSales / divisor) * 100, 0),
-                Color = "#1565C0"
-            });
-            PaymentBreakdown.Add(new PaymentMetricDto
-            {
-                Method = "Credit",
-                Amount = dashboard.CreditSales,
-                Percentage = (int)Math.Round((dashboard.CreditSales / divisor) * 100, 0),
-                Color = "#EF6C00"
-            });
-
-            if (dashboard.OtherSales > 0)
+            void Add(string method, decimal amount, string color)
             {
                 PaymentBreakdown.Add(new PaymentMetricDto
                 {
-                    Method = "Other",
-                    Amount = dashboard.OtherSales,
-                    Percentage = (int)Math.Round((dashboard.OtherSales / divisor) * 100, 0),
-                    Color = "#6A1B9A"
+                    Method = method,
+                    Amount = amount,
+                    Percentage = (int)Math.Round((amount / divisor) * 100, 0),
+                    Color = color
                 });
+            }
+
+            Add("Cash", dashboard.CashSales, "#2E7D32");
+            Add("Card", dashboard.CardSales, "#1565C0");
+            Add("Bank Transfer", dashboard.BankTransferSales, "#00897B");
+            Add("Credit", dashboard.CreditSales, "#EF6C00");
+
+            if (dashboard.OtherSales > 0)
+                Add("Other", dashboard.OtherSales, "#6A1B9A");
+
+            if (dashboard.HasReconciledTotals)
+            {
+                var variance = dashboard.NetSalesInclVat - total;
+                PaymentMixHasVariance = Math.Abs(variance) > 0.05m;
+                PaymentMixSummary = PaymentMixHasVariance
+                    ? $"Tenders LKR {total:N2} vs Net Sales LKR {dashboard.NetSalesInclVat:N2} (variance {variance:N2})"
+                    : $"Tenders LKR {total:N2} = Net Sales incl. VAT (return-adjusted)";
+            }
+            else
+            {
+                PaymentMixHasVariance = false;
+                PaymentMixSummary = $"Tenders LKR {total:N2} (gross payments, not return-adjusted)";
             }
         }
 

@@ -1,6 +1,8 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
+using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.Sales;
@@ -72,11 +74,15 @@ LEFT JOIN [Restaurant].[Order] o ON o.[Id] = fs.[OrderId];
 )
 SELECT
     ISNULL(SUM(CASE WHEN LOWER(p.[PaymentMethod]) LIKE 'cash%'   THEN p.[Amount] ELSE 0 END), 0) AS CashSales,
+    ISNULL(SUM(CASE WHEN LOWER(p.[PaymentMethod]) LIKE 'bank%'
+                      OR LOWER(p.[PaymentMethod]) LIKE '%transfer%' THEN p.[Amount] ELSE 0 END), 0) AS BankTransferSales,
     ISNULL(SUM(CASE WHEN LOWER(p.[PaymentMethod]) LIKE 'card%'   THEN p.[Amount] ELSE 0 END), 0) AS CardSales,
     ISNULL(SUM(CASE WHEN LOWER(p.[PaymentMethod]) LIKE 'credit%' THEN p.[Amount] ELSE 0 END), 0) AS CreditSales,
     ISNULL(SUM(CASE WHEN LOWER(p.[PaymentMethod]) NOT LIKE 'cash%'
                      AND LOWER(p.[PaymentMethod]) NOT LIKE 'card%'
                      AND LOWER(p.[PaymentMethod]) NOT LIKE 'credit%'
+                     AND LOWER(p.[PaymentMethod]) NOT LIKE 'bank%'
+                     AND LOWER(p.[PaymentMethod]) NOT LIKE '%transfer%'
                     THEN p.[Amount] ELSE 0 END), 0)                                               AS OtherSales
 FROM [Sales].[Payment] p
 INNER JOIN FS ON FS.[Id] = p.[SalesId];
@@ -311,6 +317,7 @@ ORDER BY SeverityRank ASC, SortDate ASC, ItemName ASC;
                     if (await reader.NextResultAsync() && await reader.ReadAsync())
                     {
                         result.CashSales = GetValue<decimal>(reader, "CashSales");
+                        result.BankTransferSales = GetValue<decimal>(reader, "BankTransferSales");
                         result.CardSales = GetValue<decimal>(reader, "CardSales");
                         result.CreditSales = GetValue<decimal>(reader, "CreditSales");
                         result.OtherSales = GetValue<decimal>(reader, "OtherSales");
@@ -399,7 +406,111 @@ ORDER BY SeverityRank ASC, SortDate ASC, ItemName ASC;
                 }
             }
 
+            await ApplyReconciledTotalsAsync(result, branchId, start, toDate.Date, today);
+
             return result;
+        }
+
+        /// <summary>
+        /// Overlays the return-adjusted totals produced by the Sales Summary SP (the same source as
+        /// Reports -> Sales Reports) so the dashboard cannot disagree with the report. A failure here
+        /// leaves the gross dashboard figures intact.
+        /// </summary>
+        private async Task ApplyReconciledTotalsAsync(DashboardOverviewDto result, int? branchId, DateTime from, DateTime to, DateTime today)
+        {
+            try
+            {
+                var period = await LoadSalesSummaryAsync(branchId, from, to);
+                var todayTable = from == today && to == today
+                    ? period
+                    : await LoadSalesSummaryAsync(branchId, today, today);
+
+                var p = Summarize(period);
+                var t = Summarize(todayTable);
+
+                result.HasReconciledTotals = true;
+                result.ReturnsTotal = p.Returns;
+                result.NetSalesInclVat = p.NetInclVat;
+                result.NetSalesExVat = p.NetExVat;
+                result.TodayReturnsTotal = t.Returns;
+                result.TodayNetSalesInclVat = t.NetInclVat;
+                result.TodayNetSalesExVat = t.NetExVat;
+
+                // Payment Mix: net tenders (returns deducted), BANK_TRANSFER separate, remainder in Other.
+                result.CashSales = p.Cash;
+                result.CardSales = p.Card;
+                result.BankTransferSales = p.Bank;
+                result.CreditSales = p.Credit;
+                result.OtherSales = Math.Max(0m, p.NetInclVat - (p.Cash + p.Card + p.Bank + p.Credit));
+            }
+            catch (Exception ex) when (ex is SqlException || ex is InvalidOperationException)
+            {
+                Trace.TraceWarning($"Dashboard reconciled totals unavailable, showing gross figures only: {ex.Message}");
+                result.HasReconciledTotals = false;
+            }
+        }
+
+        private async Task<DataTable> LoadSalesSummaryAsync(int? branchId, DateTime from, DateTime to)
+        {
+            var table = new DataTable();
+
+            using (var connection = GetConnection())
+            using (var command = CreateCommand(connection, "[Sales].[uspGetSalesSummaryReport]"))
+            {
+                command.CommandTimeout = 120;
+                command.Parameters.Add("@BranchId", SqlDbType.Int).Value = (object)branchId ?? DBNull.Value;
+                command.Parameters.Add("@StartDate", SqlDbType.DateTime).Value = from.Date;
+                command.Parameters.Add("@EndDate", SqlDbType.DateTime).Value = to.Date.AddDays(1).AddTicks(-1);
+                command.Parameters.Add("@UserId", SqlDbType.Int).Value = DBNull.Value;
+
+                await connection.OpenAsync();
+                using (var reader = await command.ExecuteReaderAsync())
+                    table.Load(reader);
+            }
+
+            return table;
+        }
+
+        private sealed class SummaryTotals
+        {
+            public decimal Returns, NetInclVat, NetExVat, Cash, Card, Bank, Credit;
+        }
+
+        private static SummaryTotals Summarize(DataTable table)
+        {
+            var totals = new SummaryTotals();
+            if (table == null || table.Rows.Count == 0)
+                return totals;
+
+            decimal Sum(string column) => table.Columns.Contains(column)
+                ? table.Rows.Cast<DataRow>().Sum(r => r[column] == DBNull.Value ? 0m : Convert.ToDecimal(r[column]))
+                : 0m;
+
+            decimal First(string column) => table.Columns.Contains(column) && table.Rows[0][column] != DBNull.Value
+                ? Convert.ToDecimal(table.Rows[0][column])
+                : 0m;
+
+            var gross = Sum("TotalAmount");
+            totals.NetInclVat = Sum("NetAmount");
+            totals.NetExVat = First("ToDateSalesTotal");
+
+            // CategoryToDateReturnTotal repeats on every item row of a category: take it once per category.
+            if (table.Columns.Contains("CategoryToDateReturnTotal") && table.Columns.Contains("ParentCategoryName"))
+            {
+                totals.Returns = table.Rows.Cast<DataRow>()
+                    .GroupBy(r => Convert.ToString(r["ParentCategoryName"]))
+                    .Sum(g => g.First()["CategoryToDateReturnTotal"] == DBNull.Value ? 0m : Convert.ToDecimal(g.First()["CategoryToDateReturnTotal"]));
+            }
+            else
+            {
+                totals.Returns = gross - totals.NetInclVat;
+            }
+
+            totals.Cash = First("PayModeCashTotal");
+            totals.Card = First("PayModeCardTotal");
+            totals.Bank = First("PayModeBankTransferTotal");
+            totals.Credit = First("PayModeCreditTotal");
+            return totals;
         }
     }
 }
