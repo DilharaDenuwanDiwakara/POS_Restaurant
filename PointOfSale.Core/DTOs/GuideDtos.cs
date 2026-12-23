@@ -39,7 +39,9 @@ namespace PointOfSale.Core.DTOs
         public string BankReference { get; set; }
         public int? ShiftId { get; set; }
         public int PaidBy { get; set; }
+        /// <summary>Stored as UTC by the database.</summary>
         public DateTime PaidAt { get; set; }
+        public DateTime PaidAtLocal => DateTime.SpecifyKind(PaidAt, DateTimeKind.Utc).ToLocalTime();
         public string Note { get; set; }
     }
 
@@ -58,6 +60,7 @@ namespace PointOfSale.Core.DTOs
         public const string Pending = "PENDING";
         public const string Partial = "PARTIAL";
         public const string Paid = "PAID";
+        public const string Cancelled = "CANCELLED";
     }
 
     public static class GuideSettlementTypes
@@ -96,11 +99,14 @@ namespace PointOfSale.Core.DTOs
         public long? LastSettlementId { get; set; }
 
         public bool NeedsGuide => !GuideId.HasValue;
-        public bool IsSettleable => GuideId.HasValue && RemainingAmount > 0m && Status != GuideCommissionStatuses.Paid;
+// A guide is NOT required to settle: the guide note/reference identifies the payee until a guide is linked.
+        public bool IsSettleable => RemainingAmount > 0m
+            && !string.Equals(Status, GuideCommissionStatuses.Paid, StringComparison.OrdinalIgnoreCase)
+            && !string.Equals(Status, GuideCommissionStatuses.Cancelled, StringComparison.OrdinalIgnoreCase);
         public bool HasSettlement => LastSettlementId.HasValue;
         public string GuideDisplay => GuideId.HasValue
             ? (string.IsNullOrWhiteSpace(GuideVehicleNumber) ? GuideName : GuideName + " - " + GuideVehicleNumber)
-            : "(not linked)";
+            : (string.IsNullOrWhiteSpace(GuideReferenceNote) ? "(not linked)" : GuideReferenceNote + " (not linked)");
     }
 
     public class GuideCommissionSettleRequestDto

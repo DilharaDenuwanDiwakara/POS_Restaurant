@@ -17,7 +17,7 @@ namespace PointOfSale.Core.Interfaces.Repositories.Sales
         Task<GuideOffsetSaleDto> FindOffsetSaleAsync(string invoiceOrSalesId, int branchId);
         Task<GuideCommissionSettleResultDto> SettleAsync(GuideCommissionSettleRequestDto request);
 
-        /// <summary>Runs [Sales].[uspGetGuideCommissionVoucherReport] for the Crystal voucher datasource.</summary>
+        /// <summary>Runs [Sales].[rptGetGuideCommissionVoucher] for the Crystal voucher datasource.</summary>
         DataTable GetVoucherReportData(long settlementId);
     }
 }

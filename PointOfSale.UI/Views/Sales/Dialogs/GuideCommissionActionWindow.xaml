@@ -57,7 +57,7 @@
 
                 <StackPanel Margin="0,12,0,0" Visibility="{Binding IsBankMode, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Style="{StaticResource InputLabelStyle}" Text="Bank reference *" />
-                    <TextBox Margin="0,6,0,0" MaxLength="200" Style="{StaticResource TextBoxStyle}" Text="{Binding BankReference, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Margin="0,6,0,0" MaxLength="100" Style="{StaticResource TextBoxStyle}" Text="{Binding BankReference, UpdateSourceTrigger=PropertyChanged}" />
                     <CheckBox Margin="0,10,0,0" Content="Cash was taken from the cash drawer (deduct from Close Shift)" IsChecked="{Binding FromCashDrawer}" />
                 </StackPanel>
 
@@ -65,7 +65,7 @@
                            Visibility="{Binding NeedsCashDrawerShift, Converter={StaticResource BoolToVisibility}}" />
 
                 <TextBlock Margin="0,12,0,0" Style="{StaticResource InputLabelStyle}" Text="Note" />
-                <TextBox Margin="0,6,0,0" MaxLength="500" Style="{StaticResource TextBoxStyle}" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox Margin="0,6,0,0" MaxLength="250" Style="{StaticResource TextBoxStyle}" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
 
             <TextBlock Margin="0,12,0,0" Foreground="{StaticResource SalesDangerBrush}" Text="{Binding DialogErrorMessage}" TextWrapping="Wrap" />

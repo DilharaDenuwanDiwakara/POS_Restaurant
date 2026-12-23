@@ -107,6 +107,14 @@ namespace PointOfSale.UI.ViewModels.Security
         public bool CanSelectProfile => _userSessionService.CurrentUser == null ||
             _userSessionService.HasPermission("SETTINGS_SWITCH_PROFILE");
 
+        // True while a sign-in attempt is running; drives the spinner on the Sign In button.
+        private bool _isBusy;
+        public bool IsBusy
+        {
+            get => _isBusy;
+            private set => SetProperty(ref _isBusy, value);
+        }
+
         private string _username;
         public string Username
         {
@@ -170,7 +178,15 @@ namespace PointOfSale.UI.ViewModels.Security
 
         private async Task HandleLoginAsync()
         {
-            await HandleLoginAsync(true);
+            IsBusy = true;
+            try
+            {
+                await HandleLoginAsync(true);
+            }
+            finally
+            {
+                IsBusy = false;
+            }
         }
 
         private async Task HandleLoginAsync(bool allowProfileSetup)
@@ -220,8 +236,7 @@ namespace PointOfSale.UI.ViewModels.Security
             }
             catch (Exception ex)
             {
-                ErrorMessage = "Unexpected error occurred.";
-                MessageBox.Show($"Login Failed: {ex.Message}", "Error");
+                ErrorMessage = $"Unexpected error occurred. {ex.Message}";
             }
         }
 
@@ -245,7 +260,6 @@ namespace PointOfSale.UI.ViewModels.Security
                 {
                     _userSessionService.ClearSession();
                     ErrorMessage = "This terminal is unregistered. Please ask a Manager to log in to authorize it.";
-                    MessageBox.Show(ErrorMessage, "Unregistered Terminal", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -253,7 +267,6 @@ namespace PointOfSale.UI.ViewModels.Security
                 {
                     _userSessionService.ClearSession();
                     ErrorMessage = "This terminal is still unregistered. Please verify the terminal registration and try again.";
-                    MessageBox.Show(ErrorMessage, "Unregistered Terminal", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -288,7 +301,6 @@ namespace PointOfSale.UI.ViewModels.Security
 
                     _userSessionService.ClearSession();
                     ErrorMessage = "No modules assigned to this account. Please contact your administrator.";
-                    MessageBox.Show(ErrorMessage, "Access Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
 
@@ -315,7 +327,6 @@ namespace PointOfSale.UI.ViewModels.Security
 
             _userSessionService.ClearSession();
             ErrorMessage = "No modules assigned to this account. Please contact your administrator.";
-            MessageBox.Show(ErrorMessage, "Access Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
         private bool ResolveCashierShift(TillShiftStatusDto activeTillShift, string machineName)

@@ -25,6 +25,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         private string _selectedStatus = GuideCommissionStatuses.All;
         private string _searchText;
         private GuideCommissionQueueRowDto _selectedRow;
+        private GuideCommissionSettlementDto _selectedSettlement;
         private bool _isBusy;
         private decimal _totalCommission;
         private decimal _totalSettled;
@@ -51,7 +52,7 @@ namespace PointOfSale.UI.ViewModels.Sales
             ItemOffsetCommand = new AsyncRelayCommand(async p => await RunActionAsync(p, GuideCommissionActionMode.ItemOffset),
                 p => !IsBusy && Resolve(p)?.IsSettleable == true);
             ReprintVoucherCommand = new AsyncRelayCommand(async p => await ReprintAsync(p),
-                p => !IsBusy && (p is GuideCommissionSettlementDto || SelectedRow?.HasSettlement == true));
+                p => !IsBusy && (p is GuideCommissionSettlementDto || SelectedSettlement != null || SelectedRow?.HasSettlement == true));
 
             _ = LoadAsync();
         }
@@ -82,7 +83,39 @@ namespace PointOfSale.UI.ViewModels.Sales
             set
             {
                 if (SetProperty(ref _selectedRow, value))
+                {
+                    SelectedSettlement = null;
+                    OnPropertyChanged(nameof(HintMessage));
+                    CommandManager.InvalidateRequerySuggested();
                     _ = LoadSettlementsAsync();
+                }
+            }
+        }
+
+        public GuideCommissionSettlementDto SelectedSettlement
+        {
+            get => _selectedSettlement;
+            set
+            {
+                if (SetProperty(ref _selectedSettlement, value))
+                    CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        /// <summary>Subtle hint explaining why an action is unavailable or what will be needed.</summary>
+        public string HintMessage
+        {
+            get
+            {
+                var row = SelectedRow;
+                if (row == null) return "Select a commission to see the available actions.";
+                if (!row.IsSettleable) return "This commission is fully settled - no payment actions available.";
+
+                var hints = new System.Collections.Generic.List<string>();
+                if (row.NeedsGuide) hints.Add("No guide linked yet - you can pay now or link a guide first.");
+                if (!_userSession.CurrentShiftId.HasValue) hints.Add("No open shift - cash payments cannot deduct from the cash float until a shift is open.");
+                if (!row.HasSettlement) hints.Add("No voucher generated yet.");
+                return string.Join("  ", hints);
             }
         }
 
@@ -125,6 +158,8 @@ namespace PointOfSale.UI.ViewModels.Sales
                 TotalRemaining = rows.Sum(x => x.RemainingAmount);
 
                 SelectedRow = keep.HasValue ? Rows.FirstOrDefault(x => x.Id == keep.Value) : null;
+                OnPropertyChanged(nameof(HintMessage));
+                CommandManager.InvalidateRequerySuggested();
             }
             catch (Exception ex)
             {
@@ -185,7 +220,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         {
             var settlementId = parameter is GuideCommissionSettlementDto settlement
                 ? settlement.Id
-                : SelectedRow?.LastSettlementId;
+                : SelectedSettlement?.Id ?? SelectedRow?.LastSettlementId;
             if (!settlementId.HasValue) return;
 
             await PrintAsync(settlementId.Value);
@@ -196,7 +231,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         {
             try
             {
-                await Task.Run(() => _printService.Print(_guideRepository.GetVoucherReportData(settlementId)));
+                await Task.Run(() => _printService.PrintGuideCommissionVoucher(_guideRepository.GetVoucherReportData(settlementId)));
             }
             catch (Exception ex)
             {

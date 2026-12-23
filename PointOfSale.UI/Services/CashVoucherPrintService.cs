@@ -1,5 +1,6 @@
 using System;
 using System.Data;
+using CrystalDecisions.CrystalReports.Engine;
 using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.UI.Reports;
 
@@ -21,15 +22,25 @@ namespace PointOfSale.UI.Services
 
         public void Print(DataTable voucherData)
         {
-            var printerName = _configurationService.GetLocalPrinterName();
-            if (string.IsNullOrWhiteSpace(printerName))
-                throw new InvalidOperationException("No POS printer configured. Set 'LocalPrinterName' in App.config.");
+            PrintReport(new CashTransactionReceipt(), voucherData);
+        }
 
-            if (voucherData == null || voucherData.Rows.Count == 0)
-                throw new InvalidOperationException("No receipt data found for printing.");
+        public void PrintGuideCommissionVoucher(DataTable voucherData)
+        {
+            PrintReport(new GuideCommissionVoucher(), voucherData);
+        }
 
-            using (var report = new CashTransactionReceipt())
+        private void PrintReport(ReportClass report, DataTable voucherData)
+        {
+            using (report)
             {
+                var printerName = _configurationService.GetLocalPrinterName();
+                if (string.IsNullOrWhiteSpace(printerName))
+                    throw new InvalidOperationException("No POS printer configured. Set 'LocalPrinterName' in App.config.");
+
+                if (voucherData == null || voucherData.Rows.Count == 0)
+                    throw new InvalidOperationException("No receipt data found for printing.");
+
                 report.SetDataSource(voucherData);
                 report.PrintOptions.PrinterName = printerName;
                 report.PrintToPrinter(1, false, 1, 0);

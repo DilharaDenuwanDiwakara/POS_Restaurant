@@ -21,6 +21,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -48,17 +49,30 @@
                 </Border>
 
                 <!-- Actions for the selected row -->
-                <WrapPanel Grid.Row="1" Margin="0,8">
-                    <Button Margin="0,0,8,0" Padding="14,6" Command="{Binding LinkGuideCommand}" Content="Link / Register Guide" Style="{StaticResource QuickDiscountButtonStyle}" />
-                    <Button Margin="0,0,8,0" Padding="14,6" Command="{Binding PayCashCommand}" Content="Pay Cash Voucher" Style="{StaticResource AddPaymentButtonStyle}" />
-                    <Button Margin="0,0,8,0" Padding="14,6" Command="{Binding BankDepositCommand}" Content="Bank Deposit" Style="{StaticResource AddPaymentButtonStyle}" />
-                    <Button Margin="0,0,8,0" Padding="14,6" Command="{Binding ItemOffsetCommand}" Content="Tea / Item Offset" Style="{StaticResource AddPaymentButtonStyle}" />
-                    <Button Margin="0,0,8,0" Padding="14,6" Command="{Binding ReprintVoucherCommand}" Content="Reprint Last Voucher" Style="{StaticResource QuickDiscountButtonStyle}" />
+                <WrapPanel Grid.Row="1" Margin="0,8,0,0">
+                    <Button Width="Auto" Height="40" MinWidth="130" Margin="0,0,8,8" Padding="16,0" Command="{Binding LinkGuideCommand}" Style="{StaticResource QuickDiscountButtonStyle}">
+                        <TextBlock Text="Link / Register Guide" TextTrimming="None" TextWrapping="NoWrap" />
+                    </Button>
+                    <Button Width="Auto" Height="40" MinWidth="130" Margin="0,0,8,8" Padding="16,0" Command="{Binding PayCashCommand}" Style="{StaticResource AddPaymentButtonStyle}">
+                        <TextBlock Text="Pay Cash" TextTrimming="None" TextWrapping="NoWrap" />
+                    </Button>
+                    <Button Width="Auto" Height="40" MinWidth="130" Margin="0,0,8,8" Padding="16,0" Command="{Binding BankDepositCommand}" Style="{StaticResource AddPaymentButtonStyle}">
+                        <TextBlock Text="Bank Deposit" TextTrimming="None" TextWrapping="NoWrap" />
+                    </Button>
+                    <Button Width="Auto" Height="40" MinWidth="130" Margin="0,0,8,8" Padding="16,0" Command="{Binding ItemOffsetCommand}" Style="{StaticResource AddPaymentButtonStyle}">
+                        <TextBlock Text="Tea / Item Offset" TextTrimming="None" TextWrapping="NoWrap" />
+                    </Button>
+                    <Button Width="Auto" Height="40" MinWidth="130" Margin="0,0,8,8" Padding="16,0" Command="{Binding ReprintVoucherCommand}" Style="{StaticResource QuickDiscountButtonStyle}">
+                        <TextBlock Text="Reprint Last Voucher" TextTrimming="None" TextWrapping="NoWrap" />
+                    </Button>
                 </WrapPanel>
+
+                <!-- Hint / status bar -->
+                <TextBlock Grid.Row="2" Margin="2,0,0,6" FontSize="12" Foreground="#64748B" Text="{Binding HintMessage}" TextWrapping="Wrap" />
 
                 <DataGrid
                     x:Name="CommissionGrid"
-                    Grid.Row="2"
+                    Grid.Row="3"
                     AutoGenerateColumns="False"
                     CanUserAddRows="False"
                     HorizontalScrollBarVisibility="Auto"
@@ -69,21 +83,21 @@
                     Style="{StaticResource DataGridStyle}"
                     VerticalScrollBarVisibility="Auto">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Width="120" Binding="{Binding SalesDate, StringFormat='dd/MM/yyyy HH:mm'}" Header="Sale Date" />
+                        <DataGridTextColumn Width="150" MinWidth="140" Binding="{Binding SalesDate, StringFormat='dd/MM/yyyy HH:mm'}" Header="Sale Date" />
                         <DataGridTextColumn Width="110" Binding="{Binding InvoiceNumber}" Header="Invoice" />
                         <DataGridTextColumn Width="70" Binding="{Binding SalesId}" Header="Sales Id" />
                         <DataGridTextColumn Width="*" MinWidth="160" Binding="{Binding GuideDisplay}" Header="Guide" />
                         <DataGridTextColumn Width="140" Binding="{Binding GuideReferenceNote}" Header="Guide Note / Ref" />
-                        <DataGridTextColumn Width="70" Binding="{Binding CommissionPercent, StringFormat='{}{0:N2}%'}" ElementStyle="{StaticResource RightAlignedTextStyle}" Header="%" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
-                        <DataGridTextColumn Width="100" Binding="{Binding CommissionAmount, StringFormat=N2}" ElementStyle="{StaticResource RightAlignedTextStyle}" Header="Commission" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
-                        <DataGridTextColumn Width="100" Binding="{Binding SettledAmount, StringFormat=N2}" ElementStyle="{StaticResource RightAlignedTextStyle}" Header="Settled" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
-                        <DataGridTextColumn Width="100" Binding="{Binding RemainingAmount, StringFormat=N2}" ElementStyle="{StaticResource RightAlignedTextStyle}" FontWeight="Bold" Header="Remaining" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
+                        <DataGridTextColumn Width="80" Binding="{Binding CommissionPercent, StringFormat='{}{0:N2}%'}" ElementStyle="{StaticResource RightAlignedTextStyle}" Header="%" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
+                        <DataGridTextColumn Width="110" MinWidth="100" Binding="{Binding CommissionAmount, StringFormat=N2}" ElementStyle="{StaticResource RightAlignedTextStyle}" Header="Commission" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
+                        <DataGridTextColumn Width="110" MinWidth="100" Binding="{Binding SettledAmount, StringFormat=N2}" ElementStyle="{StaticResource RightAlignedTextStyle}" Header="Settled" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
+                        <DataGridTextColumn Width="110" MinWidth="100" Binding="{Binding RemainingAmount, StringFormat=N2}" ElementStyle="{StaticResource RightAlignedTextStyle}" FontWeight="Bold" Header="Remaining" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
                         <DataGridTextColumn Width="90" Binding="{Binding Status}" Header="Status" />
                     </DataGrid.Columns>
                 </DataGrid>
 
                 <!-- Vouchers of the selected commission -->
-                <StackPanel Grid.Row="3" Margin="0,8,0,0">
+                <StackPanel Grid.Row="4" Margin="0,8,0,0">
                     <TextBlock Style="{StaticResource LabelStyle}" FontWeight="Bold" Text="Vouchers for selected commission" />
                     <DataGrid
                         MaxHeight="140"
@@ -92,15 +106,17 @@
                         CanUserAddRows="False"
                         IsReadOnly="True"
                         ItemsSource="{Binding Settlements}"
+                        SelectedItem="{Binding SelectedSettlement, Mode=TwoWay}"
+                        SelectionMode="Single"
                         Style="{StaticResource DataGridStyle}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Width="140" Binding="{Binding VoucherNumber}" Header="Voucher" />
-                            <DataGridTextColumn Width="140" Binding="{Binding PaidAt, StringFormat='dd/MM/yyyy HH:mm'}" Header="Paid At (UTC)" />
-                            <DataGridTextColumn Width="110" Binding="{Binding SettlementType}" Header="Type" />
-                            <DataGridTextColumn Width="100" Binding="{Binding Amount, StringFormat=N2}" ElementStyle="{StaticResource RightAlignedTextStyle}" Header="Amount" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
-                            <DataGridTextColumn Width="140" Binding="{Binding BankReference}" Header="Bank Ref" />
-                            <DataGridTextColumn Width="*" Binding="{Binding Note}" Header="Note" />
-                            <DataGridTemplateColumn Width="56" Header="Print">
+                            <DataGridTextColumn Width="160" MinWidth="150" Binding="{Binding VoucherNumber}" Header="Voucher" />
+                            <DataGridTextColumn Width="160" MinWidth="150" Binding="{Binding PaidAtLocal, StringFormat='dd/MM/yyyy HH:mm'}" Header="Paid At" />
+                            <DataGridTextColumn Width="130" MinWidth="120" Binding="{Binding SettlementType}" Header="Type" />
+                            <DataGridTextColumn Width="120" MinWidth="110" Binding="{Binding Amount, StringFormat=N2}" ElementStyle="{StaticResource RightAlignedTextStyle}" Header="Amount" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
+                            <DataGridTextColumn Width="160" MinWidth="140" Binding="{Binding BankReference}" Header="Bank Ref" />
+                            <DataGridTextColumn Width="*" MinWidth="160" Binding="{Binding Note}" Header="Note" />
+                            <DataGridTemplateColumn Width="70" Header="Print">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Button Command="{Binding DataContext.ReprintVoucherCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -114,7 +130,7 @@
                     </DataGrid>
                 </StackPanel>
 
-                <Grid Grid.Row="4" Margin="0,8,0,0">
+                <Grid Grid.Row="5" Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />

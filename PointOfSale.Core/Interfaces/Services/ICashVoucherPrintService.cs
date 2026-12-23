@@ -9,6 +9,10 @@ namespace PointOfSale.Core.Interfaces.Services
     /// </summary>
     public interface ICashVoucherPrintService
     {
+        /// <summary>Cash In-Out receipt (CashTransactionReceipt.rpt).</summary>
         void Print(DataTable voucherData);
+
+        /// <summary>Guide commission voucher (GuideCommissionVoucher.rpt).</summary>
+        void PrintGuideCommissionVoucher(DataTable voucherData);
     }
 }
