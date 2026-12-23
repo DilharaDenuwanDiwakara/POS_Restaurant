@@ -26,6 +26,7 @@ CREATE TABLE [System].[Bank] (Id int PRIMARY KEY,BankName nvarchar(200));
 CREATE TABLE [System].[AccountMapping] (MappingKey varchar(100),AccountId int);
 CREATE TABLE [System].[TaxConfiguration] (TaxCode varchar(20),AccountCode varchar(20),IsActive bit);
 CREATE TABLE [Restaurant].[Variant] (Id int PRIMARY KEY,MenuItemId int);
+CREATE TABLE [Sales].[DiscountExcludedProduct] (DiscountId int NOT NULL, ProductId int NOT NULL);
 CREATE TABLE [Restaurant].[MenuItem] (Id int,Name nvarchar(100),MenuCategoryId int,TargetStationId int);
 CREATE TABLE [Restaurant].[MenuCategory] (Id int,Name nvarchar(100),ParentCategoryId int,IncomeAccountCode varchar(20));
 CREATE TABLE [Restaurant].[Station] (Id int,Name nvarchar(100));

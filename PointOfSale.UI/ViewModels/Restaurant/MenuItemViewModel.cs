@@ -268,6 +268,13 @@ namespace PointOfSale.UI.ViewModels.Restaurant
             }
         }
 
+        private bool _newVariantIsDiscountExcluded;
+        public bool NewVariantIsDiscountExcluded
+        {
+            get => _newVariantIsDiscountExcluded;
+            set => SetProperty(ref _newVariantIsDiscountExcluded, value);
+        }
+
         private decimal _taxExclusivePrice;
         public decimal TaxExclusivePrice
         {
@@ -679,7 +686,8 @@ namespace PointOfSale.UI.ViewModels.Restaurant
             {
                 Name = NewVariantName,
                 PortionSize = NewVariantPortion,
-                Price = NewVariantPrice
+                Price = NewVariantPrice,
+                IsDiscountExcluded = NewVariantIsDiscountExcluded
                 // Note: RecipeLines is auto-initialized in the Model constructor
             };
             Variants.Add(variant);
@@ -692,6 +700,7 @@ namespace PointOfSale.UI.ViewModels.Restaurant
             NewVariantName = string.Empty;
             NewVariantPortion = string.Empty;
             NewVariantPrice = 0;
+            NewVariantIsDiscountExcluded = false;
 
             ClearErrors(nameof(NewVariantName));
             ClearErrors(nameof(NewVariantPrice));
@@ -1031,6 +1040,7 @@ namespace PointOfSale.UI.ViewModels.Restaurant
             RecipeQuantity = string.Empty;
             NewVariantName = string.Empty;
             NewVariantPrice = 0;
+            NewVariantIsDiscountExcluded = false;
             SelectedVariantForRecipe = null;
 
             foreach (var tax in AvailableTaxes)

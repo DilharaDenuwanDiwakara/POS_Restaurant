@@ -86,6 +86,34 @@ internal static class BankCheckoutChecks
         Check(CheckoutService.CalculateBankPromotion(Offer(1, 5), new[] { new SalesLine { UnitPrice = 0.10m, Quantity = 1 } }).DiscountAmount == 0.01m,
             "Half-cent discounts must round away from zero, matching SQL ROUND");
 
+        var mixedManualDiscount = CheckoutService.CalculateManualBillDiscount(new[]
+        {
+            new SalesLine { ProductId = 201, UnitPrice = 100m, Quantity = 1m },
+            new SalesLine { ProductId = 202, UnitPrice = 200m, Quantity = 1m, IsDiscountExcluded = true }
+        }, 10m);
+        Check(mixedManualDiscount.EligibleSubtotal == 100m && mixedManualDiscount.ExcludedSubtotal == 200m &&
+              mixedManualDiscount.DiscountAmount == 10m && mixedManualDiscount.NetAmount == 290m,
+            "Manual bill discount must apply only to the eligible subtotal in a mixed cart");
+
+        var excludedOnlyManualDiscount = CheckoutService.CalculateManualBillDiscount(new[]
+        {
+            new SalesLine { ProductId = 202, UnitPrice = 200m, Quantity = 1m, IsDiscountExcluded = true }
+        }, 25m);
+        Check(excludedOnlyManualDiscount.EligibleSubtotal == 0m && excludedOnlyManualDiscount.DiscountAmount == 0m &&
+              excludedOnlyManualDiscount.NetAmount == 200m,
+            "A cart containing only excluded items must receive no manual bill discount");
+
+        var salesSummary = new DataTable();
+        salesSummary.Columns.Add("TotalAmount", typeof(decimal));
+        salesSummary.Columns.Add("NetAmount", typeof(decimal));
+        salesSummary.Columns.Add("CategoryToDateReturnTotal", typeof(decimal));
+        salesSummary.Columns.Add("PayModeCashTotal", typeof(decimal));
+        salesSummary.Rows.Add(300m, mixedManualDiscount.NetAmount, 0m, mixedManualDiscount.NetAmount);
+        var reportTotals = SalesReportAnalytics.BuildTotals(salesSummary, null, null);
+        var reportTenders = SalesReportAnalytics.BuildPaymentSlices(salesSummary, null, reportTotals.Net);
+        Check(reportTotals.Net == 290m && reportTenders.Sum(slice => slice.Amount) == 290m,
+            "Sales Summary net and Tender Tie-out must use the persisted discounted net without recomputing the excluded base");
+
         var zeroNet = ViewModel(new FakeSales());
         zeroNet.CartItems.Add(new SalesLine { ProductId = 101, UnitPrice = 100, Quantity = 1 });
         zeroNet.LineDiscountPercent = 100m;

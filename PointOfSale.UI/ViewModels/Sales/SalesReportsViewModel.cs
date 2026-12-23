@@ -10,7 +10,6 @@ using System.Windows.Input;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using SkiaSharp;
 using Microsoft.Win32;
 using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.System;
@@ -18,6 +17,7 @@ using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Core.Models.System;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
+using SkiaSharp;
 
 namespace PointOfSale.UI.ViewModels.Sales
 {

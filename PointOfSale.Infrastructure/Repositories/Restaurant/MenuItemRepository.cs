@@ -90,6 +90,12 @@ ORDER BY m.Name, v.Name, v.ItemCode, v.Id;";
                                 newVariantId = (int)paramVarId.Value;
                             }
 
+                            await UpdateVariantDiscountExclusionAsync(
+                                connection,
+                                transaction,
+                                newVariantId,
+                                variant.IsDiscountExcluded);
+
                             // 3. INSERT RECIPE LINES (Nested Loop)
                             // These belong to the specific variant we just created
                             foreach (var line in variant.RecipeLines)
@@ -209,6 +215,7 @@ ORDER BY m.Name, v.Name, v.ItemCode, v.Id;";
                 // map both onto each line - the same source of truth used by the Add flow.
                 if (item != null)
                 {
+                    await PopulateVariantDiscountExclusionsAsync(connection, item.Variants);
                     await PopulateIngredientMasterDataAsync(connection, item.Variants);
                 }
 
@@ -540,6 +547,7 @@ ORDER BY m.Name, v.Name, v.ItemCode, v.Id;";
                              v.Name as VariantName,
                              v.Price,
                              v.DiscountAmount,
+                              ISNULL(v.IsDiscountExcluded, 0) AS IsDiscountExcluded,
                              pb.Barcode, -- Single barcode per variant (see OUTER APPLY below)
                              tax.TaxIdsCsv
                          FROM Restaurant.Variant v
@@ -571,6 +579,7 @@ ORDER BY m.Name, v.Name, v.ItemCode, v.Id;";
                              v.Name as VariantName,
                              v.Price,
                              v.DiscountAmount,
+                              ISNULL(v.IsDiscountExcluded, 0) AS IsDiscountExcluded,
                              pb.Barcode, -- Single barcode per variant (see OUTER APPLY below)
                              tax.TaxIdsCsv
                          FROM Restaurant.Variant v
@@ -613,6 +622,7 @@ ORDER BY m.Name, v.Name, v.ItemCode, v.Id;";
                                 ImageUrl = GetValue<string>(reader, "ImageURL"),
                                 DefaultPrice = GetValue<decimal>(reader, "Price"),
                                 DiscountAmount = GetValue<decimal?>(reader, "DiscountAmount"), // Assuming this column exists
+                                IsDiscountExcluded = GetValue<bool>(reader, "IsDiscountExcluded"),
                                 Barcode = GetValue<string>(reader, "Barcode"),
                                 TaxIds = (GetValue<string>(reader, "TaxIdsCsv") ?? string.Empty)
                                     .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
@@ -946,6 +956,12 @@ WHERE [MenuItemId] = @MenuItemId;";
                                 }
                             }
 
+                            await UpdateVariantDiscountExclusionAsync(
+                                connection,
+                                transaction,
+                                currentVariantId,
+                                variant.IsDiscountExcluded);
+
                             // 3. SYNC RECIPES (Delete all & Re-insert strategy)
                             using (var cmdDel = CreateCommand(connection, "DELETE FROM [Inventory].[Recipe] WHERE VariantId = @Vid", transaction))
                             {
@@ -1045,6 +1061,64 @@ WHERE [MenuItemId] = @MenuItemId;";
             command.Parameters.Add("@PortionSize", SqlDbType.NVarChar, 50).Value = (object)variant.PortionSize ?? DBNull.Value;
             command.Parameters.Add("@Price", SqlDbType.Decimal).Value = variant.Price;
             command.Parameters.Add("@CreatedBy", SqlDbType.Int).Value = createdBy;
+        }
+
+        private static async Task UpdateVariantDiscountExclusionAsync(
+            SqlConnection connection,
+            SqlTransaction transaction,
+            int variantId,
+            bool isDiscountExcluded)
+        {
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandType = CommandType.Text;
+                command.CommandText = @"
+UPDATE [Restaurant].[Variant]
+SET [IsDiscountExcluded] = @IsDiscountExcluded
+WHERE [Id] = @VariantId;";
+                command.Parameters.Add("@VariantId", SqlDbType.Int).Value = variantId;
+                command.Parameters.Add("@IsDiscountExcluded", SqlDbType.Bit).Value = isDiscountExcluded;
+
+                if (await command.ExecuteNonQueryAsync() != 1)
+                    throw new InvalidOperationException($"Variant {variantId} was not found while saving its discount exclusion.");
+            }
+        }
+
+        private static async Task PopulateVariantDiscountExclusionsAsync(
+            SqlConnection connection,
+            IEnumerable<Variant> variants)
+        {
+            var variantsById = (variants ?? Enumerable.Empty<Variant>())
+                .Where(variant => variant != null && variant.Id > 0)
+                .GroupBy(variant => variant.Id)
+                .ToDictionary(group => group.Key, group => group.First());
+            if (variantsById.Count == 0)
+                return;
+
+            using (var command = connection.CreateCommand())
+            {
+                var parameters = variantsById.Keys
+                    .Select((id, index) => new { Id = id, Name = "@VariantId" + index })
+                    .ToList();
+                command.CommandType = CommandType.Text;
+                command.CommandText = $@"
+SELECT [Id], ISNULL([IsDiscountExcluded], 0) AS [IsDiscountExcluded]
+FROM [Restaurant].[Variant]
+WHERE [Id] IN ({string.Join(", ", parameters.Select(parameter => parameter.Name))});";
+                foreach (var parameter in parameters)
+                    command.Parameters.Add(parameter.Name, SqlDbType.Int).Value = parameter.Id;
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    while (await reader.ReadAsync())
+                    {
+                        var id = reader.GetInt32(0);
+                        if (variantsById.TryGetValue(id, out var variant))
+                            variant.IsDiscountExcluded = reader.GetBoolean(1);
+                    }
+                }
+            }
         }
 
         private void AddRecipeParameters(SqlCommand command, MenuRecipe line)

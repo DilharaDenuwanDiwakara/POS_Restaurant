@@ -343,6 +343,15 @@
                                 </RadioButton>
 
                                 <RadioButton
+                                    Command="{Binding NavigateToGuideCommissionCommand}"
+                                    Style="{StaticResource Style.Nav.RadioButton}"
+                                    Visibility="{Binding CanNavGuideCommission, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Guide Commissions" />
+                                    </StackPanel>
+                                </RadioButton>
+
+                                <RadioButton
                                     Command="{Binding NavigateToDiscountCommand}"
                                     Style="{StaticResource Style.Nav.RadioButton}"
                                     Visibility="{Binding CanNavDiscount, Converter={StaticResource BoolToVisibility}}">
@@ -815,7 +824,7 @@
                 </Grid.ColumnDefinitions>
                 
                 <TextBlock Grid.Column="2" Style="{StaticResource Style.Text.Status}" Margin="20,0,0,0">
-                    <Run Text="v1.9.2 | "/>
+                    <Run Text="v1.10.0 | "/>
                     <Run Text="{Binding CurrentDateTime, StringFormat='dd/MM/yyyy - HH:mm:ss'}"/>
                 </TextBlock>
 

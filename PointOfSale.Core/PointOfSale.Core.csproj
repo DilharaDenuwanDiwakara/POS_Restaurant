@@ -98,6 +98,7 @@
     <Compile Include="DTOs\DashboardOverviewDto.cs" />
     <Compile Include="DTOs\DiscountDefinitionDto.cs" />
     <Compile Include="DTOs\FinalizeSaleRequestDto.cs" />
+    <Compile Include="DTOs\GuideDtos.cs" />
     <Compile Include="DTOs\HoldSaleRequestDto.cs" />
     <Compile Include="DTOs\InventoryStockReportModel.cs" />
     <Compile Include="DTOs\InternalIssueSaveDto.cs" />
@@ -174,6 +175,8 @@
     <Compile Include="Interfaces\Repositories\Restaurant\ITableRepository.cs" />
     <Compile Include="Interfaces\Repositories\Sales\ICashInOutRepository.cs" />
     <Compile Include="Interfaces\Repositories\Sales\ICustomerRepository.cs" />
+    <Compile Include="Interfaces\Repositories\Sales\IGuideRepository.cs" />
+    <Compile Include="Interfaces\Services\ICashVoucherPrintService.cs" />
     <Compile Include="Interfaces\Repositories\Sales\IDashboardRepository.cs" />
     <Compile Include="Interfaces\Repositories\Sales\IDiscountRepository.cs" />
     <Compile Include="Interfaces\Repositories\Sales\IPromotionRepository.cs" />
@@ -277,6 +280,9 @@
     <Compile Include="Models\Restaurant\Variant.cs" />
     <Compile Include="Models\Sales\CashInOut.cs" />
     <Compile Include="Models\Sales\Customer.cs" />
+    <Compile Include="Models\Sales\Guide.cs" />
+    <Compile Include="Models\Sales\GuideCommission.cs" />
+    <Compile Include="Models\Sales\GuideCommissionSettlement.cs" />
     <Compile Include="Models\Sales\DiscountDefinition.cs" />
     <Compile Include="Models\Sales\DiscountValidationResult.cs" />
     <Compile Include="Models\Sales\PaymentDetail.cs" />

@@ -24,11 +24,11 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
 
             const string sql = @"
 SELECT bp.[Id] AS BankPromotionId, bp.[BankId], bp.[PromoName],
-       bp.[DiscountPercentage], bp.[MinBillAmount], bp.[MaxBillAmount], ev.[VariantId], UPPER(LTRIM(RTRIM(bm.[CardType]))) AS CardType,
+       bp.[DiscountPercentage], bp.[MinBillAmount], bp.[MaxBillAmount], ev.[Id] AS [VariantId], UPPER(LTRIM(RTRIM(bm.[CardType]))) AS CardType,
        UPPER(LTRIM(RTRIM(bm.[CardBrand]))) AS CardBrand, UPPER(LTRIM(RTRIM(bp.[RequiredCardType]))) AS RequiredCardType
 FROM [System].[BankBINMapping] bm
 INNER JOIN [Sales].[BankPromotion] bp ON bp.[BankId] = bm.[BankId]
-LEFT JOIN [Sales].[BankPromoExcludedVariant] ev ON ev.[BankPromotionId] = bp.[Id]
+LEFT JOIN [Restaurant].[Variant] ev ON ev.[IsDiscountExcluded] = 1
 WHERE bm.[BINPrefix] = @BINPrefix
   AND bm.[IsActive] = 1
   AND bp.[IsActive] = 1
@@ -36,7 +36,7 @@ WHERE bm.[BINPrefix] = @BINPrefix
   AND GETDATE() <= bp.[ValidTo]
   AND (UPPER(LTRIM(RTRIM(bp.[RequiredCardType]))) = 'ALL'
        OR UPPER(LTRIM(RTRIM(bp.[RequiredCardType]))) = UPPER(LTRIM(RTRIM(bm.[CardType]))))
-ORDER BY bp.[Id], ev.[VariantId];";
+ORDER BY bp.[Id], ev.[Id];";
 
             using (var connection = GetConnection())
             using (var command = new SqlCommand(sql, connection))
@@ -168,6 +168,8 @@ WHERE Id=@SalesId;", connection, transaction))
             if (dto == null)
                 throw new ArgumentNullException(nameof(dto));
 
+            ValidateGuideCommission(dto.GuideCommission);
+
             using (var connection = GetConnection())
             using (var command = CreateCommand(connection, "[Sales].[uspFinalizeSale]"))
             {
@@ -180,8 +182,97 @@ WHERE Id=@SalesId;", connection, transaction))
                 AddPaymentsParameter(command, dto.Payments);
 
                 await connection.OpenAsync();
+                using (var transaction = connection.BeginTransaction(IsolationLevel.ReadCommitted))
+                {
+                    command.Transaction = transaction;
+                    try
+                    {
+                        await command.ExecuteNonQueryAsync();
+
+                        if (dto.GuideCommission != null)
+                            await InsertGuideCommissionAsync(connection, transaction, dto);
+
+                        transaction.Commit();
+                        return true;
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
+
+        private static void ValidateGuideCommission(GuideCommissionAccrualRequestDto commission)
+        {
+            if (commission == null)
+                return;
+
+            if (commission.CommissionPercent <= 0m || commission.CommissionPercent > 100m)
+                throw new ArgumentOutOfRangeException(nameof(commission.CommissionPercent), "Guide commission must be greater than 0 and no more than 100 percent.");
+            if (commission.EligibleBase < 0m)
+                throw new ArgumentOutOfRangeException(nameof(commission.EligibleBase));
+            if (commission.BranchId <= 0)
+                throw new ArgumentOutOfRangeException(nameof(commission.BranchId));
+            if (!commission.GuideId.HasValue && string.IsNullOrWhiteSpace(commission.GuideReferenceNote))
+                throw new InvalidOperationException("Select a guide or enter a guide note/reference.");
+            if ((commission.GuideReferenceNote ?? string.Empty).Trim().Length > 200)
+                throw new InvalidOperationException("Guide note/reference cannot exceed 200 characters.");
+        }
+
+        private static async Task InsertGuideCommissionAsync(
+            SqlConnection connection,
+            SqlTransaction transaction,
+            FinalizeSaleRequestDto dto)
+        {
+            const string sql = @"
+DECLARE @SaleTotal DECIMAL(18,2), @BillDiscount DECIMAL(18,2), @SaleBranchId INT;
+
+SELECT @SaleTotal = ISNULL([SubTotal], 0),
+       @BillDiscount = ISNULL([DiscountAmount], 0),
+       @SaleBranchId = [BranchId]
+FROM [Sales].[Sales] WITH (UPDLOCK, HOLDLOCK)
+WHERE [Id] = @SalesId;
+
+IF @SaleTotal IS NULL
+    THROW 50000, 'The finalized sale could not be found for guide commission accrual.', 1;
+
+IF @BillDiscount > 0
+    THROW 50000, 'A sale cannot have both a bill discount and a guide commission.', 1;
+
+IF @SaleBranchId <> @BranchId
+    THROW 50000, 'The guide commission branch does not match the sale branch.', 1;
+
+IF EXISTS (SELECT 1 FROM [Sales].[GuideCommission] WITH (UPDLOCK, HOLDLOCK) WHERE [SalesId] = @SalesId)
+    THROW 50000, 'A guide commission already exists for this sale.', 1;
+
+DECLARE @EligibleBase DECIMAL(18,2) = ROUND(@SaleTotal - @BillDiscount, 2);
+DECLARE @CommissionAmount DECIMAL(18,2) = ROUND(@EligibleBase * (@CommissionPercent / 100.0), 2);
+
+INSERT INTO [Sales].[GuideCommission]
+    ([SalesId], [GuideId], [GuideReferenceNote], [BranchId], [CommissionPercent],
+     [CommissionAmount], [SettledAmount], [Status], [CreatedBy], [CreatedAt])
+VALUES
+    (@SalesId, @GuideId, @GuideReferenceNote, @BranchId, @CommissionPercent,
+     @CommissionAmount, 0.00, 'PENDING', @CreatedBy, GETDATE());";
+
+            var commission = dto.GuideCommission;
+            using (var command = new SqlCommand(sql, connection, transaction))
+            {
+                command.Parameters.Add("@SalesId", SqlDbType.BigInt).Value = dto.SalesId;
+                command.Parameters.Add("@GuideId", SqlDbType.Int).Value = (object)commission.GuideId ?? DBNull.Value;
+                command.Parameters.Add("@GuideReferenceNote", SqlDbType.NVarChar, 200).Value =
+                    string.IsNullOrWhiteSpace(commission.GuideReferenceNote)
+                        ? (object)DBNull.Value
+                        : commission.GuideReferenceNote.Trim();
+                command.Parameters.Add("@BranchId", SqlDbType.Int).Value = commission.BranchId;
+                var percent = command.Parameters.Add("@CommissionPercent", SqlDbType.Decimal);
+                percent.Precision = 9;
+                percent.Scale = 4;
+                percent.Value = commission.CommissionPercent;
+                command.Parameters.Add("@CreatedBy", SqlDbType.Int).Value = dto.CreatedBy;
                 await command.ExecuteNonQueryAsync();
-                return true;
             }
         }
 

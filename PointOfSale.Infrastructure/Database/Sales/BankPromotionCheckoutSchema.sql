@@ -1,4 +1,5 @@
--- Run BankPromotionSchema.sql first, then this script, then uspFinalizeSale.BankPromotion.sql.
+-- Run BankPromotionSchema.sql first, then Restaurant/Variant_DiscountExclusion.sql,
+-- then this script and uspFinalizeSale.BankPromotion.sql.
 -- Existing PromoType and PromoBankId values are preserved.
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;

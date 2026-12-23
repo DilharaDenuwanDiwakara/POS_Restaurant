@@ -255,9 +255,8 @@ namespace PointOfSale.UI.Views.Sales
                     ExecuteIfCan(ViewModel.SaveSaleCommand);
                     return true;
 
-                case Key.F6: // Refresh / Save & Print
-                    ExecuteIfCan(ViewModel.RefreshOrdersCommand);
-                    // Or ViewModel.SaveAndPrintCommand if you have one
+                case Key.F6: // Guide Commission
+                    ExecuteIfCan(ViewModel.OpenGuideCommissionCommand);
                     return true;
 
                 case Key.Delete: // Remove Item

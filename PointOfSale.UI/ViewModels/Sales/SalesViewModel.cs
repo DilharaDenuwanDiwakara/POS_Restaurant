@@ -42,6 +42,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         private readonly IPromotionRepository _promotionRepository;
         private readonly IOrderRepository _orderRepository;
         private readonly ICustomerRepository _customerRepository;
+        private readonly IGuideRepository _guideRepository;
         private readonly IMenuCategoryRepository _menuCategoryRepository;
         private readonly IMenuItemRepository _menuItemRepository;
         private readonly IInventoryRepository _inventoryRepository;
@@ -110,13 +111,15 @@ namespace PointOfSale.UI.ViewModels.Sales
                               IMenuItemRepository menuItemRepository,
                               IReportService reportService,
                               ITaxConfigurationRepository taxConfigurationRepository,
-                              CloudStorageService storageService)
+                              CloudStorageService storageService,
+                              IGuideRepository guideRepository = null)
         {
             _salesRepository = salesRepository;
             _discountRepository = discountRepository;
             _promotionRepository = promotionRepository;
             _orderRepository = orderRepository;
             _customerRepository = customerRepository;
+            _guideRepository = guideRepository;
             _menuCategoryRepository = menuCategoryRepository;
             _inventoryRepository = inventoryRepository;
             _menuItemRepository = menuItemRepository;
@@ -131,6 +134,7 @@ namespace PointOfSale.UI.ViewModels.Sales
             _storageService = storageService ?? throw new ArgumentNullException(nameof(storageService));
 
             InitializeCommands();
+            InitializeGuideCommissionCommands();
             InitializeCollections();
             GenerateInvoiceNumber();
 
@@ -470,6 +474,12 @@ namespace PointOfSale.UI.ViewModels.Sales
             set
             {
                 var clamped = value < 0 ? 0 : (value > 100 ? 100 : value);
+                if (IsGuideCommissionActive && clamped > 0)
+                {
+                    PaymentErrorMessage = "Guide commission is active. Clear it before applying a bill discount.";
+                    OnPropertyChanged(nameof(LineDiscountPercent));
+                    return;
+                }
                 if (HasBankPromotion && clamped > 0)
                 {
                     PaymentErrorMessage = "Remove the bank promotion before applying a cash/bill discount.";
@@ -480,7 +490,7 @@ namespace PointOfSale.UI.ViewModels.Sales
             }
         }
 
-        public bool IsDiscountEnabled => true;
+        public bool IsDiscountEnabled => !IsGuideCommissionActive;
 
         private bool _isPromoLoyaltyPanelVisible;
         public bool IsPromoLoyaltyPanelVisible { get => _isPromoLoyaltyPanelVisible; set => SetProperty(ref _isPromoLoyaltyPanelVisible, value); }
@@ -880,6 +890,9 @@ namespace PointOfSale.UI.ViewModels.Sales
                 FilteredCustomers.Refresh();
                 SelectedCustomer = Customers.FirstOrDefault(c => c.IsDefault);
 
+                loadStep = "loading guides";
+                await LoadGuidesAsync();
+
                 loadStep = "loading menu categories";
                 await LoadTeaSalesCategoriesAsync();
 
@@ -1166,6 +1179,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                     IsManualDiscountApplied = Discount > 0,
                     BaseDiscountPerUnit = baseDiscountPerUnit,
                     BaseDiscountLabel = baseDiscountPerUnit > 0 ? "Item off" : null,
+                    IsDiscountExcluded = productToAdd.IsDiscountExcluded,
                     AvailableQuantity = maxStock,
                     Quantity = qtyToAdd,
                     TaxIds = productToAdd.TaxIds.ToList()
@@ -1431,6 +1445,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                         ? (!string.IsNullOrWhiteSpace(item.OfferName) ? item.OfferName : "Order item discount")
                         : null,
                     IsImportedOrderLine = true,
+                    IsDiscountExcluded = productRef?.IsDiscountExcluded ?? false,
                     Note = item.Note,
                     TaxIds = productRef?.TaxIds?.ToList() ?? new List<int>()
                 };
@@ -1595,7 +1610,11 @@ namespace PointOfSale.UI.ViewModels.Sales
                 decimal appliedDiscountPercent = 0;
                 BankDiscountAmount = HasBankPromotion
                     ? (_recalledBankDiscountAmount ?? CheckoutService.CalculateBankPromotion(_bankPromotion, CartItems).DiscountAmount) : 0m;
-                if (HasBankPromotion)
+                if (IsGuideCommissionActive)
+                {
+                    baseBillDiscount = 0m;
+                }
+                else if (HasBankPromotion)
                 {
                     baseBillDiscount = BankDiscountAmount;
                     appliedDiscountAmount = baseBillDiscount;
@@ -1625,7 +1644,9 @@ namespace PointOfSale.UI.ViewModels.Sales
                 }
                 else
                 {
-                    baseBillDiscount = (SubTotal * LineDiscountPercent) / 100m;
+                    baseBillDiscount = CheckoutService
+                        .CalculateManualBillDiscount(CartItems, LineDiscountPercent)
+                        .DiscountAmount;
                 }
 
                 AppliedDiscountAmount = appliedDiscountAmount;
@@ -1633,7 +1654,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 NotifyAppliedDiscountProperties();
 
                 var maxLoyaltyDiscount = Math.Max(0, SubTotal - baseBillDiscount);
-                if (AppliedLoyaltyPoints > 0)
+                if (!IsGuideCommissionActive && AppliedLoyaltyPoints > 0)
                 {
                     LoyaltyDiscountAmount = Math.Min(maxLoyaltyDiscount, AppliedLoyaltyPoints * LoyaltyRedeemValuePerPoint);
                 }
@@ -1646,6 +1667,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 OnPropertyChanged(nameof(PromoType));
 
                 NetAmount = Math.Max(0, SubTotal - BillDiscount);
+                RecalculateGuideCommission();
                 OnPropertyChanged(nameof(IsZeroNetSale));
 
                 const decimal serviceChargeRate = 0.10m;
@@ -1685,6 +1707,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         private void ExecuteCancelInvoice()
         {
             ResetBankPromotion();
+            ResetGuideCommission();
             _currentRestaurantOrderId = null;
             CartItems.Clear();
             AppliedPayments.Clear();
@@ -1781,6 +1804,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 IsProcessing = true;
 
                 await RevalidateBankPromotionForSaveAsync();
+                ValidateGuideCommissionForSave();
 
                 if (HasAppliedDiscountCode)
                 {
@@ -1804,6 +1828,8 @@ namespace PointOfSale.UI.ViewModels.Sales
 
                 if (!CanSaveSale())
                     throw new InvalidOperationException("Apply payments until the remaining balance is settled.");
+
+                ValidateGuideCommissionForSave();
 
                 var rawCashGiven = AppliedPayments
                     .Where(payment => string.Equals(payment.PaymentMethod, CashPaymentMethod, StringComparison.OrdinalIgnoreCase))
@@ -2046,6 +2072,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 CustomerId = SelectedCustomer?.Id > 0 ? (int?)SelectedCustomer.Id : null,
                 CreatedBy = CurrentUser.UserId,
                 CashGiven = cashGiven,
+                GuideCommission = BuildGuideCommissionRequest(),
                 Payments = payments.Select(payment => new SalePaymentRequestDto
                 {
                     PaymentTerminalId = payment.PaymentTerminalId,
@@ -2100,6 +2127,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                         UnitPrice = line.UnitPrice,
                         Quantity = line.Quantity,
                         ManualDiscount = line.DiscountAmount,
+                        IsDiscountExcluded = product?.IsDiscountExcluded ?? false,
                         TaxAmount = line.TaxAmount,
                         TaxIds = product?.TaxIds?.ToList() ?? new List<int>(),
                         AvailableQuantity = decimal.MaxValue,
@@ -2107,8 +2135,9 @@ namespace PointOfSale.UI.ViewModels.Sales
                     });
                 }
 
-                LineDiscountPercent = sale.PromoType != "BANK" && sale.TotalAmount > 0
-                    ? Math.Round((sale.Discount / sale.TotalAmount) * 100m, 2, MidpointRounding.AwayFromZero)
+                var eligibleSubTotal = CartItems.Where(line => !line.IsDiscountExcluded).Sum(line => line.Amount);
+                LineDiscountPercent = sale.PromoType != "BANK" && eligibleSubTotal > 0
+                    ? Math.Round((sale.Discount / eligibleSubTotal) * 100m, 2, MidpointRounding.AwayFromZero)
                     : 0m;
 
                 CalculateTotals();
@@ -2267,6 +2296,11 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private async Task ApplyDiscountCodeAsync()
         {
+            if (IsGuideCommissionActive)
+            {
+                PaymentErrorMessage = "Clear guide commission before applying a discount code.";
+                return;
+            }
             if (HasBankPromotion || IsBankPromotionEvaluating)
             {
                 PaymentErrorMessage = "Remove the bank promotion before applying a cash/bill discount.";
@@ -2337,6 +2371,11 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private void ApplyLoyaltyRedemption()
         {
+            if (IsGuideCommissionActive)
+            {
+                PaymentErrorMessage = "Clear guide commission before redeeming loyalty points.";
+                return;
+            }
             if (HasBankPromotion || IsBankPromotionEvaluating)
             {
                 PaymentErrorMessage = "Remove the bank promotion before redeeming loyalty points.";
@@ -2786,6 +2825,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 AvailableQuantity = decimal.MaxValue,
                 Quantity = quantity,
                 IsAutoGeneratedPromotionLine = true,
+                IsDiscountExcluded = Products.FirstOrDefault(x => x.VariantId == productId)?.IsDiscountExcluded ?? false,
                 AutoRuleName = null,
                 TaxIds = taxIds?.ToList() ?? new List<int>()
             };
@@ -3051,7 +3091,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 .OrderByDescending(x => x.Amount)
                 .FirstOrDefault();
 
-            if (!HasBankPromotion && bestAutoBillRule != null && bestAutoBillRule.Amount > 0)
+            if (!HasBankPromotion && !IsGuideCommissionActive && bestAutoBillRule != null && bestAutoBillRule.Amount > 0)
             {
                 _autoBillDiscountAmount = bestAutoBillRule.Amount;
                 _appliedAutoBillDiscountRule = bestAutoBillRule.Rule;

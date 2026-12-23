@@ -40,6 +40,14 @@ namespace PointOfSale.Core.Models.Sales
 
         public decimal AvailableQuantity { get; set; } = decimal.MaxValue;
 
+        /// <summary>
+        /// True when Restaurant.Variant.IsDiscountExcluded excludes this item from bill-level discounts.
+        /// This is cart metadata only; it is intentionally not persisted on SalesLine.
+        /// </summary>
+        public bool IsDiscountExcluded { get; set; }
+
+        public string BillDiscountEligibilityText => IsDiscountExcluded ? "Excluded" : string.Empty;
+
         private decimal _quantity;
         public decimal Quantity
         {

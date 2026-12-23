@@ -207,6 +207,7 @@
                                                 <ColumnDefinition Width="2*"/>
                                                 <ColumnDefinition Width="1.5*"/>
                                                 <ColumnDefinition Width="1*"/>
+                                                 <ColumnDefinition Width="1.2*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
 
@@ -254,8 +255,14 @@
                                                     </TextBlock>
                                                 </StackPanel>
                                             </StackPanel>
+                                             <CheckBox
+                                                 Grid.Column="3"
+                                                 Margin="0,20,8,0"
+                                                 VerticalAlignment="Top"
+                                                 Content="Exclude from Bill Discount"
+                                                 IsChecked="{Binding NewVariantIsDiscountExcluded, Mode=TwoWay}" />
                                             <Button x:Name="BtnAddVariant"
-                                                    Grid.Column="3" Content="Add"
+                                                     Grid.Column="4" Content="Add"
                                                     Command="{Binding AddVariantCommand}"
                                                     Style="{StaticResource PrimaryButtonStyle}"
                                                     Height="32" Width="60"
@@ -278,6 +285,10 @@
                                                     <StaticResource ResourceKey="Style.View.MenuItemView.TextBlock.01" />
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
+                                             <DataGridCheckBoxColumn
+                                                 Header="Bill Discount Excluded"
+                                                 Binding="{Binding IsDiscountExcluded, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 Width="150" />
 
                                             <DataGridTemplateColumn Header="Action" Width="60">
                                                 <DataGridTemplateColumn.CellTemplate>

@@ -96,6 +96,7 @@ namespace PointOfSale.UI
             services.AddSingleton<IGoodsPurchaseNoteRepository, GoodsPurchaseNoteRepository>();
             services.AddSingleton<ISupplierReturnRepository, SupplierReturnRepository>();
             services.AddSingleton<ICustomerRepository, CustomerRepository>();
+            services.AddSingleton<IGuideRepository, GuideRepository>();
             services.AddSingleton<IDashboardRepository, DashboardRepository>();
             services.AddSingleton<IDiscountRepository, DiscountRepository>();
             services.AddSingleton<IPromotionRepository, PromotionRepository>();
@@ -109,6 +110,7 @@ namespace PointOfSale.UI
             services.AddSingleton<ISalesReturnRepository, SalesReturnRepository>();
             services.AddSingleton<ISalesHoldRepository, SalesHoldRepository>();
             services.AddSingleton<ICashInOutRepository, CashInOutRepository>();
+            services.AddSingleton<ICashVoucherPrintService, PointOfSale.UI.Services.CashVoucherPrintService>();
             services.AddSingleton<IShiftRepository, ShiftRepository>();
             services.AddSingleton<IWastageRepository, WastageRepository>();
             services.AddSingleton<IWastageReasonRepository, WastageReasonRepository>();
@@ -186,6 +188,10 @@ namespace PointOfSale.UI
             services.AddTransient<MenuProfitabilityViewModel>();
             services.AddTransient<RestaurantReportsViewModel>();
             services.AddTransient<SalesViewModel>();
+            services.AddTransient<GuideCommissionDialogViewModel>();
+            services.AddTransient<GuideQuickAddViewModel>();
+            services.AddTransient<GuideCommissionsViewModel>();
+            services.AddTransient<GuideCommissionActionDialogViewModel>();
             services.AddTransient<SalesView>();
 
             services.AddTransient<CashInOutViewModel>();

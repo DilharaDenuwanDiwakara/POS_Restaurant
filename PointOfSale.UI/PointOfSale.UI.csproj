@@ -505,6 +505,11 @@
     <Compile Include="ViewModels\Sales\CashInOutViewModel.cs" />
     <Compile Include="ViewModels\Sales\CloseShiftDialogViewModel.cs" />
     <Compile Include="ViewModels\Sales\CustomerViewModel.cs" />
+    <Compile Include="ViewModels\Sales\GuideQuickAddViewModel.cs" />
+    <Compile Include="ViewModels\Sales\GuideCommissionActionDialogViewModel.cs" />
+    <Compile Include="ViewModels\Sales\GuideCommissionDialogViewModel.cs" />
+    <Compile Include="ViewModels\Sales\GuideCommissionsViewModel.cs" />
+    <Compile Include="Services\CashVoucherPrintService.cs" />
     <Compile Include="ViewModels\Sales\DiscountProductSelectionViewModel.cs" />
     <Compile Include="ViewModels\Sales\DiscountViewModel.cs" />
     <Compile Include="ViewModels\Sales\MainSalesReturnViewModel.cs" />
@@ -524,6 +529,7 @@
     <Compile Include="ViewModels\Sales\SalesReturnViewModel.cs" />
     <Compile Include="ViewModels\Sales\SalesViewModel.cs" />
     <Compile Include="ViewModels\Sales\SalesViewModel.BankPromotion.cs" />
+    <Compile Include="ViewModels\Sales\SalesViewModel.GuideCommission.cs" />
     <Compile Include="ViewModels\Sales\MenuProductComparer.cs" />
     <Compile Include="ViewModels\Security\DeviceRegistrationViewModel.cs" />
     <Compile Include="ViewModels\Security\DatabaseConnectionSetupViewModel.cs" />
@@ -715,6 +721,18 @@
     </Compile>
     <Compile Include="Views\Sales\Dialogs\CloseShiftDialogView.xaml.cs">
       <DependentUpon>CloseShiftDialogView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Sales\Dialogs\GuideQuickAddWindow.xaml.cs">
+      <DependentUpon>GuideQuickAddWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Sales\Dialogs\GuideCommissionActionWindow.xaml.cs">
+      <DependentUpon>GuideCommissionActionWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Sales\GuideCommissionsView.xaml.cs">
+      <DependentUpon>GuideCommissionsView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Sales\Dialogs\GuideCommissionDialogWindow.xaml.cs">
+      <DependentUpon>GuideCommissionDialogWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Sales\SalesReturn.xaml.cs">
       <DependentUpon>SalesReturn.xaml</DependentUpon>
@@ -1089,6 +1107,22 @@
     <Page Include="Views\Sales\Dialogs\CloseShiftDialogView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Sales\Dialogs\GuideQuickAddWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\Sales\Dialogs\GuideCommissionActionWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Sales\GuideCommissionsView.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Sales\Dialogs\GuideCommissionDialogWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
     </Page>
     <Page Include="Views\Sales\SalesReturn.xaml">
       <SubType>Designer</SubType>

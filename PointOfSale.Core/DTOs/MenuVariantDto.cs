@@ -16,6 +16,7 @@ namespace PointOfSale.Core.DTOs
         public string ImageUrl { get; set; }
         public decimal DefaultPrice { get; set; }
         public decimal? DiscountAmount { get; set; }
+        public bool IsDiscountExcluded { get; set; }
         public List<int> TaxIds { get; set; } = new List<int>();
 
         private decimal _availableQuantity;

@@ -55,6 +55,7 @@ namespace PointOfSale.UI.Services
             else if (typeof(TViewModel) == typeof(CloudStorageSetupViewModel)) window = new CloudStorageSetupWindow();
             else if (typeof(TViewModel) == typeof(ManagerAuthorizationViewModel)) window = new ManagerAuthorizationWindow();
             else if (typeof(TViewModel) == typeof(SalesReturnViewModel)) window = new SalesReturnWindow();
+            else if (typeof(TViewModel) == typeof(GuideCommissionActionDialogViewModel)) window = new GuideCommissionActionWindow();
             if (window == null) throw new InvalidOperationException($"No Window registered for {typeof(TViewModel).Name}");
 
             // 3. Connect VM

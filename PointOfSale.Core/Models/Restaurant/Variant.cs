@@ -16,6 +16,7 @@ namespace PointOfSale.Core.Models.Restaurant
         private string _name;
         private string _portionSize;
         private decimal _price;
+        private bool _isDiscountExcluded;
 
         public int Id { get; set; }
         public string ItemCode { get; set; }
@@ -53,6 +54,19 @@ namespace PointOfSale.Core.Models.Restaurant
                 if (_price != value)
                 {
                     _price = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public bool IsDiscountExcluded
+        {
+            get => _isDiscountExcluded;
+            set
+            {
+                if (_isDiscountExcluded != value)
+                {
+                    _isDiscountExcluded = value;
                     OnPropertyChanged();
                 }
             }

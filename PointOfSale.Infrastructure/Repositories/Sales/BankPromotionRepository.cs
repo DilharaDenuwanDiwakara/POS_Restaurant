@@ -34,8 +34,7 @@ SELECT p.Id, p.BankId, b.BankName, p.PromoName, p.DiscountPercentage, p.IsActive
        CASE WHEN v.Name = 'STANDARD' THEN m.Name ELSE m.Name + ' - ' + v.Name END AS VariantName, p.ValidFrom, p.ValidTo, p.RequiredCardType, p.MinBillAmount, p.MaxBillAmount
 FROM [Sales].[BankPromotion] p
 JOIN [System].[Bank] b ON b.Id = p.BankId
-LEFT JOIN [Sales].[BankPromoExcludedVariant] e ON e.BankPromotionId = p.Id
-LEFT JOIN [Restaurant].[Variant] v ON v.Id = e.VariantId
+LEFT JOIN [Restaurant].[Variant] v ON v.IsDiscountExcluded = 1
 LEFT JOIN [Restaurant].[MenuItem] m ON m.Id = v.MenuItemId
 ORDER BY p.Id DESC, v.Id;";
             var result = new Dictionary<int, BankPromotionDto>();
@@ -171,6 +170,18 @@ DELETE FROM [Sales].[BankPromoExcludedVariant] WHERE BankPromotionId=@Id;", conn
                                 command.Parameters.Add("@VariantId", SqlDbType.Int).Value = variantId;
                                 await command.ExecuteNonQueryAsync();
                             }
+                        }
+
+                        // Variant is the master source. The legacy rows remain populated so older
+                        // deployments/screens keep working, while all current calculations read the flag.
+                        using (var command = new SqlCommand(@"
+UPDATE [Restaurant].[Variant]
+SET [IsDiscountExcluded] = CASE
+    WHEN [Id] IN (SELECT [VariantId] FROM [Sales].[BankPromoExcludedVariant] WHERE [BankPromotionId]=@Id)
+        THEN 1 ELSE 0 END;", connection, transaction))
+                        {
+                            command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                            await command.ExecuteNonQueryAsync();
                         }
                         transaction.Commit();
                         return id;

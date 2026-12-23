@@ -73,8 +73,8 @@ BEGIN
             FROM [Sales].[SalesLine] sl WITH (HOLDLOCK)
             WHERE sl.SalesId=@SalesId AND ISNULL(sl.DiscountAmount,0)=0
               AND sl.Quantity>0 AND sl.UnitPrice>0
-              AND NOT EXISTS (SELECT 1 FROM [Sales].[BankPromoExcludedVariant] ev WITH (HOLDLOCK)
-                              WHERE ev.BankPromotionId=@BankPromotionId AND ev.VariantId=sl.ProductId);
+              AND NOT EXISTS (SELECT 1 FROM [Restaurant].[Variant] v WITH (HOLDLOCK)
+                              WHERE v.Id=sl.ProductId AND ISNULL(v.IsDiscountExcluded,0)=1);
 
             DECLARE @ExpectedBankDiscount DECIMAL(18,2)=ROUND(@EligibleSubtotal*@BankRate/100.0,2);
             IF @ExpectedBankDiscount <= 0 OR ISNULL(@BankDiscountAmount,0) <> @ExpectedBankDiscount
@@ -83,6 +83,21 @@ BEGIN
 
             IF EXISTS (SELECT 1 FROM @Payments WHERE Amount IS NULL OR Amount<=0 OR Amount<>@AmountDue)
                 THROW 52034, 'The bank promotion requires one card payment for the full invoice amount.', 1;
+        END;
+
+        -- Sales.DiscountAmount remains the persisted bill discount. Reject a stale or
+        -- tampered non-bank discount that reaches into excluded merchandise.
+        IF ISNULL(@PromoType,'') <> 'BANK' AND ISNULL(@Discount,0) > 0
+        BEGIN
+            DECLARE @ManualDiscountEligibleBase DECIMAL(28,5);
+            SELECT @ManualDiscountEligibleBase = ISNULL(SUM(
+                (ISNULL(sl.Quantity,0) * ISNULL(sl.UnitPrice,0)) - ISNULL(sl.DiscountAmount,0)), 0)
+            FROM [Sales].[SalesLine] sl WITH (HOLDLOCK)
+            LEFT JOIN [Restaurant].[Variant] v WITH (HOLDLOCK) ON v.Id=sl.ProductId
+            WHERE sl.SalesId=@SalesId AND ISNULL(v.IsDiscountExcluded,0)=0;
+
+            IF @Discount < 0 OR @Discount > ROUND(@ManualDiscountEligibleBase,2)
+                THROW 52040, 'Bill discount exceeds the eligible item subtotal. Refresh and reapply the discount.', 1;
         END;
 
         DECLARE @FinalCustomerId INT = ISNULL(NULLIF(@CustomerId, 0), @ExistingCustomerId);

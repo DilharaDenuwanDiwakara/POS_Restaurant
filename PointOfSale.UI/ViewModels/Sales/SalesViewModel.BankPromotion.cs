@@ -69,6 +69,9 @@ namespace PointOfSale.UI.ViewModels.Sales
             _bankPromotionLookupFailed = false;
             try
             {
+                if (IsGuideCommissionActive)
+                    throw new InvalidOperationException("Clear guide commission before applying a bank promotion.");
+
                 var result = await new CheckoutService(_salesRepository).ApplyBankPromotionAsync(bin, CartItems.ToList());
                 if (version != _bankEvaluationVersion) return;
                 // Recheck mutable state after awaiting the database.

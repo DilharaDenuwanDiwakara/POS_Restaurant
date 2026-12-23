@@ -8,6 +8,7 @@ namespace PointOfSale.Core.DTOs
         public int? CustomerId { get; set; }
         public decimal CashGiven { get; set; }
         public int CreatedBy { get; set; }
+        public GuideCommissionAccrualRequestDto GuideCommission { get; set; }
         public List<SalePaymentRequestDto> Payments { get; set; } = new List<SalePaymentRequestDto>();
     }
 

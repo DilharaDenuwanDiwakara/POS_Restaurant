@@ -10,7 +10,6 @@ using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Core.Models.Sales;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
-using PointOfSale.UI.Reports;
 
 namespace PointOfSale.UI.ViewModels.Sales
 {
@@ -18,13 +17,13 @@ namespace PointOfSale.UI.ViewModels.Sales
     {
         private readonly ICashInOutRepository _cashInOutRepository;
         private readonly IUserSessionService _userSessionService;
-        private readonly IConfigurationService _configurationService;
+        private readonly ICashVoucherPrintService _printService;
 
-        public CashInOutViewModel(ICashInOutRepository cashInOutRepository, IUserSessionService userSessionService, IConfigurationService configurationService)
+        public CashInOutViewModel(ICashInOutRepository cashInOutRepository, IUserSessionService userSessionService, ICashVoucherPrintService printService)
         {
             _cashInOutRepository = cashInOutRepository ?? throw new ArgumentNullException(nameof(cashInOutRepository));
             _userSessionService = userSessionService ?? throw new ArgumentNullException(nameof(userSessionService));
-            _configurationService = configurationService ?? throw new ArgumentNullException(nameof(configurationService));
+            _printService = printService ?? throw new ArgumentNullException(nameof(printService));
 
             // Initialize Collection to prevent NullReferenceException
             Transactions = new ObservableCollection<CashInOut>();
@@ -183,26 +182,7 @@ namespace PointOfSale.UI.ViewModels.Sales
         {
             try
             {
-                var printerName = _configurationService.GetLocalPrinterName();
-                if (string.IsNullOrWhiteSpace(printerName))
-                {
-                    ShowMessageOnUiThread("No POS printer configured. Set 'LocalPrinterName' in App.config.", "Print Error", MessageBoxImage.Warning);
-                    return;
-                }
-
-                var receiptData = _cashInOutRepository.GetCashReceiptData(transactionId);
-                if (receiptData == null || receiptData.Rows.Count == 0)
-                {
-                    ShowMessageOnUiThread("No receipt data found for printing.", "Print Error", MessageBoxImage.Warning);
-                    return;
-                }
-
-                using (var report = new CashTransactionReceipt())
-                {
-                    report.SetDataSource(receiptData);
-                    report.PrintOptions.PrinterName = printerName;
-                    report.PrintToPrinter(1, false, 1, 0);
-                }
+                _printService.Print(_cashInOutRepository.GetCashReceiptData(transactionId));
             }
             catch (Exception ex)
             {

@@ -35,6 +35,8 @@
             Key="F4"
             Command="{Binding SelectPaymentMethodCommand}"
             CommandParameter="{x:Static enums:SalesPaymentMethod.BANK_TRANSFER}" />
+        <KeyBinding Key="F6" Command="{Binding OpenGuideCommissionCommand}" />
+        <KeyBinding Key="G" Modifiers="Alt" Command="{Binding OpenGuideCommissionCommand}" />
         <KeyBinding Key="Delete" Command="{Binding RemoveItemCommand}" />
     </Window.InputBindings>
 
@@ -361,8 +363,8 @@
                         Style="{StaticResource SalesReturnActionButtonStyle}" />
 
                     <Button
-                        Command="{Binding OpenRoomBookingCommand}"
-                        Content="Room Booking"
+                        Command="{Binding OpenGuideCommissionCommand}"
+                        Content="Guide Commission (F6)"
                         Style="{StaticResource HoldButtonStyle}" />
 
                     <Button
@@ -508,16 +510,34 @@
                                     Header="Product Code"
                                     Visibility="Hidden" />
 
-                                <DataGridTextColumn
+                                <DataGridTemplateColumn
                                     Width="*"
                                     MinWidth="180"
-                                    Binding="{Binding ProductName}"
                                     Header="Product Name"
                                     IsReadOnly="True">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <StaticResource ResourceKey="Style.View.SalesView.TextBlock.01" />
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Style.View.SalesView.TextBlock.01}" Text="{Binding ProductName}" />
+                                                <Border
+                                                    Width="62"
+                                                    Margin="0,3,0,0"
+                                                    Padding="5,1"
+                                                    HorizontalAlignment="Left"
+                                                    Background="#FEF3C7"
+                                                    CornerRadius="4"
+                                                    Visibility="{Binding IsDiscountExcluded, Converter={StaticResource BoolToVisibility}}">
+                                                    <TextBlock
+                                                        FontSize="10"
+                                                        FontWeight="SemiBold"
+                                                        Foreground="#92400E"
+                                                        Text="Excluded"
+                                                        TextAlignment="Center" />
+                                                </Border>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
                                 <DataGridTextColumn
                                     Width="65"
@@ -653,6 +673,7 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
                                 <Grid.ColumnDefinitions>
@@ -739,8 +760,30 @@
                                         Style="{StaticResource QuickDiscountButtonStyle}" />
                                 </StackPanel>
 
-                                <Grid
+                                <Border
                                     Grid.Row="5"
+                                    Grid.ColumnSpan="2"
+                                    Margin="0,8,0,0"
+                                    Padding="10,7"
+                                    Background="#EFF6FF"
+                                    BorderBrush="{StaticResource SalesAccentSoftBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="9"
+                                    Visibility="{Binding IsGuideCommissionActive, Converter={StaticResource BoolToVisibility}}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SalesAccentBrush}" Text="{Binding GuideCommissionChipText}" TextTrimming="CharacterEllipsis" />
+                                        <Button Grid.Column="1" Margin="8,0,0,0" Padding="9,3" Command="{Binding OpenGuideCommissionCommand}" Content="Edit" Style="{StaticResource QuickDiscountButtonStyle}" />
+                                        <Button Grid.Column="2" Margin="5,0,0,0" Padding="9,3" Command="{Binding ClearGuideCommissionCommand}" Content="Clear" Style="{StaticResource QuickDiscountButtonStyle}" />
+                                    </Grid>
+                                </Border>
+
+                                <Grid
+                                    Grid.Row="6"
                                     Grid.ColumnSpan="2"
                                     Visibility="{Binding HasAppliedDiscount, Converter={StaticResource BoolToVisibility}}">
                                     <Grid.ColumnDefinitions>
@@ -758,18 +801,18 @@
                                 </Grid>
 
                                 <Rectangle
-                                    Grid.Row="6"
+                                    Grid.Row="7"
                                     Grid.ColumnSpan="2"
                                     Height="1"
                                     Margin="0,12"
                                     Fill="#E5E7EB" />
 
                                 <TextBlock
-                                    Grid.Row="7"
+                                    Grid.Row="8"
                                     Style="{StaticResource NetAmountLabelStyle}"
                                     Text="NET AMOUNT" />
                                 <TextBlock
-                                    Grid.Row="7"
+                                    Grid.Row="8"
                                     Grid.Column="1"
                                     Style="{StaticResource NetAmountValueStyle}"
                                     Text="{Binding NetAmount, StringFormat='Rs. {0:N2}', UpdateSourceTrigger=PropertyChanged}" />
@@ -1319,7 +1362,6 @@
                             Background="#16A34A"
                             Command="{Binding SaveAndPrintCommand}"
                             Content="Settle / Pay"
-                            IsEnabled="{Binding IsSettleEnabled}"
                             Style="{StaticResource BottomActionButtonStyle}" />
                     </Grid>
                 </Grid>

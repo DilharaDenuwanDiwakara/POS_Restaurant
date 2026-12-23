@@ -81,6 +81,7 @@ namespace PointOfSale.UI.ViewModels.Shell
         public bool CanAccessSales => _userSessionService.HasPermission("ACCESS_SALES");
         public bool CanNavInvoices => _userSessionService.HasPermission("NAV_INVOICE");
         public bool CanNavShiftManagement => _userSessionService.HasPermission("NAV_SHIFT_MANAGEMENT") || CanNavInvoices;
+        public bool CanNavGuideCommission => _userSessionService.HasPermission("NAV_GUIDE_COMMISSION") || CanNavInvoices;
         public bool CanNavDiscount => _userSessionService.HasPermission("NAV_DISCOUNT") || CanNavInvoices;
         public bool CanNavPromotion => _userSessionService.HasPermission("NAV_PROMOTION") || CanNavInvoices;
         public bool CanNavSalesReturn => _userSessionService.HasPermission("NAV_SALES_RETURN");
@@ -216,6 +217,7 @@ namespace PointOfSale.UI.ViewModels.Shell
         public ICommand NavigateToInvoicesCommand { get; private set; }
         public ICommand NavigateToShiftManagementCommand { get; private set; }
         public ICommand NavigateToDiscountCommand { get; private set; }
+        public ICommand NavigateToGuideCommissionCommand { get; private set; }
         public ICommand NavigateToPromotionCommand { get; private set; }
         public ICommand NavigateToBankPromotionCommand { get; private set; }
         public ICommand NavigateToSalesReturnCommand { get; private set; }
@@ -353,6 +355,9 @@ namespace PointOfSale.UI.ViewModels.Shell
 
             NavigateToShiftManagementCommand = new RelayCommand(_ =>
                 NavigateTo<ShiftManagementViewModel>("Sales  →  Shift Management"));
+
+            NavigateToGuideCommissionCommand = new RelayCommand(_ =>
+                NavigateTo<GuideCommissionsViewModel>("Sales  →  Guide Commissions"), _ => CanNavGuideCommission);
 
             NavigateToDiscountCommand = new RelayCommand(_ =>
                 NavigateTo<DiscountViewModel>("Sales  →  Discount Management"));

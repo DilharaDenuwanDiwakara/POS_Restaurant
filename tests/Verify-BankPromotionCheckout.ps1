@@ -35,6 +35,7 @@ try {
     Invoke-Sql $connection (Get-Content "$sqlDirectory/BankPromotionSchema.sql" -Raw)
     Invoke-Sql $connection (Get-Content "$sqlDirectory/BankPromotionCheckoutSchema.sql" -Raw)
     Invoke-Sql $connection (Get-Content "$sqlDirectory/BankPromotionCheckoutSchema.sql" -Raw)
+    Invoke-Sql $connection (Get-Content (Join-Path $workspace 'PointOfSale.Infrastructure/Database/Restaurant/Variant_DiscountExclusion.sql') -Raw)
     Invoke-Sql $connection (Get-Content "$sqlDirectory/uspFinalizeSale.BankPromotion.sql" -Raw)
     Invoke-Sql $connection @'
 INSERT INTO [Sales].[BankPromotion](BankId,PromoName,DiscountPercentage,IsActive,ValidFrom,ValidTo,RequiredCardType)
@@ -116,9 +117,23 @@ VALUES(3,1,'TEST-CASH',100,10,0,0,'CASH');
 INSERT INTO Sales.SalesLine VALUES(3,101,1,100,0,0);
 DECLARE @cash Sales.PaymentListType; INSERT INTO @cash VALUES(NULL,'CASH',50,NULL),(1,'CARD',40,'012345');
 EXEC Sales.uspFinalizeSale @SalesId=3,@CreatedBy=1,@Payments=@cash;
+
+INSERT INTO Sales.Sales(Id,BranchId,InvoiceNumber,SubTotal,DiscountAmount,TaxAmount,ServiceCharge,PromoType)
+VALUES(5,1,'TEST-MIXED-EXCLUSION',300,10,0,0,'CASH');
+INSERT INTO Sales.SalesLine VALUES(5,101,1,100,0,0),(5,102,1,200,0,0);
+DECLARE @mixed Sales.PaymentListType; INSERT INTO @mixed VALUES(NULL,'CASH',290,NULL);
+EXEC Sales.uspFinalizeSale @SalesId=5,@CreatedBy=1,@Payments=@mixed;
+
+INSERT INTO Sales.Sales(Id,BranchId,InvoiceNumber,SubTotal,DiscountAmount,TaxAmount,ServiceCharge,PromoType)
+VALUES(6,1,'TEST-EXCLUDED-ONLY',200,0,0,0,NULL);
+INSERT INTO Sales.SalesLine VALUES(6,102,1,200,0,0);
+DECLARE @excludedOnly Sales.PaymentListType; INSERT INTO @excludedOnly VALUES(NULL,'CASH',200,NULL);
+EXEC Sales.uspFinalizeSale @SalesId=6,@CreatedBy=1,@Payments=@excludedOnly;
 '@
     Assert-Sql $connection '(SELECT BalanceAmount FROM Sales.Sales WHERE Id=2)=0 AND (SELECT SUM(l.DebitAmount) FROM Accounts.JournalEntryLine l JOIN Accounts.JournalEntry j ON j.Id=l.JournalEntryId WHERE j.SourceId=2 AND l.AccountId=6)=0.50' 'Fractional eligible quantities must match CSharp rounding'
     Assert-Sql $connection '(SELECT BalanceAmount FROM Sales.Sales WHERE Id=3)=0 AND (SELECT COUNT(*) FROM Sales.Payment WHERE SalesId=3)=2' 'Ordinary invoices must retain split payments'
+    Assert-Sql $connection '(SELECT DiscountAmount FROM Sales.Sales WHERE Id=5)=10 AND (SELECT BalanceAmount FROM Sales.Sales WHERE Id=5)=0 AND (SELECT SUM(Amount) FROM Sales.Payment WHERE SalesId=5)=290' 'Mixed eligible and excluded invoice must persist the eligible-only bill discount and tie to tender'
+    Assert-Sql $connection '(SELECT DiscountAmount FROM Sales.Sales WHERE Id=6)=0 AND (SELECT BalanceAmount FROM Sales.Sales WHERE Id=6)=0 AND (SELECT SUM(Amount) FROM Sales.Payment WHERE SalesId=6)=200' 'Excluded-only invoice must persist zero bill discount and tie to tender'
     & (Join-Path (Split-Path $MSBuildPath) 'Roslyn/csc.exe') /nologo /target:exe "/out:$output/BankCheckoutPersistenceChecks.exe" /reference:System.Data.dll /reference:System.Configuration.dll "/reference:$output/PointOfSale.Core.dll" "/reference:$output/PointOfSale.Infrastructure.dll" (Join-Path $PSScriptRoot 'BankCheckoutPersistenceChecks.cs')
     if ($LASTEXITCODE -ne 0) { throw 'Persistence test compilation failed.' }
     & "$output/BankCheckoutPersistenceChecks.exe" $connection.ConnectionString

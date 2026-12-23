@@ -48,8 +48,9 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
 
                 await connection.OpenAsync();
                 await command.ExecuteNonQueryAsync();
-
-                return (int)id.Value;
+                var discountId = (int)id.Value;
+                await UpdateMasterExclusionsAsync(connection, discount.ExcludedProductIds);
+                return discountId;
             }
         }
 
@@ -63,6 +64,7 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
 
                 await connection.OpenAsync();
                 await command.ExecuteNonQueryAsync();
+                await UpdateMasterExclusionsAsync(connection, discount.ExcludedProductIds);
             }
         }
 
@@ -268,10 +270,11 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
 
                 command.CommandType = CommandType.Text;
                 command.CommandText = $@"
-                    SELECT DiscountId, ProductId
-                    FROM [Sales].[DiscountExcludedProduct]
-                    WHERE DiscountId IN ({string.Join(", ", parameterNames.Select(parameter => parameter.Name))})
-                    ORDER BY DiscountId, ProductId;";
+                    SELECT d.DiscountId, v.Id AS ProductId
+                    FROM (VALUES {string.Join(", ", parameterNames.Select(parameter => "(" + parameter.Name + ")"))}) d(DiscountId)
+                    CROSS JOIN [Restaurant].[Variant] v
+                    WHERE v.IsDiscountExcluded = 1
+                    ORDER BY d.DiscountId, v.Id;";
 
                 foreach (var parameter in parameterNames)
                     command.Parameters.Add(parameter.Name, SqlDbType.Int).Value = parameter.DiscountId;
@@ -303,6 +306,36 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
             }
 
             return defaultValue;
+        }
+
+        private static async Task UpdateMasterExclusionsAsync(
+            SqlConnection connection,
+            IEnumerable<int> excludedProductIds)
+        {
+            var ids = (excludedProductIds ?? Enumerable.Empty<int>())
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+
+            using (var command = connection.CreateCommand())
+            {
+                var parameters = ids
+                    .Select((id, index) => new { Id = id, Name = "@Excluded" + index })
+                    .ToList();
+                var predicate = parameters.Count == 0
+                    ? "1 = 0"
+                    : $"[Id] IN ({string.Join(", ", parameters.Select(parameter => parameter.Name))})";
+
+                command.CommandType = CommandType.Text;
+                command.CommandText = $@"
+                    UPDATE [Restaurant].[Variant]
+                    SET [IsDiscountExcluded] = CASE WHEN {predicate} THEN 1 ELSE 0 END;";
+
+                foreach (var parameter in parameters)
+                    command.Parameters.Add(parameter.Name, SqlDbType.Int).Value = parameter.Id;
+
+                await command.ExecuteNonQueryAsync();
+            }
         }
     }
 }
