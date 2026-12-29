@@ -1,6 +1,7 @@
 <UserControl x:Class="PointOfSale.UI.Views.Shell.Dashboard"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:behaviors="clr-namespace:PointOfSale.UI.Behaviors"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
@@ -342,100 +343,77 @@
             </Grid>
 
             <!-- Charts and rankings -->
-            <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="2*"/>
                     <ColumnDefinition Width="12"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <StackPanel>
-                    <Border Style="{StaticResource Dash.Card}" Height="260">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                                <TextBlock Text="Sales Trend" Style="{StaticResource Dash.Title}"/>
-                                <TextBlock Text="Daily sales before bill discounts" Style="{StaticResource Dash.Muted}"/>
-                            </StackPanel>
+                <!-- Row 1: Sales Trend | Payment Mix -->
+                <Border Grid.Row="0" Style="{StaticResource Dash.Card}" MinHeight="260">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <TextBlock Text="Sales Trend" Style="{StaticResource Dash.Title}"/>
+                            <TextBlock Text="Daily sales before bill discounts" Style="{StaticResource Dash.Muted}"/>
+                        </StackPanel>
+                        <Grid>
+                            <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
+                                       Visibility="{Binding IsTrendEmpty, Converter={StaticResource BoolToVisibility}}"/>
                             <Grid>
-                                <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
-                                           Visibility="{Binding IsTrendEmpty, Converter={StaticResource BoolToVisibility}}"/>
-                                <Grid>
-                                    <Grid.Style>
-                                        <Style TargetType="Grid">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsTrendEmpty}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Grid.Style>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <!-- Y axis -->
-                                    <Grid Margin="0,0,8,20">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-                                <TextBlock Grid.Row="0" Text="{Binding TrendAxis[0]}" Style="{StaticResource Dash.Muted}"
-                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
-                                <TextBlock Grid.Row="1" Text="{Binding TrendAxis[1]}" Style="{StaticResource Dash.Muted}"
-                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
-                                <TextBlock Grid.Row="2" Text="{Binding TrendAxis[2]}" Style="{StaticResource Dash.Muted}"
-                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
-                                <TextBlock Grid.Row="3" Text="{Binding TrendAxis[3]}" Style="{StaticResource Dash.Muted}"
-                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
-                                <TextBlock Grid.Row="3" Text="{Binding TrendAxis[4]}" Style="{StaticResource Dash.Muted}"
-                                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,-8"/>
-                                    </Grid>
-                                    <Grid Grid.Column="1" Margin="0,0,0,20">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="*"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-                                <Border Grid.Row="0" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
-                                <Border Grid.Row="1" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
-                                <Border Grid.Row="2" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
-                                <Border Grid.Row="3" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
-                                <Border Grid.Row="3" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Brush.BorderStrong}"/>
-                                    </Grid>
-                                    <ItemsControl Grid.Column="1" ItemsSource="{Binding SalesTrend}" ItemTemplate="{StaticResource Dash.TrendBarTemplate}">
-                                        <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate>
-                                                <UniformGrid Rows="1"/>
-                                            </ItemsPanelTemplate>
-                                        </ItemsControl.ItemsPanel>
-                                    </ItemsControl>
+                                <Grid.Style>
+                                    <Style TargetType="Grid">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsTrendEmpty}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Grid.Style>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- Y axis -->
+                                <Grid Margin="0,0,8,20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="{Binding TrendAxis[0]}" Style="{StaticResource Dash.Muted}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+                            <TextBlock Grid.Row="1" Text="{Binding TrendAxis[1]}" Style="{StaticResource Dash.Muted}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+                            <TextBlock Grid.Row="2" Text="{Binding TrendAxis[2]}" Style="{StaticResource Dash.Muted}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+                            <TextBlock Grid.Row="3" Text="{Binding TrendAxis[3]}" Style="{StaticResource Dash.Muted}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+                            <TextBlock Grid.Row="3" Text="{Binding TrendAxis[4]}" Style="{StaticResource Dash.Muted}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,-8"/>
                                 </Grid>
-                            </Grid>
-                        </DockPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource Dash.Card}" Height="240" Margin="0,12,0,0">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                                <TextBlock Text="Hourly Sales (Today)" Style="{StaticResource Dash.Title}"/>
-                                <TextBlock Text="LKR, 08:00 to midnight" Style="{StaticResource Dash.Muted}"/>
-                            </StackPanel>
-                            <Grid>
-                                <TextBlock Text="No sales yet today." Style="{StaticResource Dash.Empty}"
-                                           Visibility="{Binding IsHourlyEmpty, Converter={StaticResource BoolToVisibility}}"/>
-                                <ItemsControl ItemsSource="{Binding HourlySales}" ItemTemplate="{StaticResource Dash.HourBarTemplate}">
-                                    <ItemsControl.Style>
-                                        <Style TargetType="ItemsControl">
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsHourlyEmpty}" Value="True">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </ItemsControl.Style>
+                                <Grid Grid.Column="1" Margin="0,0,0,20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
+                            <Border Grid.Row="1" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
+                            <Border Grid.Row="2" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
+                            <Border Grid.Row="3" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
+                            <Border Grid.Row="3" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Brush.BorderStrong}"/>
+                                </Grid>
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding SalesTrend}" ItemTemplate="{StaticResource Dash.TrendBarTemplate}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <UniformGrid Rows="1"/>
@@ -443,125 +421,151 @@
                                     </ItemsControl.ItemsPanel>
                                 </ItemsControl>
                             </Grid>
-                        </DockPanel>
-                    </Border>
-                </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource Dash.Card}">
+                    <StackPanel>
+                        <TextBlock Text="Payment Mix" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
+                        <TextBlock Text="No payments in this period." Style="{StaticResource Dash.Empty}"
+                                   Visibility="{Binding IsPaymentEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                        <ItemsControl ItemsSource="{Binding PaymentBreakdown}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
+                        <TextBlock Text="{Binding PaymentMixSummary}" TextWrapping="Wrap" FontSize="12">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding PaymentMixHasVariance}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
 
-                <Grid Grid.Column="2">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="12"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="12"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <Border Grid.Row="0" Style="{StaticResource Dash.Card}">
-                        <StackPanel>
-                            <TextBlock Text="Payment Mix" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
-                            <TextBlock Text="No payments in this period." Style="{StaticResource Dash.Empty}"
-                                       Visibility="{Binding IsPaymentEmpty, Converter={StaticResource BoolToVisibility}}"/>
-                            <ItemsControl ItemsSource="{Binding PaymentBreakdown}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
-                            <TextBlock Text="{Binding PaymentMixSummary}" TextWrapping="Wrap" FontSize="12">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+                <!-- Row 2: Hourly Sales | Top Categories -->
+                <Border Grid.Row="2" Style="{StaticResource Dash.Card}" MinHeight="240">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBlock Text="Hourly Sales (Today)" Style="{StaticResource Dash.Title}"/>
+                            <TextBlock Text="LKR, 08:00 to midnight" Style="{StaticResource Dash.Muted}"/>
+                        </StackPanel>
+                        <Grid>
+                            <TextBlock Text="No sales yet today." Style="{StaticResource Dash.Empty}"
+                                       Visibility="{Binding IsHourlyEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                            <ItemsControl ItemsSource="{Binding HourlySales}" ItemTemplate="{StaticResource Dash.HourBarTemplate}">
+                                <ItemsControl.Style>
+                                    <Style TargetType="ItemsControl">
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding PaymentMixHasVariance}" Value="True">
-                                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                                            <DataTrigger Binding="{Binding IsHourlyEmpty}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Row="2" Style="{StaticResource Dash.Card}">
-                        <StackPanel>
-                            <TextBlock Text="Top Categories" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
-                            <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
-                                       Visibility="{Binding IsCategoryEmpty, Converter={StaticResource BoolToVisibility}}"/>
-                            <ItemsControl ItemsSource="{Binding CategorySales}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Row="4" Style="{StaticResource Dash.Card}">
-                        <StackPanel>
-                            <TextBlock Text="Top Selling Items" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
-                            <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
-                                       Visibility="{Binding IsTopItemsEmpty, Converter={StaticResource BoolToVisibility}}"/>
-                            <ItemsControl ItemsSource="{Binding TopItems}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
-                        </StackPanel>
-                    </Border>
-                </Grid>
+                                </ItemsControl.Style>
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Rows="1"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                            </ItemsControl>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Dash.Card}">
+                    <StackPanel>
+                        <TextBlock Text="Top Categories" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
+                        <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
+                                   Visibility="{Binding IsCategoryEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                        <ItemsControl ItemsSource="{Binding CategorySales}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Row 3: Alerts | Top Selling Items -->
+                <Border Grid.Row="4"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Section header with bottom divider -->
+                        <Border Grid.Row="0"
+                                BorderBrush="{DynamicResource Brush.Card.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="0,0,0,10"
+                                Margin="0,0,0,4">
+                            <TextBlock Text="Notifications and Risk Alerts"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource Brush.Text.Primary}"/>
+                        </Border>
+
+                        <TextBlock Grid.Row="1"
+                                   Text="No alerts."
+                                   Style="{StaticResource Dash.Empty}"
+                                   Visibility="{Binding IsAlertsEmpty, Converter={StaticResource BoolToVisibility}}"/>
+
+                        <Canvas x:Name="AlertsHost" Grid.Row="1" ClipToBounds="True">
+                            <ScrollViewer Width="{Binding ActualWidth, ElementName=AlertsHost}"
+                                          Height="{Binding ActualHeight, ElementName=AlertsHost}"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          behaviors:ScrollChaining.PassWheelToParent="True">
+                                <ItemsControl ItemsSource="{Binding Alerts}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{DynamicResource Brush.Card.Border}"
+                                                    BorderThickness="0,0,0,1"
+                                                    Padding="0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="90"/>
+                                                        <ColumnDefinition Width="220"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{Binding AlertType}"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Severity}"
+                                                               Foreground="{Binding SeverityColor}"
+                                                               FontWeight="Bold"/>
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding ItemName}"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                                    <TextBlock Grid.Column="3"
+                                                               Text="{Binding Message}"
+                                                               TextWrapping="Wrap"
+                                                               Foreground="{DynamicResource Brush.Text.Muted}"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Canvas>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="4" Grid.Column="2" MinHeight="240" Style="{StaticResource Dash.Card}">
+                    <StackPanel>
+                        <TextBlock Text="Top Selling Items" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
+                        <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
+                                   Visibility="{Binding IsTopItemsEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                        <ItemsControl ItemsSource="{Binding TopItems}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
+                    </StackPanel>
+                </Border>
             </Grid>
-
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <!-- Row 5: Notifications and Risk Alerts -->
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <Border Grid.Row="3"
-                    Background="{DynamicResource Brush.Card.Surface}"
-                    BorderBrush="{DynamicResource Brush.Card.Border}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="16">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- Section header with bottom divider -->
-                    <Border Grid.Row="0"
-                            BorderBrush="{DynamicResource Brush.Card.Border}"
-                            BorderThickness="0,0,0,1"
-                            Padding="0,0,0,10"
-                            Margin="0,0,0,4">
-                        <TextBlock Text="Notifications and Risk Alerts"
-                                   FontSize="15"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Brush.Text.Primary}"/>
-                    </Border>
-
-                    <TextBlock Grid.Row="1"
-                               Text="No alerts."
-                               Style="{StaticResource Dash.Empty}"
-                               Visibility="{Binding IsAlertsEmpty, Converter={StaticResource BoolToVisibility}}"/>
-
-                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Alerts}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border BorderBrush="{DynamicResource Brush.Card.Border}"
-                                        BorderThickness="0,0,0,1"
-                                        Padding="0,8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="110"/>
-                                            <ColumnDefinition Width="90"/>
-                                            <ColumnDefinition Width="220"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0"
-                                                   Text="{Binding AlertType}"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding Severity}"
-                                                   Foreground="{Binding SeverityColor}"
-                                                   FontWeight="Bold"/>
-                                        <TextBlock Grid.Column="2"
-                                                   Text="{Binding ItemName}"
-                                                   FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                        <TextBlock Grid.Column="3"
-                                                   Text="{Binding Message}"
-                                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Grid>
-            </Border>
             </Grid>
         </Grid>
     </ScrollViewer>

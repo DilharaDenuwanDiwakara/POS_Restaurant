@@ -396,6 +396,7 @@
     <Compile Include="Converters\NullToVisibilityConverter.cs" />
     <Compile Include="Converters\ScaleConverter.cs" />
     <Compile Include="Behaviors\DialogKeyboard.cs" />
+    <Compile Include="Behaviors\ScrollChaining.cs" />
     <Compile Include="Converters\ThemeBrushConverter.cs" />
     <Compile Include="Services\ChartPalette.cs" />
     <Compile Include="Converters\YieldPercentageBrushConverter.cs" />
