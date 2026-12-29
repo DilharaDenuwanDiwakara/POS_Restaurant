@@ -160,11 +160,11 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
 
-                                        <Border BorderBrush="#C7D4EA"
+                                        <Border BorderBrush="{DynamicResource Brush.Border}"
                                                 BorderThickness="1"
                                                 CornerRadius="7"
                                                 Padding="10"
-                                                Background="#F3F7FC">
+                                                Background="{DynamicResource Brush.AppBackground}">
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto"/>
@@ -367,7 +367,7 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#E0E0E0" Padding="0,12,0,0">
+                    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border}" Padding="0,12,0,0">
                         <!-- Action Buttons -->
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
 
@@ -404,7 +404,7 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <Border Background="#F1F2F6" Padding="12,8">
+                        <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -430,7 +430,7 @@
                                              Margin="0"/>
 
                                     <TextBlock Text="code / Name"
-                                               Foreground="DarkGray"
+                                               Foreground="{DynamicResource Brush.TextMuted}"
                                                Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                IsHitTestVisible="False">

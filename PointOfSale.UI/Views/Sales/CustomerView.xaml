@@ -84,6 +84,7 @@
                     <!-- Action Buttons -->
                     <StackPanel Orientation="Horizontal" Margin="0,24,0,0" HorizontalAlignment="Center">
                         <Button Name="SubmitButton"
+                                IsDefault="True"
                                 Content="{Binding SaveButtonText}"
                                 Command="{Binding SaveCustomerCommand}" 
                                 Style="{StaticResource PrimaryButtonStyle}" 
@@ -106,7 +107,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Background="#F1F2F6" Padding="12,8">
+                    <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>

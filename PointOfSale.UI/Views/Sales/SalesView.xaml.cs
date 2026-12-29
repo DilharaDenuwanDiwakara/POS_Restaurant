@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -12,7 +12,7 @@ namespace PointOfSale.UI.Views.Sales
     /// <summary>
     /// Interaction logic for SalesView.xaml
     /// </summary>
-    public partial class SalesView : Window
+    public partial class SalesView : Window, Behaviors.ISearchFocusReturn
     {
         private SalesViewModel ViewModel => DataContext as SalesViewModel;
         private TextBox _lastFocusedTextBox;
@@ -112,9 +112,15 @@ namespace PointOfSale.UI.Views.Sales
         #region Input Event Handlers
         private void BarcodeTextBox_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key != Key.Enter) return;
+            if (e.Key != Key.Enter && e.Key != Key.Return) return;
             e.Handled = true;
-            HandleBarcodeEnter(sender as TextBox ?? BarcodeTextBox);
+
+            // Repeats and an empty box do nothing: Enter here only ever adds an item.
+            if (e.IsRepeat) return;
+            var box = sender as TextBox ?? BarcodeTextBox;
+            if (string.IsNullOrWhiteSpace(box.Text)) return;
+
+            HandleBarcodeEnter(box);
         }
         private void ProductComboBox_KeyDown(object sender, KeyEventArgs e)
         {
@@ -234,47 +240,267 @@ namespace PointOfSale.UI.Views.Sales
         #endregion
 
         #region Keyboard Shortcuts
-        protected override void OnKeyDown(KeyEventArgs e)
+        // KEY MAP: F1-F4 payment method, F5 bill discount, F6 guide commission, F7 pre-bill,
+        // F8 recall bills, F9 settle, Up/Down select line, +/- quantity, Delete remove line.
+        // Every shortcut runs the same command (and CanExecute rule) as its button.
+        private DispatcherTimer _messageTimer;
+
+        protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
-            // Intercept global keys before they bubble up
-            if (HandleShortcuts(e))
-            {
+            base.OnPreviewKeyDown(e);
+            if (e.Handled || ViewModel == null) return;
+
+            if (HandleShortcut(e))
                 e.Handled = true;
-                return;
-            }
-            base.OnKeyDown(e);
         }
-        private bool HandleShortcuts(KeyEventArgs e)
+
+        private bool HandleShortcut(KeyEventArgs e)
         {
-            if (ViewModel == null) return false;
+            var key = e.Key == Key.System ? e.SystemKey : e.Key;
+            var modifiers = Keyboard.Modifiers;
 
-            switch (e.Key)
+            // A held-down Enter must never fire twice (double add / double settle).
+            if ((key == Key.Enter || key == Key.Return) && e.IsRepeat)
+                return true;
+
+            if (key == Key.G && modifiers == ModifierKeys.Alt)
+                return RunOnce(e, () => RunOrExplain(ViewModel.OpenGuideCommissionCommand, null, "Guide commission is not available right now."));
+
+            if (modifiers != ModifierKeys.None && modifiers != ModifierKeys.Shift)
+                return false;
+
+            switch (key)
             {
-                // --- Operations ---
-                case Key.F5: // Save Only
-                    ExecuteIfCan(ViewModel.SaveSaleCommand);
+                case Key.F1: return RunOnce(e, () => SelectPaymentMethodByKey(PointOfSale.Core.Enums.SalesPaymentMethod.CASH));
+                case Key.F2: return RunOnce(e, () => SelectPaymentMethodByKey(PointOfSale.Core.Enums.SalesPaymentMethod.CARD));
+                case Key.F3: return RunOnce(e, () => SelectPaymentMethodByKey(PointOfSale.Core.Enums.SalesPaymentMethod.CREDIT));
+                case Key.F4: return RunOnce(e, () => SelectPaymentMethodByKey(PointOfSale.Core.Enums.SalesPaymentMethod.BANK_TRANSFER));
+
+                case Key.F5:
+                    return RunOnce(e, () =>
+                    {
+                        if (!ViewModel.IsDiscountEnabled)
+                            ShowMessage("Bill discount is locked while a guide commission is active.");
+                        else
+                            RunOrExplain(ViewModel.EnableDiscountCommad, null, "Bill discount is not available right now.");
+                    });
+
+                case Key.F6:
+                    return RunOnce(e, () => RunOrExplain(ViewModel.OpenGuideCommissionCommand, null,
+                        ViewModel.IsProcessing ? "A sale is being processed. Please wait." : "Guide commission is not available right now."));
+
+                case Key.F7:
+                    return RunOnce(e, () => RunOrExplain(ViewModel.PrintPreBillCommand, null, ViewModel.GetPrintPreBillBlockedReason()));
+
+                case Key.F8:
+                    return RunOnce(e, () => RunOrExplain(ViewModel.RecallHeldSaleCommand, null,
+                        ViewModel.IsProcessing ? "A sale is being processed. Please wait." : "Recall is not available right now."));
+
+                case Key.F9:
+                    return RunOnce(e, () => RunOrExplain(ViewModel.SaveAndPrintCommand, null, ViewModel.GetSettleBlockedReason()));
+
+                case Key.Up:
+                case Key.Down:
+                    if (!CanUseBillNavigationKeys()) return false;
+                    ViewModel.SelectAdjacentCartItem(key == Key.Up ? -1 : 1);
+                    ScrollSelectedLineIntoView();
                     return true;
 
-                case Key.F6: // Guide Commission
-                    ExecuteIfCan(ViewModel.OpenGuideCommissionCommand);
-                    return true;
+                case Key.Add:
+                case Key.OemPlus:
+                    if (!CanUseBillEditKeys()) return false;
+                    return RunOnce(e, () => ChangeSelectedQuantity(ViewModel.IncreaseQuantityCommand));
 
-                case Key.Delete: // Remove Item
-                    ExecuteIfCan(ViewModel.RemoveItemCommand);
-                    return true;
+                case Key.Subtract:
+                case Key.OemMinus:
+                    if (!CanUseBillEditKeys()) return false;
+                    return RunOnce(e, () => ChangeSelectedQuantity(ViewModel.DecreaseQuantityCommand));
 
-                case Key.Escape: // Cancel / Back
+                case Key.Delete:
+                    if (!CanUseBillEditKeys()) return false;
+                    return RunOnce(e, () =>
+                    {
+                        if (ViewModel.SelectedCartItem == null)
+                            ShowMessage("Select a bill line first (Up / Down).");
+                        else
+                            RunOrExplain(ViewModel.RemoveItemCommand, null, "This line cannot be removed right now.");
+                    });
+
+                case Key.Escape:
+                    if (Keyboard.FocusedElement is ComboBox escCombo && escCombo.IsDropDownOpen) return false;
+                    if (Keyboard.FocusedElement is ComboBoxItem) return false;
                     HandleEscape();
                     return true;
             }
 
             return false;
         }
-        private void ExecuteIfCan(ICommand command)
+
+        /// <summary>Runs an action once per physical key press; repeats are swallowed.</summary>
+        private static bool RunOnce(KeyEventArgs e, Action action)
         {
-            if (command != null && command.CanExecute(null))
-                command.Execute(null);
+            if (!e.IsRepeat)
+                action();
+            return true;
         }
+
+        private void RunOrExplain(ICommand command, object parameter, string blockedReason)
+        {
+            if (command != null && command.CanExecute(parameter))
+            {
+                ShowMessage(null);
+                command.Execute(parameter);
+                return;
+            }
+
+            ShowMessage(string.IsNullOrWhiteSpace(blockedReason) ? "That action is not available right now." : blockedReason);
+        }
+
+        private void SelectPaymentMethodByKey(PointOfSale.Core.Enums.SalesPaymentMethod method)
+        {
+            // Same command as the button, except that pressing the key of the method that is already
+            // open just returns to its field instead of closing it.
+            if (ViewModel.IsPaymentMethodActive(method))
+            {
+                FocusPaymentField();
+                return;
+            }
+
+            if (ViewModel.SelectPaymentMethodCommand?.CanExecute(method) == true)
+            {
+                ShowMessage(null);
+                ViewModel.SelectPaymentMethodCommand.Execute(method);
+                FocusPaymentField();
+            }
+            else
+            {
+                ShowMessage("That payment method is not available right now.");
+            }
+        }
+
+        private void FocusPaymentField()
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                var target = FindFirstVisibleTextBox(PaymentPanel);
+                if (target != null)
+                {
+                    target.Focus();
+                    target.SelectAll();
+                }
+            }), DispatcherPriority.Loaded);
+        }
+
+        private static TextBox FindFirstVisibleTextBox(DependencyObject root)
+        {
+            if (root == null) return null;
+            int count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
+            for (int i = 0; i < count; i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+                if (child is UIElement ui && !ui.IsVisible) continue;
+                if (child is TextBox tb && tb.IsEnabled && tb.Focusable) return tb;
+                var found = FindFirstVisibleTextBox(child);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private void ChangeSelectedQuantity(ICommand command)
+        {
+            var line = ViewModel.SelectedCartItem;
+            if (line == null)
+            {
+                ShowMessage("Select a bill line first (Up / Down).");
+                return;
+            }
+
+            RunOrExplain(command, line, "This quantity cannot be changed.");
+        }
+
+        private bool IsTextEntryFocused(out TextBox textBox)
+        {
+            textBox = Keyboard.FocusedElement as TextBox;
+            return textBox != null || Keyboard.FocusedElement is PasswordBox || Keyboard.FocusedElement is ComboBox;
+        }
+
+        // + - Delete edit the text while typing; in the search box they act on the bill only when it is empty.
+        private bool CanUseBillEditKeys()
+        {
+            if (IsTextEntryFocused(out var textBox))
+                return ReferenceEquals(textBox, BarcodeTextBox) && string.IsNullOrEmpty(BarcodeTextBox.Text);
+
+            return !(Keyboard.FocusedElement is DataGridCell cell && cell.IsEditing);
+        }
+
+        // Up/Down pick a bill line from the search box or from neutral focus; other inputs keep their own arrows.
+        private bool CanUseBillNavigationKeys()
+        {
+            var focused = Keyboard.FocusedElement;
+            if (ReferenceEquals(focused, BarcodeTextBox)) return true;
+            if (focused is TextBox || focused is PasswordBox || focused is ComboBox || focused is ComboBoxItem ||
+                focused is ListBoxItem || focused is DataGridCell || focused is DataGrid)
+                return false;
+            return true;
+        }
+
+        private void ScrollSelectedLineIntoView()
+        {
+            if (CartGrid != null && ViewModel.SelectedCartItem != null)
+                CartGrid.ScrollIntoView(ViewModel.SelectedCartItem);
+        }
+
+        private void ShowMessage(string message)
+        {
+            if (ViewModel == null) return;
+            ViewModel.ShortcutMessage = message;
+
+            if (_messageTimer == null)
+            {
+                _messageTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+                _messageTimer.Tick += (s, e) =>
+                {
+                    _messageTimer.Stop();
+                    if (ViewModel != null) ViewModel.ShortcutMessage = null;
+                };
+            }
+
+            _messageTimer.Stop();
+            if (!string.IsNullOrEmpty(message))
+                _messageTimer.Start();
+        }
+
+        private void TxtAmountGiven_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter && e.Key != Key.Return) return;
+
+            e.Handled = true;
+            if (e.IsRepeat || ViewModel == null) return;
+
+            TxtAmountGiven.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+
+            if (!ViewModel.IsCashAmountEnough)
+            {
+                ShowMessage("Amount given is less than the balance (" + ViewModel.RemainingBalance.ToString("N2") + "). Enter at least the balance.");
+                TxtAmountGiven.SelectAll();
+                return;
+            }
+
+            if (ViewModel.AddPaymentCommand?.CanExecute(null) == true)
+            {
+                ShowMessage(null);
+                ViewModel.AddPaymentCommand.Execute(null);
+                // Payment is added; F9 settles. Keep focus somewhere safe meanwhile.
+                FocusControl(BarcodeTextBox);
+            }
+            else
+            {
+                ShowMessage("The payment cannot be added yet.");
+            }
+        }
+
+        public void FocusSearch() => FocusControl(BarcodeTextBox);
+
         private void HandleEscape()
         {
             if (ViewModel == null) return;
@@ -284,12 +510,8 @@ namespace PointOfSale.UI.Views.Sales
                 // If Payment panel is open, close it
                 ViewModel.SelectedPaymentMethod = null;
             }
-            else if (ViewModel.CartItems.Count > 0)
-            {
-                // Optional: Ask "Cancel entire invoice?"
-                // For now, just ensure focus is reset to Barcode
-                FocusControl(BarcodeTextBox);
-            }
+
+            FocusControl(BarcodeTextBox);
         }
         #endregion
 

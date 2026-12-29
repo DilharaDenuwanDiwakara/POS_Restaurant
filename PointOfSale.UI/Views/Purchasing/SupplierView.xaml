@@ -249,7 +249,7 @@
                             </StackPanel>
 
                             <TextBlock Text="Documents:" Style="{StaticResource LabelStyle}"/>
-                            <Border BorderBrush="#E0E0E0" BorderThickness="1" CornerRadius="4"
+                            <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="4"
                                     MinHeight="56" Padding="6" Margin="0,0,0,8">
                                 <StackPanel>
                                     <ItemsControl ItemsSource="{Binding Documents}">
@@ -302,7 +302,7 @@
                         </StackPanel>
                     </ScrollViewer>
 
-                    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#E0E0E0" Padding="0,12,0,0">
+                    <Border Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border}" Padding="0,12,0,0">
                         <StackPanel Orientation="Horizontal" >
                             <Button Name="SubmitButton"
                                     Content="{Binding SaveButtonText}"
@@ -331,7 +331,7 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
 
-                        <Border Background="#F1F2F6" Padding="12,8">
+                        <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -421,13 +421,13 @@
                                                         <TextBlock Text="&#xE8A5;"
                                                                    FontFamily="Segoe MDL2 Assets"
                                                                    FontSize="12"
-                                                                   Foreground="#2563EB"
+                                                                   Foreground="{DynamicResource Brush.Primary}"
                                                                    VerticalAlignment="Center"
                                                                    Margin="0,0,5,0"/>
                                                         <TextBlock Text="{Binding DocumentsCount}"
                                                                    FontSize="12"
                                                                    FontWeight="SemiBold"
-                                                                   Foreground="#2563EB"
+                                                                   Foreground="{DynamicResource Brush.Primary}"
                                                                    VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </ToggleButton>
@@ -439,8 +439,8 @@
                                                        StaysOpen="False"
                                                        AllowsTransparency="True"
                                                        PopupAnimation="Fade">
-                                                    <Border Background="White"
-                                                            BorderBrush="#D1D5DB"
+                                                    <Border Background="{DynamicResource Brush.Surface}"
+                                                            BorderBrush="{DynamicResource Brush.Border}"
                                                             BorderThickness="1"
                                                             CornerRadius="6"
                                                             Padding="4"
@@ -473,12 +473,12 @@
                                                                                 <TextBlock Text="&#xE8A7;"
                                                                                            FontFamily="Segoe MDL2 Assets"
                                                                                            FontSize="12"
-                                                                                           Foreground="#6B7280"
+                                                                                           Foreground="{DynamicResource Brush.TextMuted}"
                                                                                            VerticalAlignment="Center"
                                                                                            Margin="0,0,8,0"/>
                                                                                 <TextBlock Text="{Binding DocumentName}"
                                                                                            FontSize="12"
-                                                                                           Foreground="#111827"
+                                                                                           Foreground="{DynamicResource Brush.Text}"
                                                                                            TextTrimming="CharacterEllipsis"
                                                                                            MaxWidth="165"
                                                                                            VerticalAlignment="Center"/>

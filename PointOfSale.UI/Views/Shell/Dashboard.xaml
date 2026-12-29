@@ -31,7 +31,7 @@
                                Margin="0,0,0,2"/>
                     <TextBlock Text="{Binding DateRangeText}"
                                FontSize="13"
-                               Foreground="{StaticResource Brush.Text.Muted}"/>
+                               Foreground="{DynamicResource Brush.Text.Muted}"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -50,7 +50,7 @@
             <!-- ═══════════════════════════════════════════════════════ -->
             <TextBlock Grid.Row="1"
                        Text="Loading dashboard..."
-                       Foreground="{StaticResource BrandBrush}"
+                       Foreground="{DynamicResource BrandBrush}"
                        FontWeight="SemiBold"
                        FontSize="13"
                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
@@ -79,143 +79,143 @@
 
                 <!-- Total Sales -->
                 <Border Grid.Column="0"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="Total Sales (Gross)"
                                    ToolTip="Gross: invoice subtotals before bill discounts and before sales returns"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding TotalSales, StringFormat='LKR {0:N0}'}"
                                    FontSize="20"
                                    FontWeight="Bold"
-                                   Foreground="#2E7D32"/>
+                                   Foreground="{StaticResource Brush.Success}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Orders -->
                 <Border Grid.Column="2"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="Orders"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding OrderCount, StringFormat='{}{0:N0}'}"
                                    FontSize="20"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource Brush.Text.Primary}"/>
+                                   Foreground="{DynamicResource Brush.Text.Primary}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Avg Order Value -->
                 <Border Grid.Column="4"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="Avg Order Value"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding AverageOrderValue, StringFormat='LKR {0:N0}'}"
                                    FontSize="20"
                                    FontWeight="Bold"
-                                   Foreground="#1565C0"/>
+                                   Foreground="{DynamicResource Brush.Primary}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Avg Per Head -->
                 <Border Grid.Column="6"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="Avg Per Head"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding AveragePerHead, StringFormat='LKR {0:N0}'}"
                                    FontSize="20"
                                    FontWeight="Bold"
-                                   Foreground="#00897B"/>
+                                   Foreground="{DynamicResource Brush.Primary}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Today's Sales -->
                 <Border Grid.Column="8"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="Today's Sales (Gross)"
                                    ToolTip="Gross: today's completed invoice subtotals before bill discounts and before sales returns"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding TodaySales, StringFormat='LKR {0:N0}'}"
                                    FontSize="20"
                                    FontWeight="Bold"
-                                   Foreground="#6A1B9A"/>
+                                   Foreground="{DynamicResource Brush.Primary}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Today's Orders -->
                 <Border Grid.Column="10"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="Today's Orders"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding TodayOrderCount, StringFormat='{}{0:N0}'}"
                                    FontSize="20"
                                    FontWeight="Bold"
-                                   Foreground="#EF6C00"/>
+                                   Foreground="{StaticResource Brush.Warning}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Avg Table Turn -->
                 <Border Grid.Column="12"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,12">
                     <StackPanel>
                         <TextBlock Text="Avg Table Turn"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding AvgTurnTime}"
                                    FontSize="20"
                                    FontWeight="Bold"
-                                   Foreground="#00838F"/>
+                                   Foreground="{DynamicResource Brush.Primary}"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -233,68 +233,68 @@
                 </Grid.ColumnDefinitions>
 
                 <Border Grid.Column="0"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,10">
                     <StackPanel>
                         <TextBlock Text="Returns"
                                    ToolTip="Sales returns / credit notes in the selected period"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding ReturnsTotal, StringFormat='LKR {0:N0}'}"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="#C62828"/>
+                                   Foreground="{StaticResource Brush.Danger}"/>
                         <TextBlock Text="{Binding ReturnsSubText}"
                                    FontSize="10"
-                                   Foreground="{StaticResource Brush.Text.Muted}"/>
+                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="2"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,10">
                     <StackPanel>
                         <TextBlock Text="Net Sales (incl. VAT)"
                                    ToolTip="Gross sales less returns, VAT included - matches Sales Reports"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding NetSalesInclVat, StringFormat='LKR {0:N0}'}"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="#2E7D32"/>
+                                   Foreground="{StaticResource Brush.Success}"/>
                         <TextBlock Text="{Binding NetInclSubText}"
                                    FontSize="10"
-                                   Foreground="{StaticResource Brush.Text.Muted}"/>
+                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
                     </StackPanel>
                 </Border>
 
                 <Border Grid.Column="4"
-                        Background="{StaticResource Brush.Card.Surface}"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.Card.Surface}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Padding="14,10">
                     <StackPanel>
                         <TextBlock Text="Net Sales (ex-VAT)"
                                    ToolTip="Net sales excluding output VAT, after returns - matches Sales Reports"
-                                   Foreground="{StaticResource Brush.Text.Muted}"
+                                   Foreground="{DynamicResource Brush.Text.Muted}"
                                    FontSize="11"
                                    FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding NetSalesExVat, StringFormat='LKR {0:N0}'}"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="#1565C0"/>
+                                   Foreground="{DynamicResource Brush.Primary}"/>
                         <TextBlock Text="{Binding NetExSubText}"
                                    FontSize="10"
-                                   Foreground="{StaticResource Brush.Text.Muted}"/>
+                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -316,81 +316,81 @@
 
                 <!-- Expiring in 7 Days -->
                 <Border Grid.Column="0"
-                        Background="#FFF3E0"
-                        BorderBrush="#EF6C00"
+                        Background="{StaticResource Brush.WarningSoft}"
+                        BorderBrush="{StaticResource Brush.Warning}"
                         BorderThickness="0,0,0,2"
                         CornerRadius="8"
                         Padding="12,10">
                     <StackPanel>
                         <TextBlock Text="Expiring in 7 Days"
                                    FontSize="11"
-                                   Foreground="#EF6C00"
+                                   Foreground="{StaticResource Brush.Warning}"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding Expiring7DaysCount, StringFormat='{}{0:N0} items'}"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="#E65100"/>
+                                   Foreground="{StaticResource Brush.Warning}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Expired Items -->
                 <Border Grid.Column="2"
-                        Background="#FFEBEE"
-                        BorderBrush="#C62828"
+                        Background="{StaticResource Brush.DangerSoft}"
+                        BorderBrush="{StaticResource Brush.Danger}"
                         BorderThickness="0,0,0,2"
                         CornerRadius="8"
                         Padding="12,10">
                     <StackPanel>
                         <TextBlock Text="Expired Items"
                                    FontSize="11"
-                                   Foreground="#C62828"
+                                   Foreground="{StaticResource Brush.Danger}"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding ExpiredItemCount, StringFormat='{}{0:N0} items'}"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="#B71C1C"/>
+                                   Foreground="{StaticResource Brush.Danger}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Low Stock -->
                 <Border Grid.Column="4"
-                        Background="#FFF8E1"
-                        BorderBrush="#F57F17"
+                        Background="{StaticResource Brush.WarningSoft}"
+                        BorderBrush="{StaticResource Brush.Warning}"
                         BorderThickness="0,0,0,2"
                         CornerRadius="8"
                         Padding="12,10">
                     <StackPanel>
                         <TextBlock Text="Low Stock"
                                    FontSize="11"
-                                   Foreground="#F57F17"
+                                   Foreground="{StaticResource Brush.Warning}"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding LowStockItemCount, StringFormat='{}{0:N0} items'}"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="#F57F17"/>
+                                   Foreground="{StaticResource Brush.Warning}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Out of Stock -->
                 <Border Grid.Column="6"
-                        Background="#FFEBEE"
-                        BorderBrush="#C62828"
+                        Background="{StaticResource Brush.DangerSoft}"
+                        BorderBrush="{StaticResource Brush.Danger}"
                         BorderThickness="0,0,0,2"
                         CornerRadius="8"
                         Padding="12,10">
                     <StackPanel>
                         <TextBlock Text="Out of Stock"
                                    FontSize="11"
-                                   Foreground="#C62828"
+                                   Foreground="{StaticResource Brush.Danger}"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
                         <TextBlock Text="{Binding OutOfStockItemCount, StringFormat='{}{0:N0} items'}"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="#C62828"/>
+                                   Foreground="{StaticResource Brush.Danger}"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -415,8 +415,8 @@
 
                     <!-- Sales Trend Chart -->
                     <Border Grid.Row="0"
-                            Background="{StaticResource Brush.Card.Surface}"
-                            BorderBrush="{StaticResource Brush.Card.Border}"
+                            Background="{DynamicResource Brush.Card.Surface}"
+                            BorderBrush="{DynamicResource Brush.Card.Border}"
                             BorderThickness="1"
                             CornerRadius="8"
                             Padding="16">
@@ -429,10 +429,10 @@
                                 <TextBlock Text="Sales Trend"
                                            FontSize="15"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource Brush.Text.Primary}"/>
+                                           Foreground="{DynamicResource Brush.Text.Primary}"/>
                                 <TextBlock Text="Daily sales before bill discounts"
                                            FontSize="12"
-                                           Foreground="{StaticResource Brush.Text.Muted}"/>
+                                           Foreground="{DynamicResource Brush.Text.Muted}"/>
                             </StackPanel>
                             <ItemsControl Grid.Row="1" ItemsSource="{Binding WeeklySales}" VerticalAlignment="Bottom" Margin="0,16,0,0">
                                 <ItemsControl.ItemsPanel>
@@ -449,7 +449,8 @@
                                             </Grid.RowDefinitions>
                                             <Border Grid.Row="0"
                                                     Height="{Binding Value, Converter={StaticResource ScaleConverter}, ConverterParameter=1.8}"
-                                                    Background="{Binding Color}"
+                                                    Background="{Binding Color, Converter={StaticResource ThemeBrushConverter}}"
+                                                    Opacity="{Binding BarOpacity}"
                                                     CornerRadius="4,4,0,0"
                                                     MaxWidth="48"
                                                     VerticalAlignment="Bottom">
@@ -461,7 +462,7 @@
                                                        Text="{Binding Label}"
                                                        HorizontalAlignment="Center"
                                                        Margin="0,6,0,0"
-                                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                                       Foreground="{DynamicResource Brush.Text.Muted}"
                                                        FontSize="10"/>
                                         </Grid>
                                     </DataTemplate>
@@ -472,8 +473,8 @@
 
                     <!-- Hourly Sales Chart -->
                     <Border Grid.Row="2"
-                            Background="{StaticResource Brush.Card.Surface}"
-                            BorderBrush="{StaticResource Brush.Card.Border}"
+                            Background="{DynamicResource Brush.Card.Surface}"
+                            BorderBrush="{DynamicResource Brush.Card.Border}"
                             BorderThickness="1"
                             CornerRadius="8"
                             Padding="16">
@@ -486,10 +487,10 @@
                                 <TextBlock Text="Hourly Sales (Today)"
                                            FontSize="15"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource Brush.Text.Primary}"/>
+                                           Foreground="{DynamicResource Brush.Text.Primary}"/>
                                 <TextBlock Text="Operational peak hours"
                                            FontSize="12"
-                                           Foreground="{StaticResource Brush.Text.Muted}"/>
+                                           Foreground="{DynamicResource Brush.Text.Muted}"/>
                             </StackPanel>
                             <ItemsControl Grid.Row="1" ItemsSource="{Binding HourlySales}" VerticalAlignment="Bottom" Margin="0,16,0,0">
                                 <ItemsControl.ItemsPanel>
@@ -506,7 +507,7 @@
                                             </Grid.RowDefinitions>
                                             <Border Grid.Row="0"
                                                     Height="{Binding Value, Converter={StaticResource ScaleConverter}, ConverterParameter=1.6}"
-                                                    Background="{Binding Color}"
+                                                    Background="{Binding Color, Converter={StaticResource ThemeBrushConverter}}"
                                                     CornerRadius="3,3,0,0"
                                                     VerticalAlignment="Bottom">
                                                 <Border.ToolTip>
@@ -517,7 +518,7 @@
                                                        Text="{Binding Label}"
                                                        HorizontalAlignment="Center"
                                                        Margin="0,6,0,0"
-                                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                                       Foreground="{DynamicResource Brush.Text.Muted}"
                                                        FontSize="9"/>
                                         </Grid>
                                     </DataTemplate>
@@ -539,8 +540,8 @@
 
                     <!-- Payment Mix -->
                     <Border Grid.Row="0"
-                            Background="{StaticResource Brush.Card.Surface}"
-                            BorderBrush="{StaticResource Brush.Card.Border}"
+                            Background="{DynamicResource Brush.Card.Surface}"
+                            BorderBrush="{DynamicResource Brush.Card.Border}"
                             BorderThickness="1"
                             CornerRadius="8"
                             Padding="14">
@@ -553,7 +554,7 @@
                             <TextBlock Text="Payment Mix"
                                        FontSize="15"
                                        FontWeight="Bold"
-                                       Foreground="{StaticResource Brush.Text.Primary}"
+                                       Foreground="{DynamicResource Brush.Text.Primary}"
                                        Margin="0,0,0,10"/>
                             <ItemsControl Grid.Row="1" ItemsSource="{Binding PaymentBreakdown}">
                                 <ItemsControl.ItemTemplate>
@@ -569,18 +570,18 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding Method}"
                                                        FontWeight="SemiBold"
-                                                       Foreground="{StaticResource Brush.Text.Primary}"/>
+                                                       Foreground="{DynamicResource Brush.Text.Primary}"/>
                                             <TextBlock Grid.Column="1"
                                                        Text="{Binding Amount, StringFormat='LKR {0:N0}'}"
-                                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                                       Foreground="{DynamicResource Brush.Text.Muted}"
                                                        FontSize="11"/>
                                             <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
                                                          Value="{Binding Percentage}"
                                                          Maximum="100"
                                                          Height="5"
                                                          BorderThickness="0"
-                                                         Background="{StaticResource Brush.App.Background}"
-                                                         Foreground="{Binding Color}"
+                                                         Background="{DynamicResource Brush.App.Background}"
+                                                         Foreground="{Binding Color, Converter={StaticResource ThemeBrushConverter}}"
                                                          Margin="0,4,0,0"/>
                                         </Grid>
                                     </DataTemplate>
@@ -593,7 +594,7 @@
                                        Margin="0,2,0,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding PaymentMixHasVariance}" Value="True">
                                                 <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
@@ -607,8 +608,8 @@
 
                     <!-- Top Categories -->
                     <Border Grid.Row="2"
-                            Background="{StaticResource Brush.Card.Surface}"
-                            BorderBrush="{StaticResource Brush.Card.Border}"
+                            Background="{DynamicResource Brush.Card.Surface}"
+                            BorderBrush="{DynamicResource Brush.Card.Border}"
                             BorderThickness="1"
                             CornerRadius="8"
                             Padding="14">
@@ -620,7 +621,7 @@
                             <TextBlock Text="Top Categories"
                                        FontSize="15"
                                        FontWeight="Bold"
-                                       Foreground="{StaticResource Brush.Text.Primary}"
+                                       Foreground="{DynamicResource Brush.Text.Primary}"
                                        Margin="0,0,0,10"/>
                             <ItemsControl Grid.Row="1" ItemsSource="{Binding CategorySales}">
                                 <ItemsControl.ItemTemplate>
@@ -636,18 +637,18 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding CategoryName}"
                                                        FontWeight="SemiBold"
-                                                       Foreground="{StaticResource Brush.Text.Primary}"/>
+                                                       Foreground="{DynamicResource Brush.Text.Primary}"/>
                                             <TextBlock Grid.Column="1"
                                                        Text="{Binding SalesAmount, StringFormat='LKR {0:N0}'}"
-                                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                                       Foreground="{DynamicResource Brush.Text.Muted}"
                                                        FontSize="11"/>
                                             <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
                                                          Value="{Binding Percentage}"
                                                          Maximum="100"
                                                          Height="5"
                                                          BorderThickness="0"
-                                                         Background="{StaticResource Brush.App.Background}"
-                                                         Foreground="#5E35B1"
+                                                         Background="{DynamicResource Brush.App.Background}"
+                                                         Foreground="{DynamicResource Brush.Primary}"
                                                          Margin="0,4,0,0"/>
                                         </Grid>
                                     </DataTemplate>
@@ -658,8 +659,8 @@
 
                     <!-- Top Selling Items -->
                     <Border Grid.Row="4"
-                            Background="{StaticResource Brush.Card.Surface}"
-                            BorderBrush="{StaticResource Brush.Card.Border}"
+                            Background="{DynamicResource Brush.Card.Surface}"
+                            BorderBrush="{DynamicResource Brush.Card.Border}"
                             BorderThickness="1"
                             CornerRadius="8"
                             Padding="14">
@@ -671,7 +672,7 @@
                             <TextBlock Text="Top Selling Items"
                                        FontSize="15"
                                        FontWeight="Bold"
-                                       Foreground="{StaticResource Brush.Text.Primary}"
+                                       Foreground="{DynamicResource Brush.Text.Primary}"
                                        Margin="0,0,0,10"/>
                             <ItemsControl Grid.Row="1" ItemsSource="{Binding TopItems}">
                                 <ItemsControl.ItemTemplate>
@@ -687,10 +688,10 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="{Binding Name}"
                                                        FontWeight="SemiBold"
-                                                       Foreground="{StaticResource Brush.Text.Primary}"/>
+                                                       Foreground="{DynamicResource Brush.Text.Primary}"/>
                                             <TextBlock Grid.Column="1"
                                                        Text="{Binding Qty, StringFormat='Qty {0:N0}'}"
-                                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                                       Foreground="{DynamicResource Brush.Text.Muted}"
                                                        FontSize="11"/>
                                             <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,4,0,0">
                                                 <Grid.ColumnDefinitions>
@@ -702,12 +703,12 @@
                                                              Maximum="100"
                                                              Height="5"
                                                              BorderThickness="0"
-                                                             Background="{StaticResource Brush.App.Background}"
-                                                             Foreground="{StaticResource SecondaryBrush}"
+                                                             Background="{DynamicResource Brush.App.Background}"
+                                                             Foreground="{DynamicResource Brush.Primary}"
                                                              Margin="0,0,8,0"/>
                                                 <TextBlock Grid.Column="1"
                                                            Text="{Binding Revenue, StringFormat='LKR {0:N0}'}"
-                                                           Foreground="{StaticResource Brush.Text.Muted}"
+                                                           Foreground="{DynamicResource Brush.Text.Muted}"
                                                            FontSize="11"/>
                                             </Grid>
                                         </Grid>
@@ -723,8 +724,8 @@
             <!-- Row 5: Notifications and Risk Alerts -->
             <!-- ═══════════════════════════════════════════════════════ -->
             <Border Grid.Row="5"
-                    Background="{StaticResource Brush.Card.Surface}"
-                    BorderBrush="{StaticResource Brush.Card.Border}"
+                    Background="{DynamicResource Brush.Card.Surface}"
+                    BorderBrush="{DynamicResource Brush.Card.Border}"
                     BorderThickness="1"
                     CornerRadius="8"
                     Padding="16">
@@ -736,20 +737,20 @@
 
                     <!-- Section header with bottom divider -->
                     <Border Grid.Row="0"
-                            BorderBrush="{StaticResource Brush.Card.Border}"
+                            BorderBrush="{DynamicResource Brush.Card.Border}"
                             BorderThickness="0,0,0,1"
                             Padding="0,0,0,10"
                             Margin="0,0,0,4">
                         <TextBlock Text="Notifications and Risk Alerts"
                                    FontSize="15"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource Brush.Text.Primary}"/>
+                                   Foreground="{DynamicResource Brush.Text.Primary}"/>
                     </Border>
 
                     <ItemsControl Grid.Row="1" ItemsSource="{Binding Alerts}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{StaticResource Brush.Card.Border}"
+                                <Border BorderBrush="{DynamicResource Brush.Card.Border}"
                                         BorderThickness="0,0,0,1"
                                         Padding="0,8">
                                     <Grid>
@@ -762,7 +763,7 @@
                                         <TextBlock Grid.Column="0"
                                                    Text="{Binding AlertType}"
                                                    FontWeight="SemiBold"
-                                                   Foreground="{StaticResource Brush.Text.Muted}"/>
+                                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding Severity}"
                                                    Foreground="{Binding SeverityColor}"
@@ -770,10 +771,10 @@
                                         <TextBlock Grid.Column="2"
                                                    Text="{Binding ItemName}"
                                                    FontWeight="SemiBold"
-                                                   Foreground="{StaticResource Brush.Text.Primary}"/>
+                                                   Foreground="{DynamicResource Brush.Text.Primary}"/>
                                         <TextBlock Grid.Column="3"
                                                    Text="{Binding Message}"
-                                                   Foreground="{StaticResource Brush.Text.Muted}"/>
+                                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
                                     </Grid>
                                 </Border>
                             </DataTemplate>

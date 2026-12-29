@@ -150,14 +150,14 @@
                                                     <TextBlock Text="{Binding QuantityReceived, StringFormat=N3}"
                                                                HorizontalAlignment="Center"
                                                                FontWeight="Bold"
-                                                               Background="#FFFDE7"/>
+                                                               Background="{StaticResource Brush.WarningSoft}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                             <DataGridTemplateColumn.CellEditingTemplate>
                                                 <DataTemplate>
                                                     <TextBox Text="{Binding QuantityReceivedInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                              HorizontalContentAlignment="Center"
-                                                             Background="#FFFDE7"
+                                                             Background="{StaticResource Brush.WarningSoft}"
                                                              Style="{StaticResource TextBoxStyle}"
                                                              PreviewTextInput="QuantityReceivedTextBox_PreviewTextInput"
                                                              DataObject.Pasting="QuantityReceivedTextBox_Pasting"
@@ -206,14 +206,14 @@
                                                     <TextBlock Text="{Binding UnitPrice, StringFormat='Rs. {0:N2}'}"
                                                                HorizontalAlignment="Right"
                                                                FontWeight="Bold"
-                                                               Background="#FFFDE7"/>
+                                                               Background="{StaticResource Brush.WarningSoft}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                             <DataGridTemplateColumn.CellEditingTemplate>
                                                 <DataTemplate>
                                                     <TextBox Text="{Binding UnitPrice, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat=N2}"
                                                              HorizontalContentAlignment="Right"
-                                                             Background="#FFFDE7"
+                                                             Background="{StaticResource Brush.WarningSoft}"
                                                              Style="{StaticResource TextBoxStyle}"
                                                              PreviewKeyDown="CommitGridEditOnEnter"/>
                                                 </DataTemplate>
@@ -240,7 +240,7 @@
                                                     <TextBox Text="{Binding SellingPrice, UpdateSourceTrigger=PropertyChanged, TargetNullValue=''}"
                                                              IsEnabled="{Binding IsSellable}"
                                                              HorizontalContentAlignment="Right"
-                                                             Background="#FFFDE7"
+                                                             Background="{StaticResource Brush.WarningSoft}"
                                                              Style="{StaticResource TextBoxStyle}"/>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellEditingTemplate>
@@ -274,7 +274,7 @@
 
                                 </DataGrid>
 
-                                <Border Grid.Row="2" Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1,1,1,0"
+                                <Border Grid.Row="2" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1,1,1,0"
                                         CornerRadius="6" Padding="8">
                                     <StackPanel HorizontalAlignment="Right" Width="250">
 
@@ -298,7 +298,7 @@
                                             <TextBox Grid.Column="1"
                                                      Text="{Binding BillDiscount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
                                                      Style="{StaticResource TextBoxStyle}"
-                                                     Background="White"
+                                                     Background="{DynamicResource Brush.Surface}"
                                                      TextAlignment="Right"/>
                                         </Grid>
 
@@ -312,7 +312,7 @@
                                             <TextBlock Grid.Column="1" Text="{Binding TaxAmount, StringFormat='Rs. {0:N2}'}" FontWeight="SemiBold" TextAlignment="Right" HorizontalAlignment="Right"/>
                                         </Grid>
 
-                                        <Rectangle Height="1" Fill="#E1E8ED" Margin="0,4,0,8"/>
+                                        <Rectangle Height="1" Fill="{DynamicResource Brush.Border}" Margin="0,4,0,8"/>
 
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -321,7 +321,7 @@
                                             </Grid.ColumnDefinitions>
 
                                             <TextBlock Text="GRAND TOTAL:" Style="{StaticResource LabelStyle}" FontWeight="Bold" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding NetAmount, StringFormat='Rs. {0:N2}'}" FontSize="18" FontWeight="Bold" TextAlignment="Right" HorizontalAlignment="Right" Foreground="{StaticResource BrandBrush}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding NetAmount, StringFormat='Rs. {0:N2}'}" FontSize="18" FontWeight="Bold" TextAlignment="Right" HorizontalAlignment="Right" Foreground="{DynamicResource BrandBrush}"/>
                                         </Grid>
                                     </StackPanel>
                                 </Border>
@@ -503,8 +503,8 @@
 
                         <DataGrid.RowDetailsTemplate>
                             <DataTemplate>
-                                <Border Background="#F4F6F8"
-                                        BorderBrush="#D8DEE6"
+                                <Border Background="{DynamicResource Brush.AppBackground}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
                                         BorderThickness="0,1,0,1"
                                         Margin="0,12,0,12"
                                         Padding="40,0,12,0"
@@ -513,7 +513,7 @@
                                         Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="Loading GRN items..."
-                                                   Foreground="#64748B"
+                                                   Foreground="{DynamicResource Brush.TextMuted}"
                                                    Margin="4,0,0,8">
                                             <TextBlock.Style>
                                                 <StaticResource ResourceKey="Style.View.Shared.TextBlock.03" />

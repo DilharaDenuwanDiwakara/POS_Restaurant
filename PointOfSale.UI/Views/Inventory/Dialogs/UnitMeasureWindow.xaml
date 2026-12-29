@@ -19,7 +19,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Border Background="{StaticResource Brush.Structure.Sidebar}"
+            <Border Background="{DynamicResource Brush.Structure.Sidebar}"
                     CornerRadius="8,8,0,0"
                     Padding="10,0">
                 
@@ -32,7 +32,7 @@
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock VerticalAlignment="Center">
                             <TextBlock Text="Unit Measure" 
-                                       Foreground="{StaticResource Brush.Text.OnDark}" 
+                                       Foreground="{DynamicResource Brush.Text.OnDark}" 
                                        Style="{StaticResource HeaderTextStyle}" 
                                        Margin="0"/>
                         </TextBlock>
@@ -45,7 +45,7 @@
                             ToolTip="Close">
                         
                         <Path Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
-                              Fill="{StaticResource Brush.Text.OnDark}"
+                              Fill="{DynamicResource Brush.Text.OnDark}"
                               Width="12" Height="12" Stretch="Uniform"/>
                         
                     </Button>
@@ -107,7 +107,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Data Grid Header - Fixed Alignment -->
-                        <Border Background="#F1F2F6" Padding="12,8">
+                        <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>

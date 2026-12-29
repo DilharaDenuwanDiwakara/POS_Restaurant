@@ -77,13 +77,13 @@
                                     Width="32"
                                     Height="32"
                                     Margin="0,0,10,0"
-                                    Background="{StaticResource BrandBrush}"
+                                    Background="{DynamicResource BrandBrush}"
                                     CornerRadius="16">
                                     <TextBlock
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
                                         FontWeight="Bold"
-                                        Foreground="{StaticResource Brush.Text.OnDark}"
+                                        Foreground="{DynamicResource Brush.Text.OnDark}"
                                         Text="{Binding CurrentUser.CurrentUser.Initials}" />
 
                                 </Border>
@@ -91,19 +91,19 @@
                                 <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
                                     <TextBlock
                                         FontWeight="SemiBold"
-                                        Foreground="{StaticResource Brush.Text.Primary}"
+                                        Foreground="{DynamicResource Brush.Text.Primary}"
                                         Text="{Binding CurrentUser.FullName}" />
 
                                     <TextBlock
                                         FontSize="11"
-                                        Foreground="{StaticResource Brush.Text.Muted}"
+                                        Foreground="{DynamicResource Brush.Text.Muted}"
                                         Text="{Binding CurrentUser.RoleName}" />
                                 </StackPanel>
 
                                 <TextBlock
                                     VerticalAlignment="Center"
                                     FontSize="8"
-                                    Foreground="{StaticResource Brush.Text.Muted}"
+                                    Foreground="{DynamicResource Brush.Text.Muted}"
                                     Text="▼" />
                             </StackPanel>
                         </ToggleButton>
@@ -121,8 +121,8 @@
                             <Border
                                 Width="220"
                                 Padding="0"
-                                Background="{StaticResource Brush.Card.Surface}"
-                                BorderBrush="{StaticResource Brush.Card.Border}"
+                                Background="{DynamicResource Brush.Card.Surface}"
+                                BorderBrush="{DynamicResource Brush.Card.Border}"
                                 BorderThickness="1"
                                 CornerRadius="8">
                                 <Border.Effect>
@@ -130,25 +130,25 @@
                                         BlurRadius="15"
                                         Opacity="0.15"
                                         ShadowDepth="2"
-                                        Color="Black" />
+                                        Color="{StaticResource Color.Shadow}" />
                                 </Border.Effect>
 
                                 <StackPanel>
                                     <Border
                                         Padding="12"
-                                        Background="{StaticResource Brush.App.Background}"
+                                        Background="{DynamicResource Brush.App.Background}"
                                         CornerRadius="8,8,0,0">
                                         <StackPanel>
                                             <TextBlock
                                                 FontSize="14"
                                                 FontWeight="Bold"
-                                                Foreground="{StaticResource Brush.Text.Primary}"
+                                                Foreground="{DynamicResource Brush.Text.Primary}"
                                                 Text="{Binding CurrentUser.FullName}" />
 
                                             <TextBlock
                                                 Margin="0,5,0,0"
                                                 FontSize="11"
-                                                Foreground="{StaticResource BrandBrush}"
+                                                Foreground="{DynamicResource BrandBrush}"
                                                 Text="{Binding CurrentUser.BranchName}" />
                                         </StackPanel>
                                     </Border>
@@ -158,13 +158,13 @@
                                             <TextBlock
                                                 Width="16"
                                                 Margin="0,0,10,0"
-                                                Foreground="{StaticResource Brush.Text.Primary}"
+                                                Foreground="{DynamicResource Brush.Text.Primary}"
                                                 Text="👤" />
-                                            <TextBlock Foreground="{StaticResource Brush.Text.Primary}" Text="My Profile" />
+                                            <TextBlock Foreground="{DynamicResource Brush.Text.Primary}" Text="My Profile" />
                                         </StackPanel>
                                     </Button>
 
-                                    <Separator Margin="10,5" Background="{StaticResource Brush.Card.Border}" />
+                                    <Separator Margin="10,5" Background="{DynamicResource Brush.Card.Border}" />
 
                                     <Button
                                         Command="{Binding LogoutCommand}"
@@ -787,21 +787,21 @@
                         Margin="12,4,0,0"
                         FontSize="14"
                         FontWeight="SemiBold"
-                        Foreground="{StaticResource BrandBrush}"
+                        Foreground="{DynamicResource BrandBrush}"
                         Text="{Binding CurrentPageTitle}" />
 
                     <Border
                         Grid.Row="1"
                         Margin="0"
                         Padding="10"
-                        Background="{StaticResource Brush.App.Background}">
+                        Background="{DynamicResource Brush.App.Background}">
                         <ContentControl Content="{Binding CurrentViewModel}" />
                     </Border>
 
                     <Border
                         Grid.RowSpan="2"
                         Panel.ZIndex="100"
-                        Background="#90000000"
+                        Background="{StaticResource Brush.ScrimDark}"
                         Visibility="{Binding CurrentViewModel.IsOverlayVisible, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
                 </Grid>
 

@@ -112,7 +112,7 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <Border Background="#F1F2F6" Padding="12,6" Margin="0 0 0 8">
+                            <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,6" Margin="0 0 0 8">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -169,21 +169,21 @@
             </TabItem>
 
             <TabItem Header="Permissions" Style="{StaticResource TabItemStyle}">
-                <Grid Background="#F9FAFB">
+                <Grid Background="{DynamicResource Brush.AppBackground}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="0,0,0,1" Padding="16,12">
+                    <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="16,12">
                         <StackPanel>
-                            <TextBlock Text="Editing permissions for" FontSize="12" Foreground="#6B7280"/>
+                            <TextBlock Text="Editing permissions for" FontSize="12" Foreground="{DynamicResource Brush.TextMuted}"/>
                             <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                <TextBlock Text="{Binding SelectedUser.FullName}" FontSize="16" FontWeight="SemiBold" Foreground="#111827"/>
-                                <TextBlock Text=" (" FontSize="16" Foreground="#6B7280"/>
-                                <TextBlock Text="{Binding SelectedUser.RoleName}" FontSize="16" Foreground="#6B7280"/>
-                                <TextBlock Text=")" FontSize="16" Foreground="#6B7280"/>
+                                <TextBlock Text="{Binding SelectedUser.FullName}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
+                                <TextBlock Text=" (" FontSize="16" Foreground="{DynamicResource Brush.TextMuted}"/>
+                                <TextBlock Text="{Binding SelectedUser.RoleName}" FontSize="16" Foreground="{DynamicResource Brush.TextMuted}"/>
+                                <TextBlock Text=")" FontSize="16" Foreground="{DynamicResource Brush.TextMuted}"/>
                             </StackPanel>
                         </StackPanel>
                     </Border>
@@ -224,13 +224,13 @@
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
-                                <Border Background="#F3F4F6" Padding="12,10" CornerRadius="4,4,0,0">
+                                <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,10" CornerRadius="4,4,0,0">
                                     <DockPanel>
                                         <CheckBox DockPanel.Dock="Right" Content="Select All"
                                                   IsChecked="{Binding SelectedPermissionGroup.IsAllSelected, Mode=TwoWay}"
                                                   Style="{StaticResource CheckBoxStyle}"/>
                                         <TextBlock Text="{Binding SelectedPermissionGroup.GroupName}"
-                                                   FontSize="15" FontWeight="SemiBold" Foreground="#111827"/>
+                                                   FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
                                     </DockPanel>
                                 </Border>
                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="8">
@@ -248,9 +248,9 @@
                                                               Style="{StaticResource CheckBoxStyle}" VerticalContentAlignment="Top">
                                                         <StackPanel Margin="8,-2,0,0">
                                                             <TextBlock Text="{Binding Description}" FontWeight="SemiBold"
-                                                                       Foreground="#374151" FontSize="13" TextWrapping="Wrap"/>
+                                                                       Foreground="{DynamicResource Brush.Text}" FontSize="13" TextWrapping="Wrap"/>
                                                             <TextBlock Text="{Binding PermissionKey}" FontSize="10"
-                                                                       Foreground="#9CA3AF" Margin="0,2,0,0"
+                                                                       Foreground="{DynamicResource Brush.DisabledText}" Margin="0,2,0,0"
                                                                        FontFamily="Consolas" TextWrapping="Wrap"/>
                                                         </StackPanel>
                                                     </CheckBox>
@@ -263,10 +263,10 @@
                         </Border>
                     </Grid>
 
-                    <Border Grid.Row="2" Background="White" BorderBrush="#E5E7EB" BorderThickness="0,1,0,0" Padding="15">
+                    <Border Grid.Row="2" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="15">
                         <Grid>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                <TextBlock Text="Changes are saved when you select Update Permissions." Foreground="#6B7280" FontSize="12"/>
+                                <TextBlock Text="Changes are saved when you select Update Permissions." Foreground="{DynamicResource Brush.TextMuted}" FontSize="12"/>
                             </StackPanel>
 
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

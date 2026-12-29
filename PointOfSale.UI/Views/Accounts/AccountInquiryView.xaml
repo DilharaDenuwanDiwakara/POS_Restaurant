@@ -42,7 +42,7 @@
                                       IsTextSearchEnabled="True" TextSearch.TextPath="DisplayText" MaxDropDownHeight="420"
                                       AutomationProperties.Name="Account" ToolTip="{Binding SelectedAccount.ToolTip}" />
                             <TextBlock Text="Select an account…" Margin="8,0,32,0" VerticalAlignment="Center"
-                                       Foreground="{StaticResource Brush.Text.Muted}" IsHitTestVisible="False">
+                                       Foreground="{DynamicResource Brush.Text.Muted}" IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <StaticResource ResourceKey="Style.View.AccountInquiryView.TextBlock.01" />
                                 </TextBlock.Style>
@@ -76,13 +76,13 @@
                 </WrapPanel>
                 <TextBlock Text="{Binding AccountsHint}" Style="{StaticResource Inquiry.Caption}" Margin="0,0,12,0" />
                 <TextBlock Text="{Binding SelectedAccount.HierarchyPath}" ToolTip="{Binding SelectedAccount.HierarchyPath}"
-                           Style="{StaticResource Inquiry.Caption}" Foreground="{StaticResource BrandBrush}" Margin="0,6,12,0" />
+                           Style="{StaticResource Inquiry.Caption}" Foreground="{DynamicResource BrandBrush}" Margin="0,6,12,0" />
                 <Border Style="{StaticResource PanelErrorStyle}" Padding="12,8" Margin="0,10,12,0"
                         Visibility="{Binding HasAccountsError, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Text="{Binding AccountsErrorMessage}" Style="{StaticResource ErrorStyle}" Margin="0" />
                 </Border>
                 <TextBlock Text="Filters changed. Generate the report to update the results."
-                           Style="{StaticResource Inquiry.Caption}" Foreground="{StaticResource BrandBrush}" Margin="0,8,0,0"
+                           Style="{StaticResource Inquiry.Caption}" Foreground="{DynamicResource BrandBrush}" Margin="0,8,0,0"
                            Visibility="{Binding HasFilterChanges, Converter={StaticResource BoolToVisibility}}" />
                 <Border Style="{StaticResource PanelErrorStyle}" Padding="12,8" Margin="0,10,12,0"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
@@ -120,10 +120,10 @@
                                Text="{Binding Summary.TotalCredit, StringFormat={}{0:N2}, TargetNullValue=—, FallbackValue=—}" />
                 </StackPanel>
             </Border>
-            <Border Grid.Column="6" Style="{StaticResource Inquiry.BalanceCard}" BorderBrush="{StaticResource BrandBrush}">
+            <Border Grid.Column="6" Style="{StaticResource Inquiry.BalanceCard}" BorderBrush="{DynamicResource BrandBrush}">
                 <StackPanel>
-                    <TextBlock Text="Closing balance" Style="{StaticResource Inquiry.Caption}" Foreground="{StaticResource BrandBrush}" />
-                    <TextBlock Style="{StaticResource Inquiry.Amount}" Foreground="{StaticResource BrandBrush}"
+                    <TextBlock Text="Closing balance" Style="{StaticResource Inquiry.Caption}" Foreground="{DynamicResource BrandBrush}" />
+                    <TextBlock Style="{StaticResource Inquiry.Amount}" Foreground="{DynamicResource BrandBrush}"
                                Text="{Binding Summary.ClosingBalance, StringFormat={}{0:N2}, TargetNullValue=—, FallbackValue=—}" />
                 </StackPanel>
             </Border>
@@ -132,8 +132,8 @@
         <Border Grid.Row="3" Style="{StaticResource PanelCardStyle}" Padding="16,10" Margin="0,0,0,12"
                 Visibility="{Binding HasReport, Converter={StaticResource BoolToVisibility}}">
             <WrapPanel>
-                <TextBlock Text="{Binding Summary.AccountCode}" FontWeight="SemiBold" Foreground="{StaticResource BrandBrush}" Margin="0,0,12,0" />
-                <TextBlock Text="{Binding Summary.AccountName}" Foreground="{StaticResource Brush.Text.Primary}" FontWeight="SemiBold" Margin="0,0,20,0" />
+                <TextBlock Text="{Binding Summary.AccountCode}" FontWeight="SemiBold" Foreground="{DynamicResource BrandBrush}" Margin="0,0,12,0" />
+                <TextBlock Text="{Binding Summary.AccountName}" Foreground="{DynamicResource Brush.Text.Primary}" FontWeight="SemiBold" Margin="0,0,20,0" />
                 <TextBlock Text="{Binding ReportGeneralAccountCode, StringFormat='General account code: {0}'}" Style="{StaticResource Inquiry.Caption}" Margin="0,0,20,0" />
                 <TextBlock Text="{Binding Summary.NormalBalanceType, StringFormat='Normal balance: {0}'}" Style="{StaticResource Inquiry.Caption}" />
             </WrapPanel>
@@ -150,8 +150,8 @@
                         <TextBlock Text="Transactions" Style="{StaticResource SubHeaderTextStyle}" Margin="0,0,0,3" />
                         <TextBlock Text="{Binding ReportPeriod}" Style="{StaticResource Inquiry.Caption}" />
                     </StackPanel>
-                    <Border Grid.Column="1" Background="{StaticResource Brush.App.Background}" CornerRadius="4" Padding="10,5" VerticalAlignment="Center" Margin="12,0,0,0">
-                        <TextBlock Text="{Binding TransactionLines.Count, StringFormat='Lines: {0:N0}'}" Foreground="{StaticResource Brush.Text.Muted}" />
+                    <Border Grid.Column="1" Background="{DynamicResource Brush.App.Background}" CornerRadius="4" Padding="10,5" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <TextBlock Text="{Binding TransactionLines.Count, StringFormat='Lines: {0:N0}'}" Foreground="{DynamicResource Brush.Text.Muted}" />
                     </Border>
                 </Grid>
                 <!-- Keep the DataGrid in a bounded star row so virtualization remains effective. -->
@@ -175,7 +175,7 @@
                             <DataGridTextColumn Header="Running balance" Binding="{Binding RunningBalance, StringFormat={}{0:N2}}" Width="160" ElementStyle="{StaticResource Inquiry.Number}" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" />
                         </DataGrid.Columns>
                     </DataGrid>
-                    <Border x:Name="EmptyState" Background="{StaticResource Brush.Card.Surface}" Margin="1,41,1,1" IsHitTestVisible="False">
+                    <Border x:Name="EmptyState" Background="{DynamicResource Brush.Card.Surface}" Margin="1,41,1,1" IsHitTestVisible="False">
                         <Border.Style>
                             <StaticResource ResourceKey="Style.View.AccountInquiryView.Border.01" />
                         </Border.Style>
@@ -192,11 +192,11 @@
                             </TextBlock>
                         </StackPanel>
                     </Border>
-                    <Border x:Name="LoadingState" Background="{StaticResource Brush.Card.Surface}" Margin="1,41,1,1"
+                    <Border x:Name="LoadingState" Background="{DynamicResource Brush.Card.Surface}" Margin="1,41,1,1"
                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="240">
                             <TextBlock Text="Loading ledger activity…" TextAlignment="Center" Style="{StaticResource SubHeaderTextStyle}" />
-                            <ProgressBar IsIndeterminate="{Binding IsLoading}" Height="4" Foreground="{StaticResource BrandBrush}" Margin="0,8,0,0"
+                            <ProgressBar IsIndeterminate="{Binding IsLoading}" Height="4" Foreground="{DynamicResource BrandBrush}" Margin="0,8,0,0"
                                          AutomationProperties.Name="Loading account inquiry" />
                         </StackPanel>
                     </Border>

@@ -4,8 +4,8 @@
     <!--  HEADER (Header Specific)  -->
     <!--  ============================================================  -->
     <Style x:Key="Style.Shell.Header" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Brush.Card.Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Card.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Card.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Card.Border}" />
         <Setter Property="BorderThickness" Value="0,0,0,1" />
         <Setter Property="Padding" Value="20,0" />
         <Setter Property="Height" Value="60" />
@@ -15,14 +15,14 @@
     <Style x:Key="Style.Text.UserName" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <!--  Role (Admin/User)  -->
     <Style x:Key="Style.Text.UserRole" TargetType="TextBlock">
         <Setter Property="FontSize" Value="11" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
@@ -57,7 +57,7 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#F5F5F5" />
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -67,9 +67,9 @@
     <!--  SIDEBAR (Header Specific)  -->
     <!--  ============================================================  -->
     <Style x:Key="Style.Shell.Sidebar" TargetType="Border">
-        <Setter Property="Background" Value="White" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Sidebar}" />
         <Setter Property="BorderThickness" Value="0,0,1,0" />
-        <Setter Property="BorderBrush" Value="#E0E0E0" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.SidebarHover}" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Effect">
             <Setter.Value>
@@ -78,7 +78,7 @@
                     Direction="0"
                     Opacity="0.08"
                     ShadowDepth="1"
-                    Color="Black" />
+                    Color="{StaticResource Color.Shadow}" />
             </Setter.Value>
         </Setter>
     </Style>
@@ -86,7 +86,7 @@
     <Style x:Key="Style.Shell.Expander" TargetType="Expander">
         <Setter Property="Background" Value="Transparent" />
 
-        <Setter Property="Foreground" Value="#444444" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
 
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Margin" Value="10,4" />
@@ -163,8 +163,8 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="TglBorder" Property="Background" Value="#F5F5F5" />
-                                            <Setter Property="Foreground" Value="Black" />
+                                            <Setter TargetName="TglBorder" Property="Background" Value="{DynamicResource Brush.SidebarHover}" />
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
                                         </Trigger>
 
                                         <Trigger Property="IsChecked" Value="True">
@@ -198,7 +198,7 @@
 
     <Style x:Key="Style.Nav.RadioButton" TargetType="RadioButton">
         <Setter Property="Background" Value="Transparent" />
-        <Setter Property="Foreground" Value="#666666" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="GroupName" Value="SidebarNav" />
@@ -228,7 +228,7 @@
                                 Margin="-15,0,0,0"
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Center"
-                                Background="{StaticResource BrandBrush}"
+                                Background="{DynamicResource Brush.Accent}"
                                 CornerRadius="1.5"
                                 Visibility="Collapsed" />
 
@@ -243,16 +243,16 @@
                     <ControlTemplate.Triggers>
 
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="#10000000" />
-                            <Setter Property="Foreground" Value="Black" />
+                            <Setter Property="Background" Value="{DynamicResource Brush.SidebarHover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
                         </Trigger>
 
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
 
-                            <Setter Property="Foreground" Value="{StaticResource BrandBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
 
-                            <Setter Property="Background" Value="#15007BFF" />
+                            <Setter Property="Background" Value="{DynamicResource Brush.Primary}" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
 
@@ -266,7 +266,7 @@
     <!--  CONTENT (Header Specific)  -->
     <!--  ============================================================  -->
     <Style x:Key="Style.Shell.Content" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Brush.App.Background}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.App.Background}" />
     </Style>
 
 
@@ -274,8 +274,8 @@
     <!--  FOOTER (Header Specific)  -->
     <!--  ============================================================  -->
     <Style x:Key="Style.Shell.Footer" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Brush.Structure.Sidebar}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Card.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Structure.Sidebar}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Card.Border}" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />
         <Setter Property="Height" Value="28" />
         <Setter Property="Padding" Value="10,0" />
@@ -284,12 +284,12 @@
     <!--  Status Text (Footer)  -->
     <Style x:Key="Style.Text.Status" TargetType="TextBlock">
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.OnDark}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.OnDark}" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <Style x:Key="MaterialDesignCircularProgressBar" TargetType="ProgressBar">
-        <Setter Property="Foreground" Value="#007BFF" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}" />
         <Setter Property="IsIndeterminate" Value="True" />
         <Setter Property="Width" Value="30" />
         <Setter Property="Height" Value="30" />

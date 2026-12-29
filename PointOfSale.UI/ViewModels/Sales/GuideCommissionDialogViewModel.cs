@@ -147,6 +147,29 @@ namespace PointOfSale.UI.ViewModels.Sales
             RequestClose?.Invoke(true);
         }
 
+        public enum KeyboardSubmitResult { Closed, InvalidCommission, NeedGuideOrNote }
+
+        /// <summary>
+        /// Enter-key flow. Errors only appear once Enter has been pressed; any edit clears them.
+        /// </summary>
+        public KeyboardSubmitResult SubmitFromKeyboard(bool commissionInputValid)
+        {
+            if (!commissionInputValid)
+            {
+                ErrorMessage = "Enter a commission % between 0 and 100.";
+                return KeyboardSubmitResult.InvalidCommission;
+            }
+
+            if (CommissionPercent > 0m && SelectedGuide == null && string.IsNullOrWhiteSpace(GuideReferenceNote))
+            {
+                ErrorMessage = "Select a guide or enter a short Guide Note / Ref.";
+                return KeyboardSubmitResult.NeedGuideOrNote;
+            }
+
+            RequestClose?.Invoke(true);
+            return KeyboardSubmitResult.Closed;
+        }
+
         private async Task AddGuideAsync()
         {
             var quickAddViewModel = _serviceProvider.GetRequiredService<GuideQuickAddViewModel>();

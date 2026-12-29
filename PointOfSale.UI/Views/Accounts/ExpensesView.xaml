@@ -83,8 +83,8 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <Border Background="#F8F9FA"
-                                    BorderBrush="#E1E8ED"
+                            <Border Background="{DynamicResource Brush.AppBackground}"
+                                    BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     Padding="8"
@@ -199,8 +199,8 @@
                             </TextBlock>
 
                             <Border Grid.Row="3"
-                                    Background="#F8F9FA"
-                                    BorderBrush="#E1E8ED"
+                                    Background="{DynamicResource Brush.AppBackground}"
+                                    BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="1"
                                     CornerRadius="0 0 6 6"
                                     Padding="12"
@@ -210,7 +210,7 @@
                                     <TextBlock Text="{Binding TotalAmount, StringFormat='Rs. {0:N2}'}"
                                                FontWeight="SemiBold"
                                                FontSize="16"
-                                               Foreground="#2F3B96"
+                                               Foreground="{DynamicResource Brush.Primary}"
                                                TextAlignment="Right"
                                                MinWidth="140"/>
                                 </StackPanel>
@@ -227,7 +227,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1" CornerRadius="6" Padding="8">
+                    <Border Grid.Row="0" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="8">
                         <DockPanel LastChildFill="False">
                             <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
                                 <TextBlock Text="Expenses List"

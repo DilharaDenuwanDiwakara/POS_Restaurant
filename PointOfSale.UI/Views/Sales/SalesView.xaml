@@ -18,32 +18,10 @@
         <ResourceDictionary Source="/Resources/Styles/ScopedScrollBarStyle.xaml" />
     </Window.Resources>
 
-    <Window.InputBindings>
-        <KeyBinding
-            Key="F1"
-            Command="{Binding SelectPaymentMethodCommand}"
-            CommandParameter="{x:Static enums:SalesPaymentMethod.CASH}" />
-        <KeyBinding
-            Key="F2"
-            Command="{Binding SelectPaymentMethodCommand}"
-            CommandParameter="{x:Static enums:SalesPaymentMethod.CARD}" />
-        <KeyBinding
-            Key="F3"
-            Command="{Binding SelectPaymentMethodCommand}"
-            CommandParameter="{x:Static enums:SalesPaymentMethod.CREDIT}" />
-        <KeyBinding
-            Key="F4"
-            Command="{Binding SelectPaymentMethodCommand}"
-            CommandParameter="{x:Static enums:SalesPaymentMethod.BANK_TRANSFER}" />
-        <KeyBinding Key="F6" Command="{Binding OpenGuideCommissionCommand}" />
-        <KeyBinding Key="G" Modifiers="Alt" Command="{Binding OpenGuideCommissionCommand}" />
-        <KeyBinding Key="Delete" Command="{Binding RemoveItemCommand}" />
-    </Window.InputBindings>
-
     <Grid Style="{StaticResource SalesMainGridStyle}">
         <Border
             Panel.ZIndex="100"
-            Background="#90000000"
+            Background="{StaticResource Brush.ScrimDark}"
             Visibility="{Binding IsOverlayVisible, Converter={StaticResource BoolToVisibility}, FallbackValue=Collapsed}" />
 
         <Grid Margin="12">
@@ -193,7 +171,7 @@
                                         <TextBlock FontWeight="SemiBold" Text="{Binding DisplayName}" />
                                         <TextBlock
                                             FontSize="11"
-                                            Foreground="#C96A00"
+                                            Foreground="{StaticResource Brush.Warning}"
                                             Text="{Binding OfferSummary}"
                                             TextWrapping="Wrap"
                                             Visibility="{Binding HasOffer, Converter={StaticResource BoolToVisibility}}" />
@@ -231,7 +209,7 @@
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <Label Content="Sort by" Target="{Binding ElementName=ProductSortComboBox}"
-                                   Foreground="{StaticResource SalesMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                   Foreground="{DynamicResource SalesMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <ComboBox x:Name="ProductSortComboBox" Width="140" Height="36" MinHeight="36"
                                       Style="{StaticResource SalesComboStyle}"
                                       ItemsSource="{Binding ProductSortOptions}" DisplayMemberPath="Value" SelectedValuePath="Key"
@@ -275,13 +253,13 @@
                                                     <Ellipse
                                                         Width="48"
                                                         Height="48"
-                                                        Stroke="#CBD5E1"
+                                                        Stroke="{DynamicResource Brush.Border}"
                                                         StrokeThickness="2" />
                                                     <Path
                                                         Width="28"
                                                         Height="28"
                                                         Data="M4,18 L9,9 L13,14 L16,10 L22,18 Z M6,20 H22 V22 H6 Z"
-                                                        Fill="#94A3B8"
+                                                        Fill="{DynamicResource Brush.DisabledText}"
                                                         Stretch="Uniform" />
                                                 </Grid>
                                                 <Image
@@ -319,7 +297,7 @@
                                                     Margin="8,1,0,0"
                                                     FontSize="11"
                                                     FontWeight="SemiBold"
-                                                    Foreground="#64748B"
+                                                    Foreground="{DynamicResource Brush.TextMuted}"
                                                     Text="{Binding AvailableQuantityText}" />
                                             </Grid>
                                         </Grid>
@@ -374,7 +352,7 @@
 
                     <Button
                         Command="{Binding EnableDiscountCommad}"
-                        Content="Discount"
+                        Content="Discount (F5)"
                         Style="{StaticResource SearchActionButtonStyle}" />
 
                     <Button
@@ -383,7 +361,7 @@
                         Visibility="Collapsed" />
                     <Button
                         Command="{Binding RecallSaleCommand}"
-                        Content="RECALL (F10)"
+                        Content="RECALL"
                         Style="{StaticResource RecallButtonStyle}"
                         Visibility="Collapsed" />
                 </UniformGrid>
@@ -463,7 +441,7 @@
                                             <TextBlock FontWeight="SemiBold" Text="{Binding CustomerName}" />
                                             <TextBlock
                                                 FontSize="11"
-                                                Foreground="{StaticResource Brush.Text.Muted}"
+                                                Foreground="{DynamicResource Brush.Text.Muted}"
                                                 Text="{Binding ContactNumber}" />
                                         </StackPanel>
                                     </DataTemplate>
@@ -475,7 +453,7 @@
                                 Width="38"
                                 Height="38"
                                 Margin="8,0,0,0"
-                                Background="{StaticResource SalesAccentBrush}"
+                                Background="{DynamicResource SalesAccentBrush}"
                                 Command="{Binding AddCustomerCommand}"
                                 Style="{StaticResource AddButtonStyle}" />
                         </Grid>
@@ -492,6 +470,7 @@
 
                     <Grid Grid.Row="1" Margin="0,14,0,0">
                         <DataGrid
+                            x:Name="CartGrid"
                             AutoGenerateColumns="False"
                             CanUserAddRows="False"
                             ItemsSource="{Binding CartItems}"
@@ -524,13 +503,13 @@
                                                     Margin="0,3,0,0"
                                                     Padding="5,1"
                                                     HorizontalAlignment="Left"
-                                                    Background="#FEF3C7"
+                                                    Background="{StaticResource Brush.WarningSoft}"
                                                     CornerRadius="4"
                                                     Visibility="{Binding IsDiscountExcluded, Converter={StaticResource BoolToVisibility}}">
                                                     <TextBlock
                                                         FontSize="10"
                                                         FontWeight="SemiBold"
-                                                        Foreground="#92400E"
+                                                        Foreground="{StaticResource Brush.Warning}"
                                                         Text="Excluded"
                                                         TextAlignment="Center" />
                                                 </Border>
@@ -765,8 +744,8 @@
                                     Grid.ColumnSpan="2"
                                     Margin="0,8,0,0"
                                     Padding="10,7"
-                                    Background="#EFF6FF"
-                                    BorderBrush="{StaticResource SalesAccentSoftBrush}"
+                                    Background="{DynamicResource Brush.PrimarySoft}"
+                                    BorderBrush="{DynamicResource SalesAccentSoftBrush}"
                                     BorderThickness="1"
                                     CornerRadius="9"
                                     Visibility="{Binding IsGuideCommissionActive, Converter={StaticResource BoolToVisibility}}">
@@ -776,7 +755,7 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SalesAccentBrush}" Text="{Binding GuideCommissionChipText}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock VerticalAlignment="Center" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SalesAccentBrush}" Text="{Binding GuideCommissionChipText}" TextTrimming="CharacterEllipsis" />
                                         <Button Grid.Column="1" Margin="8,0,0,0" Padding="9,3" Command="{Binding OpenGuideCommissionCommand}" Content="Edit" Style="{StaticResource QuickDiscountButtonStyle}" />
                                         <Button Grid.Column="2" Margin="5,0,0,0" Padding="9,3" Command="{Binding ClearGuideCommissionCommand}" Content="Clear" Style="{StaticResource QuickDiscountButtonStyle}" />
                                     </Grid>
@@ -805,7 +784,7 @@
                                     Grid.ColumnSpan="2"
                                     Height="1"
                                     Margin="0,12"
-                                    Fill="#E5E7EB" />
+                                    Fill="{DynamicResource Brush.Border}" />
 
                                 <TextBlock
                                     Grid.Row="8"
@@ -822,8 +801,8 @@
                         <Border
                             Margin="0,0,0,14"
                             Padding="12,9"
-                            Background="#ECFDF5"
-                            BorderBrush="#22C55E"
+                            Background="{StaticResource Brush.SuccessSoft}"
+                            BorderBrush="{StaticResource Brush.Success}"
                             BorderThickness="1"
                             CornerRadius="10"
                             Visibility="{Binding IsZeroNetSale, Converter={StaticResource BoolToVisibility}}">
@@ -831,7 +810,7 @@
                                 HorizontalAlignment="Center"
                                 FontSize="13"
                                 FontWeight="SemiBold"
-                                Foreground="#15803D"
+                                Foreground="{StaticResource Brush.Success}"
                                 Text="100% Discount Applied — Ready to Settle"
                                 TextWrapping="Wrap" />
                         </Border>
@@ -841,22 +820,22 @@
                                 Command="{Binding SelectPaymentMethodCommand}"
                                 CommandParameter="{x:Static enums:SalesPaymentMethod.CASH}"
                                 Content="CASH (F1)"
-                                Style="{StaticResource PaymentModeButtonStyle}" />
+                                Style="{StaticResource PaymentModeCashButtonStyle}" />
                             <Button
                                 Command="{Binding SelectPaymentMethodCommand}"
                                 CommandParameter="{x:Static enums:SalesPaymentMethod.CARD}"
                                 Content="CARD (F2)"
-                                Style="{StaticResource PaymentModeButtonStyle}" />
+                                Style="{StaticResource PaymentModeCardButtonStyle}" />
                             <Button
                                 Command="{Binding SelectPaymentMethodCommand}"
                                 CommandParameter="{x:Static enums:SalesPaymentMethod.CREDIT}"
                                 Content="CREDIT (F3)"
-                                Style="{StaticResource PaymentModeButtonStyle}" />
+                                Style="{StaticResource PaymentModeCreditButtonStyle}" />
                             <Button
                                 Command="{Binding SelectPaymentMethodCommand}"
                                 CommandParameter="{x:Static enums:SalesPaymentMethod.BANK_TRANSFER}"
                                 Content="BANK TRANSFER (F4)"
-                                Style="{StaticResource PaymentModeButtonStyle}" />
+                                Style="{StaticResource PaymentModeBankTransferButtonStyle}" />
                         </UniformGrid>
 
                         <Border
@@ -892,6 +871,7 @@
 
                                         <TextBox
                                             x:Name="TxtAmountGiven"
+                                            PreviewKeyDown="TxtAmountGiven_PreviewKeyDown"
                                             DataObject.Pasting="DecimalAmount_Pasting"
                                             InputScope="Number"
                                             PreviewTextInput="DecimalAmount_PreviewTextInput"
@@ -906,10 +886,19 @@
                                             Style="{StaticResource AddPaymentButtonStyle}" />
                                     </Grid>
 
-                                    <TextBlock
-                                        Grid.Row="3"
-                                        Style="{StaticResource PaymentErrorTextStyle}"
-                                        Text="{Binding PaymentErrorMessage}" />
+                                    <StackPanel Grid.Row="3">
+                                        <TextBlock
+                                            Margin="0,8,0,0"
+                                            HorizontalAlignment="Right"
+                                            FontSize="15"
+                                            FontWeight="SemiBold"
+                                            Foreground="{DynamicResource Brush.Primary}">
+                                            <Run Text="{Binding CashBalanceLabel, Mode=OneWay}" /><Run Text=": " /><Run Text="{Binding CashBalanceAmount, Mode=OneWay, StringFormat=N2}" />
+                                        </TextBlock>
+                                        <TextBlock
+                                            Style="{StaticResource PaymentErrorTextStyle}"
+                                            Text="{Binding PaymentErrorMessage}" />
+                                    </StackPanel>
                                 </Grid>
 
                                 <Grid MinHeight="180" Visibility="{Binding IsPaymentTypeCard, Converter={StaticResource BoolToVisibility}}">
@@ -1046,7 +1035,7 @@
                                         Grid.Row="3"
                                         Margin="0,0,0,10"
                                         Padding="10,8"
-                                        Background="#FFFBEB"
+                                        Background="{StaticResource Brush.WarningSoft}"
                                         BorderBrush="{StaticResource WarningBrush}"
                                         BorderThickness="1"
                                         CornerRadius="10">
@@ -1229,11 +1218,11 @@
                     <Grid Grid.Row="2" Visibility="Collapsed">
                         <Button
                             Command="{Binding SaveSaleCommand}"
-                            Content="SEND SMS (F5)"
+                            Content="SEND SMS"
                             Style="{StaticResource SMSButtonStyle}" />
                         <Button
                             Command="{Binding SaveAndPrintCommand}"
-                            Content="SAVE &amp; PRINT (F6)"
+                            Content="SAVE &amp; PRINT"
                             Style="{StaticResource PrintButtonStyle}" />
                     </Grid>
 
@@ -1310,7 +1299,7 @@
                                         Style="{StaticResource NumberButtonStyle}"
                                         ToolTip="Backspace">
                                         <Viewbox Width="20" Height="20">
-                                            <Path Data="M22,3H7C6.31,3 5.77,3.35 5.41,3.88L0,12L5.41,20.12C5.77,20.65 6.31,21 7,21H22C23.11,21 24,20.11 24,19V5C24,3.89 23.11,3 22,3M19,15.59L17.59,17L14,13.41L10.41,17L9,15.59L12.59,12L9,8.41L10.41,7L14,10.59L17.59,7L19,8.41L15.41,12L19,15.59Z" Fill="{StaticResource Brush.Text.Primary}" />
+                                            <Path Data="M22,3H7C6.31,3 5.77,3.35 5.41,3.88L0,12L5.41,20.12C5.77,20.65 6.31,21 7,21H22C23.11,21 24,20.11 24,19V5C24,3.89 23.11,3 22,3M19,15.59L17.59,17L14,13.41L10.41,17L9,15.59L12.59,12L9,8.41L10.41,7L14,10.59L17.59,7L19,8.41L15.41,12L19,15.59Z" Fill="{DynamicResource Brush.Text.Primary}" />
                                         </Viewbox>
                                     </Button>
 
@@ -1318,14 +1307,14 @@
                                         Grid.Row="1"
                                         Grid.RowSpan="3"
                                         Height="Auto"
-                                        Background="#2563EB"
-                                        BorderBrush="#2563EB"
+                                        Background="{DynamicResource Brush.Primary}"
+                                        BorderBrush="{DynamicResource Brush.Primary}"
                                         Click="EnterKeyButton_Click"
-                                        Foreground="White"
+                                        Foreground="{DynamicResource Brush.TextOnPrimary}"
                                         Style="{StaticResource NumberButtonStyle}"
                                         ToolTip="Enter">
                                         <Viewbox Width="26" Height="26">
-                                            <Path Data="M19,7V11H5.83L8.42,8.41L7,7L2,12L7,17L8.41,15.59L5.83,13H21V7H19Z" Fill="White" />
+                                            <Path Data="M19,7V11H5.83L8.42,8.41L7,7L2,12L7,17L8.41,15.59L5.83,13H21V7H19Z" Fill="{DynamicResource Brush.Surface}" />
                                         </Viewbox>
                                     </Button>
                                 </Grid>
@@ -1334,34 +1323,49 @@
                     </Grid>
                     <Grid Grid.Row="3" Margin="0,14,0,0">
 
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="1.25*" />
                         </Grid.ColumnDefinitions>
 
+                        <TextBlock
+                            Grid.ColumnSpan="3"
+                            Margin="0,0,0,8"
+                            HorizontalAlignment="Left"
+                            Style="{StaticResource PaymentErrorTextStyle}"
+                            Text="{Binding ShortcutMessage}" />
+
                         <Button
+                            Grid.Row="1"
                             Grid.Column="0"
                             Margin="0,0,6,0"
-                            Background="#F59E0B"
+                            Background="{StaticResource Brush.Warning}"
                             Command="{Binding PrintPreBillCommand}"
-                            Content="Print Pre-Bill"
+                            Content="Print Pre-Bill (F7)"
                             Style="{StaticResource BottomActionButtonStyle}" />
 
                         <Button
+                            Grid.Row="1"
                             Grid.Column="1"
                             Margin="6,0,6,0"
-                            Background="#2563EB"
+                            Background="{DynamicResource Brush.PrimarySoft}"
+                            Foreground="{DynamicResource Brush.Primary}"
                             Command="{Binding RecallHeldSaleCommand}"
-                            Content="Recall Bills"
+                            Content="Recall Bills (F8)"
                             Style="{StaticResource BottomActionButtonStyle}" />
 
                         <Button
+                            Grid.Row="1"
                             Grid.Column="2"
                             Margin="6,0,0,0"
-                            Background="#16A34A"
+                            Background="{DynamicResource Brush.Primary}"
                             Command="{Binding SaveAndPrintCommand}"
-                            Content="Settle / Pay"
+                            Content="Settle / Pay (F9)"
                             Style="{StaticResource BottomActionButtonStyle}" />
                     </Grid>
                 </Grid>

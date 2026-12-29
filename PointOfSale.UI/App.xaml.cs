@@ -268,6 +268,8 @@ namespace PointOfSale.UI
             services.AddTransient<OpeningBalanceViewModel>();
             services.AddTransient<OpeningBalanceView>();
 
+            services.AddSingleton<IThemeService, ThemeService>();
+            services.AddTransient<AppearanceViewModel>();
             services.AddTransient<SettingsTabViewModel>();
             services.AddTransient<CompanySettingsViewModel>();
             services.AddTransient<TaxConfigurationViewModel>();
@@ -282,6 +284,14 @@ namespace PointOfSale.UI
 
             System.Net.ServicePointManager.SecurityProtocol =
                 System.Net.SecurityProtocolType.Tls12 | System.Net.SecurityProtocolType.Tls13;
+
+            // One clear keyboard-focus outline for every button.
+            FrameworkElement.FocusVisualStyleProperty.OverrideMetadata(
+                typeof(System.Windows.Controls.Button),
+                new FrameworkPropertyMetadata(FindResource("AppFocusVisualStyle")));
+
+            // Apply this PC's saved colour theme before any window is created.
+            _serviceProvider.GetRequiredService<IThemeService>().LoadSavedTheme();
 
             // The setup dialog may be the first window shown; don't let its closing end the app.
             ShutdownMode = ShutdownMode.OnExplicitShutdown;

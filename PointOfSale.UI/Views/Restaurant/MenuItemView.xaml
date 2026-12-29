@@ -24,12 +24,12 @@
                 <StackPanel>
                     <TextBlock Text="Item Image" Style="{StaticResource SubHeaderTextStyle}"/>
 
-                    <Border Height="200" Background="#F1F2F6" CornerRadius="6" Margin="0,0,0,10" BorderBrush="#E0E0E0" BorderThickness="1">
+                    <Border Height="200" Background="{DynamicResource Brush.AppBackground}" CornerRadius="6" Margin="0,0,0,10" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                         <Grid>
                             <Image Source="{Binding ImageUrl}" Stretch="UniformToFill"/>
                             <TextBlock Text="No Image" 
                                        VerticalAlignment="Center" HorizontalAlignment="Center" 
-                                       Foreground="#A0A0A0" 
+                                       Foreground="{DynamicResource Brush.DisabledText}" 
                                        Visibility="{Binding ImageUrl, Converter={StaticResource NullToVisibilityConverter}}"/>
                         </Grid>
                     </Border>
@@ -40,7 +40,7 @@
                             Width="Auto"
                             Margin="0,0,0,20"/>
 
-                    <Separator Margin="0,0,0,15" Background="#E0E0E0"/>
+                    <Separator Margin="0,0,0,15" Background="{DynamicResource Brush.AppBackground}"/>
 
                     <TextBlock Text="Status Configuration" Style="{StaticResource SubHeaderTextStyle}"/>
 
@@ -201,7 +201,7 @@
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
 
-                                    <Border Background="#F1F2F6" Padding="8" CornerRadius="6">
+                                    <Border Background="{DynamicResource Brush.AppBackground}" Padding="8" CornerRadius="6">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2*"/>
@@ -244,12 +244,12 @@
                                                 <StackPanel Orientation="Horizontal"
                                                             Margin="0,4,0,0"
                                                             Visibility="{Binding IsTaxBreakdownVisible, Converter={StaticResource BoolToVisibility}}">
-                                                    <TextBlock FontSize="11" Foreground="#5B6F8A">
+                                                    <TextBlock FontSize="11" Foreground="{DynamicResource Brush.TextMuted}">
                                                         <Run Text="Base Price: Rs. "/>
                                                         <Run Text="{Binding TaxExclusivePrice, StringFormat={}{0:N2}, Mode=OneWay}"/>
                                                     </TextBlock>
-                                                    <TextBlock Text=" | " FontSize="11" Foreground="#8A98A8"/>
-                                                    <TextBlock FontSize="11" Foreground="#5B6F8A">
+                                                    <TextBlock Text=" | " FontSize="11" Foreground="{DynamicResource Brush.DisabledText}"/>
+                                                    <TextBlock FontSize="11" Foreground="{DynamicResource Brush.TextMuted}">
                                                         <Run Text="VAT (18%): Rs. "/>
                                                         <Run Text="{Binding CalculatedTaxAmount, StringFormat={}{0:N2}, Mode=OneWay}"/>
                                                     </TextBlock>
@@ -325,7 +325,7 @@
                                         
                                     </StackPanel>
 
-                                    <Border Grid.Row="1" Background="#FFF8E1" BorderBrush="#FFE0B2" BorderThickness="1" Padding="8" CornerRadius="6">
+                                    <Border Grid.Row="1" Background="{StaticResource Brush.WarningSoft}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="8" CornerRadius="6">
                                         <Grid IsEnabled="{Binding IsRecipeInputEnabled}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="2*"/>
@@ -335,7 +335,7 @@
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Margin="0,0,8,0">
-                                                <TextBlock Text="Ingredient (Product)" Style="{StaticResource LabelStyle}" Foreground="#5D4037" />
+                                                <TextBlock Text="Ingredient (Product)" Style="{StaticResource LabelStyle}" Foreground="{DynamicResource Brush.TextMuted}" />
                                                 <ComboBox x:Name="CmbRecipeProduct"
                                                           ItemsSource="{Binding Products}" 
                                                           SelectedItem="{Binding SelectedRecipeProduct, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -350,7 +350,7 @@
                                             </StackPanel>
 
                                             <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                                <TextBlock Text="Unit Measure" Style="{StaticResource LabelStyle}" Foreground="#5D4037"/>
+                                                <TextBlock Text="Unit Measure" Style="{StaticResource LabelStyle}" Foreground="{DynamicResource Brush.TextMuted}"/>
                                                 <ComboBox ItemsSource="{Binding AvailableUnits}"
                                                           SelectedItem="{Binding SelectedRecipeUnit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                           DisplayMemberPath="UnitCode"
@@ -361,7 +361,7 @@
                                             </StackPanel>
 
                                             <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                                                <TextBlock Text="Qty Needed" Style="{StaticResource LabelStyle}" Foreground="#5D4037"/>
+                                                <TextBlock Text="Qty Needed" Style="{StaticResource LabelStyle}" Foreground="{DynamicResource Brush.TextMuted}"/>
                                                 <TextBox Text="{Binding RecipeQuantity, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}" 
                                                          Style="{StaticResource TextBoxStyle}"
                                                          Margin="0"
@@ -426,13 +426,13 @@
                                     </DataGrid>
 
                                     <TextBlock Grid.Row="2" Text="Select a variant above to configure its recipe."
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.TextMuted}"
                                                Visibility="{Binding SelectedVariantForRecipe, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Inverse}"/>
 
                                     <!-- Financial Summary Panel -->
                                     <Border Grid.Row="3" Margin="0,12,0,0" Padding="16,12"
-                                            Background="{StaticResource Brush.Card.Surface}"
-                                            BorderBrush="{StaticResource Brush.Card.Border}"
+                                            Background="{DynamicResource Brush.Card.Surface}"
+                                            BorderBrush="{DynamicResource Brush.Card.Border}"
                                             BorderThickness="1" CornerRadius="8"
                                             Effect="{StaticResource DropShadowEffect}"
                                             Visibility="{Binding SelectedVariantForRecipe, Converter={StaticResource NullToVisibilityConverter}}">
@@ -450,28 +450,28 @@
                                                 <TextBlock Text="{Binding TotalRecipeCost, StringFormat='Rs. {0:N2}'}" FontSize="18" FontWeight="Bold" TextAlignment="Right" HorizontalAlignment="Right"/>
                                             </StackPanel>
 
-                                            <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{StaticResource Brush.Card.Border}" Padding="16,0,0,0">
+                                            <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Brush.Card.Border}" Padding="16,0,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="SELLING PRICE" Style="{StaticResource CaptionStyle}" FontWeight="SemiBold"/>
                                                     <TextBlock Text="{Binding SelectedVariantForRecipe.Price, StringFormat='Rs. {0:N2}'}" FontSize="18" FontWeight="Bold" TextAlignment="Right" HorizontalAlignment="Right"/>
                                                 </StackPanel>
                                             </Border>
 
-                                            <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{StaticResource Brush.Card.Border}" Padding="16,0,0,0">
+                                            <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Brush.Card.Border}" Padding="16,0,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="VAT EXCL. PRICE" Style="{StaticResource CaptionStyle}" FontWeight="SemiBold"/>
                                                     <TextBlock Text="{Binding BasePrice, StringFormat='Rs. {0:N2}'}" FontSize="18" FontWeight="Bold" TextAlignment="Right" HorizontalAlignment="Right"/>
                                                 </StackPanel>
                                             </Border>
 
-                                            <Border Grid.Column="3" BorderThickness="1,0,0,0" BorderBrush="{StaticResource Brush.Card.Border}" Padding="16,0,0,0">
+                                            <Border Grid.Column="3" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Brush.Card.Border}" Padding="16,0,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="GROSS PROFIT" Style="{StaticResource CaptionStyle}" FontWeight="SemiBold"/>
                                                     <TextBlock Text="{Binding GrossProfit, StringFormat='Rs. {0:N2}'}" FontSize="18" FontWeight="Bold" TextAlignment="Right" HorizontalAlignment="Right"/>
                                                 </StackPanel>
                                             </Border>
 
-                                            <Border Grid.Column="4" BorderThickness="1,0,0,0" BorderBrush="{StaticResource Brush.Card.Border}" Padding="16,0,0,0">
+                                            <Border Grid.Column="4" BorderThickness="1,0,0,0" BorderBrush="{DynamicResource Brush.Card.Border}" Padding="16,0,0,0">
                                                 <StackPanel>
                                                     <TextBlock Text="MARGIN" Style="{StaticResource CaptionStyle}" FontWeight="SemiBold"/>
                                                     <TextBlock Text="{Binding ProfitMarginPercent, StringFormat={}{0:N1}%}" FontSize="18" FontWeight="Bold"

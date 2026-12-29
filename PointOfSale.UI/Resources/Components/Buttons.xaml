@@ -1,117 +1,256 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <Style x:Key="BaseButtonStyle" TargetType="Button">
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.OnDark}" />
-        <Setter Property="Padding" Value="16,0" />
-        <Setter Property="Height" Value="36" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="Template">
+    <!--
+        Button system. One base style; Primary / Secondary / Danger derive from it with BasedOn.
+        Every template supplies hover, pressed, disabled and keyboard-focus states through ControlTemplate triggers.
+        Sizes, padding and corner radius are unchanged from the previous theme.
+    -->
+
+    <!--  Clear, theme-coloured keyboard focus outline (applied to every Button as the default focus visual).  -->
+    <Style x:Key="AppFocusVisualStyle">
+        <Setter Property="Control.Template">
             <Setter.Value>
-                <ControlTemplate TargetType="Button">
+                <ControlTemplate>
                     <Border
-                        x:Name="border"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="6"
-                        SnapsToDevicePixels="True">
-                        <ContentPresenter
-                            Margin="{TemplateBinding Padding}"
-                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                            RecognizesAccessKey="True" />
-                    </Border>
-
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background">
-                                <Setter.Value>
-                                    <Binding
-                                        Converter="{StaticResource ColorShadeConverter}"
-                                        ConverterParameter="0.3"
-                                        Path="Background"
-                                        RelativeSource="{RelativeSource TemplatedParent}" />
-                                </Setter.Value>
-                            </Setter>
-                        </Trigger>
-
-                        <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="border" Property="Background">
-                                <Setter.Value>
-                                    <Binding
-                                        Converter="{StaticResource ColorShadeConverter}"
-                                        ConverterParameter="-0.3"
-                                        Path="Background"
-                                        RelativeSource="{RelativeSource TemplatedParent}" />
-                                </Setter.Value>
-                            </Setter>
-                            <Setter Property="RenderTransform">
-                                <Setter.Value>
-                                    <ScaleTransform ScaleX="0.98" ScaleY="0.98" />
-                                </Setter.Value>
-                            </Setter>
-                            <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
-                        </Trigger>
-
-                        <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.6" />
-                        </Trigger>
-
-                    </ControlTemplate.Triggers>
+                        Margin="-3"
+                        BorderBrush="{DynamicResource Brush.Primary}"
+                        BorderThickness="2.5"
+                        CornerRadius="10"
+                        IsHitTestVisible="False" />
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <!--  Primary Button  -->
+    <!--  Shared template: hover / pressed derive from the button's own Background (used by Base and Danger).  -->
+    <ControlTemplate x:Key="BaseButtonTemplate" TargetType="Button">
+        <Grid>
+            <Border
+                x:Name="border"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="6"
+                SnapsToDevicePixels="True">
+                <ContentPresenter
+                    Margin="{TemplateBinding Padding}"
+                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                    RecognizesAccessKey="True" />
+            </Border>
+            <Border
+                x:Name="focusRing"
+                BorderBrush="{DynamicResource Brush.PrimaryRing}"
+                BorderThickness="2"
+                CornerRadius="6"
+                IsHitTestVisible="False"
+                Visibility="Collapsed" />
+        </Grid>
+
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="border" Property="Background">
+                    <Setter.Value>
+                        <Binding
+                            Converter="{StaticResource ColorShadeConverter}"
+                            ConverterParameter="0.3"
+                            Path="Background"
+                            RelativeSource="{RelativeSource TemplatedParent}" />
+                    </Setter.Value>
+                </Setter>
+            </Trigger>
+
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="border" Property="Background">
+                    <Setter.Value>
+                        <Binding
+                            Converter="{StaticResource ColorShadeConverter}"
+                            ConverterParameter="-0.3"
+                            Path="Background"
+                            RelativeSource="{RelativeSource TemplatedParent}" />
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform ScaleX="0.98" ScaleY="0.98" />
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            </Trigger>
+
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="focusRing" Property="Visibility" Value="Visible" />
+            </Trigger>
+
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!--  Primary template: exact palette states.  -->
+    <ControlTemplate x:Key="PrimaryButtonTemplate" TargetType="Button">
+        <Grid>
+            <Border
+                x:Name="border"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="6"
+                SnapsToDevicePixels="True">
+                <ContentPresenter
+                    Margin="{TemplateBinding Padding}"
+                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                    RecognizesAccessKey="True" />
+            </Border>
+            <Border
+                x:Name="focusRing"
+                BorderBrush="{DynamicResource Brush.PrimaryRing}"
+                BorderThickness="2"
+                CornerRadius="6"
+                IsHitTestVisible="False"
+                Visibility="Collapsed" />
+        </Grid>
+
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.PrimaryHover}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.PrimaryPressed}" />
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform ScaleX="0.98" ScaleY="0.98" />
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="focusRing" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!--  Secondary template: white fill, outline, soft hover.  -->
+    <ControlTemplate x:Key="SecondaryButtonTemplate" TargetType="Button">
+        <Grid>
+            <Border
+                x:Name="border"
+                Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                CornerRadius="6"
+                SnapsToDevicePixels="True">
+                <ContentPresenter
+                    Margin="{TemplateBinding Padding}"
+                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                    RecognizesAccessKey="True" />
+            </Border>
+            <Border
+                x:Name="focusRing"
+                BorderBrush="{DynamicResource Brush.Primary}"
+                BorderThickness="2"
+                CornerRadius="6"
+                IsHitTestVisible="False"
+                Visibility="Collapsed" />
+        </Grid>
+
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.SecondaryHover}" />
+                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource Brush.BorderStrong}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.SecondaryPressed}" />
+                <Setter Property="RenderTransform">
+                    <Setter.Value>
+                        <ScaleTransform ScaleX="0.98" ScaleY="0.98" />
+                    </Setter.Value>
+                </Setter>
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="focusRing" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <!--  Base: shared sizing / typography. Default look is primary-on-any-background.  -->
+    <Style x:Key="BaseButtonStyle" TargetType="Button">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Template" Value="{StaticResource BaseButtonTemplate}" />
+    </Style>
+
+    <!--  Primary Button: Save, Add item, Settle / Pay, Generate Report  -->
     <Style
         x:Key="PrimaryButtonStyle"
         BasedOn="{StaticResource BaseButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource BrandBrush}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
+        <Setter Property="Template" Value="{StaticResource PrimaryButtonTemplate}" />
         <Setter Property="Width" Value="120" />
     </Style>
 
     <Style
         x:Key="ActionButtonStyle"
-        BasedOn="{StaticResource BaseButtonStyle}"
+        BasedOn="{StaticResource PrimaryButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource BrandBrush}" />
         <Setter Property="Width" Value="260" />
         <Setter Property="Height" Value="56" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!--  Secondary Button  -->
+    <!--  Secondary Button: Edit, Clear, Cancel, Refresh  -->
     <Style
         x:Key="SecondaryButtonStyle"
         BasedOn="{StaticResource BaseButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource SecondaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Secondary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template" Value="{StaticResource SecondaryButtonTemplate}" />
         <Setter Property="Width" Value="120" />
     </Style>
 
-    <!--  Success Button  -->
+    <!--  Success Button: kept for existing references, now a Primary button  -->
     <Style
         x:Key="SuccessButtonStyle"
-        BasedOn="{StaticResource BaseButtonStyle}"
-        TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
-        <Setter Property="Width" Value="120" />
-    </Style>
+        BasedOn="{StaticResource PrimaryButtonStyle}"
+        TargetType="Button" />
 
-    <!--  Danger Button  -->
+    <!--  Danger Button: delete and cancel invoice only  -->
     <Style
         x:Key="DangerButtonStyle"
         BasedOn="{StaticResource BaseButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+        <Setter Property="Background" Value="{StaticResource Brush.Danger}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
         <Setter Property="Width" Value="120" />
     </Style>
 
@@ -122,13 +261,16 @@
 
     <Style
         x:Key="IconOnlyButtonStyle"
-        BasedOn="{StaticResource BaseButtonStyle}"
+        BasedOn="{StaticResource PrimaryButtonStyle}"
         TargetType="Button">
         <Setter Property="Width" Value="30" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Background" Value="{StaticResource BrandBrush}" />
     </Style>
+
+    <!--  ============================================================  -->
+    <!--  SPECIFIC ACTION BUTTONS  -->
+    <!--  ============================================================  -->
 
     <Style
         x:Key="DataGridActionIconStyle"
@@ -154,7 +296,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="#334155" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
@@ -176,13 +318,13 @@
 
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="#E5E7EB" />
+                            <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter Property="Background" Value="#CBD5E1" />
+                            <Setter Property="Background" Value="{DynamicResource Brush.SecondaryPressed}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -198,9 +340,11 @@
 
     <Style
         x:Key="RefreshButtonStyle"
-        BasedOn="{StaticResource IconOnlyButtonStyle}"
+        BasedOn="{StaticResource SecondaryButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource BrandBrush}" />
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="0" />
         <Setter Property="ToolTip" Value="Refresh" />
         <Setter Property="ContentTemplate">
             <Setter.Value>
@@ -216,7 +360,6 @@
         x:Key="AddButtonStyle"
         BasedOn="{StaticResource IconOnlyButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource BrandBrush}" />
         <Setter Property="ToolTip" Value="Refresh" />
         <Setter Property="ContentTemplate">
             <Setter.Value>
@@ -232,7 +375,7 @@
         x:Key="EditButtonStyle"
         BasedOn="{StaticResource DataGridFlatActionButtonStyle}"
         TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource BrandBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}" />
         <Setter Property="ToolTip" Value="Edit" />
         <Setter Property="ContentTemplate">
             <Setter.Value>
@@ -248,7 +391,7 @@
         x:Key="DeleteButtonStyle"
         BasedOn="{StaticResource DataGridFlatActionButtonStyle}"
         TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Danger}" />
         <Setter Property="ToolTip" Value="Delete" />
         <Setter Property="ContentTemplate">
             <Setter.Value>
@@ -279,7 +422,7 @@
         x:Key="PriceButtonStyle"
         BasedOn="{StaticResource DataGridFlatActionButtonStyle}"
         TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource WarningBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Warning}" />
         <Setter Property="ToolTip" Value="Update price" />
         <Setter Property="ContentTemplate">
             <Setter.Value>
@@ -295,7 +438,6 @@
         x:Key="SearchButtonStyle"
         BasedOn="{StaticResource IconOnlyButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource BrandBrush}" />
         <Setter Property="ToolTip" Value="Search" />
         <Setter Property="ContentTemplate">
             <Setter.Value>
@@ -309,9 +451,8 @@
 
     <Style
         x:Key="ExportExcelButtonStyle"
-        BasedOn="{StaticResource BaseButtonStyle}"
+        BasedOn="{StaticResource SecondaryButtonStyle}"
         TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
         <Setter Property="Width" Value="140" />
         <Setter Property="ToolTip" Value="Export data to Excel (.xlsx)" />
         <Setter Property="ContentTemplate">

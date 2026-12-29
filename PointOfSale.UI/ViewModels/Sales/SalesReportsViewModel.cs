@@ -17,6 +17,7 @@ using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Core.Models.System;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
+using PointOfSale.UI.Services;
 using SkiaSharp;
 
 namespace PointOfSale.UI.ViewModels.Sales
@@ -31,6 +32,9 @@ namespace PointOfSale.UI.ViewModels.Sales
         private readonly AsyncRelayCommand _generateReportCommand;
         private readonly AsyncRelayCommand _printReportCommand;
         private readonly AsyncRelayCommand _exportCommand;
+        private readonly IThemeService _themeService;
+        private TrendResult _lastTrend;
+        private System.Collections.Generic.IList<PaymentSlice> _lastPaymentSlices;
         private DataTable _lastPaymentReport;
         private DataTable _rawReport;
 
@@ -39,8 +43,12 @@ namespace PointOfSale.UI.ViewModels.Sales
             IBranchRepository branchRepository,
             IReportService reportService,
             IExcelService excelService,
-            IUserSessionService userSessionService)
+            IUserSessionService userSessionService,
+            IThemeService themeService)
         {
+            _themeService = themeService;
+            // Weak subscription: this view model is transient and must not be kept alive by the singleton service.
+            WeakEventManager<IThemeService, EventArgs>.AddHandler(_themeService, nameof(IThemeService.ThemeChanged), OnThemeChanged);
             _salesReportService = salesReportService;
             _branchRepository = branchRepository;
             _reportService = reportService;
@@ -623,8 +631,24 @@ namespace PointOfSale.UI.ViewModels.Sales
             return 0m;
         }
 
+        /// <summary>Charts are painted by SkiaSharp, not WPF, so they must be rebuilt with the new theme colours.</summary>
+        private void OnThemeChanged(object sender, EventArgs e)
+        {
+            if (_lastTrend != null)
+                BuildDailySalesTrend(_lastTrend);
+            if (_lastPaymentSlices != null)
+                BuildPaymentBreakdown(_lastPaymentSlices);
+        }
+
+        private SKColor ThemeColor(string resourceKey)
+        {
+            var c = _themeService.GetColor(resourceKey);
+            return new SKColor(c.R, c.G, c.B, c.A);
+        }
+
         private void BuildDailySalesTrend(TrendResult trend)
         {
+            _lastTrend = trend;
             TrendTitle = trend.Title;
 
             if (!trend.HasData)
@@ -636,9 +660,9 @@ namespace PointOfSale.UI.ViewModels.Sales
                 return;
             }
 
-            var brand = SKColor.Parse("#29378D");
-            var secondary = SKColor.Parse("#1875BB");
-            var danger = SKColor.Parse("#E74C3C");
+            var brand = ChartPalette.Series(_themeService, 0);
+            var secondary = ChartPalette.Series(_themeService, 1);
+            var danger = ThemeColor("Color.Danger"); // returns keep their meaning colour
 
             var gross = trend.Buckets.Select(b => (double)b.Gross).ToArray();
             var net = trend.Buckets.Select(b => (double)b.Net).ToArray();
@@ -699,6 +723,7 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private void BuildPaymentBreakdown(System.Collections.Generic.IList<PaymentSlice> slices)
         {
+            _lastPaymentSlices = slices;
             var total = slices.Sum(s => s.Amount);
 
             if (slices.Count == 0 || total <= 0m)
@@ -708,20 +733,22 @@ namespace PointOfSale.UI.ViewModels.Sales
                 return;
             }
 
-            var palette = new System.Collections.Generic.Dictionary<string, string>
+            // Distinct chart hues from the active theme (Chart1..Chart4).
+            var palette = new System.Collections.Generic.Dictionary<string, SKColor>
             {
-                { "CASH", "#27AE60" },
-                { "CARD", "#1875BB" },
-                { "BANK_TRANSFER", "#29378D" },
-                { "CREDIT", "#F39C12" }
+                { "CASH", ChartPalette.Series(_themeService, 0) },
+                { "CARD", ChartPalette.Series(_themeService, 1) },
+                { "BANK_TRANSFER", ChartPalette.Series(_themeService, 2) },
+                { "CREDIT", ChartPalette.Series(_themeService, 3) }
             };
+            var fallback = ThemeColor("Color.DisabledText");
 
             PaymentBreakdownSeries = slices
                 .Select(slice =>
                 {
                     var percent = slice.Amount / total;
                     var text = $"{slice.Method}: {slice.Amount:N2} ({percent:P1})";
-                    var color = SKColor.Parse(palette.TryGetValue(slice.Method, out var hex) ? hex : "#9CA3AF");
+                    var color = palette.TryGetValue(slice.Method, out var mapped) ? mapped : fallback;
 
                     return (ISeries)new PieSeries<double>
                     {

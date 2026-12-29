@@ -19,14 +19,14 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,0,12" />
         <Setter Property="Padding" Value="4,0" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Card.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Card.Border}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Background" Value="{StaticResource Brush.Card.Surface}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Card.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Validation.ErrorTemplate" Value="{StaticResource ErrorTemplate}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="CaretBrush" Value="{StaticResource Brush.Text.Primary}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Brush.Text.Primary}" />
 
         <Setter Property="Template">
             <Setter.Value>
@@ -45,7 +45,7 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource BrandBrush}" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BrandBrush}" />
                             <Setter TargetName="border" Property="BorderThickness" Value="1" />
                             <Setter TargetName="border" Property="Effect">
                                 <Setter.Value>
@@ -53,7 +53,7 @@
                                         BlurRadius="4"
                                         Opacity="0.3"
                                         ShadowDepth="0"
-                                        Color="{Binding Color, Source={StaticResource SecondaryBrush}}" />
+                                        Color="{DynamicResource Color.Primary}" />
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
@@ -61,13 +61,13 @@
                             <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource DangerBrush}" />
                         </Trigger>
                         <Trigger Property="IsReadOnly" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="{StaticResource Brush.App.Background}" />
-                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource Brush.Card.Border}" />
-                            <Setter Property="Foreground" Value="{StaticResource Brush.Text.Muted}" />
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.App.Background}" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource Brush.Card.Border}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.6" />
-                            <Setter TargetName="border" Property="Background" Value="{StaticResource Brush.App.Background}" />
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -80,15 +80,15 @@
         x:Key="ReadOnlyTextBoxStyle"
         BasedOn="{StaticResource TextBoxStyle}"
         TargetType="TextBox">
-        <Setter Property="Background" Value="#F8F9FA" />
-        <Setter Property="BorderBrush" Value="#E1E8ED" />
+        <Setter Property="Background" Value="{DynamicResource Brush.AppBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="IsReadOnly" Value="True" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Cursor" Value="Arrow" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="BorderBrush" Value="#E1E8ED" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -118,7 +118,7 @@
                                 Margin="{TemplateBinding Padding}"
                                 VerticalAlignment="Center"
                                 FontSize="{TemplateBinding FontSize}"
-                                Foreground="{StaticResource Brush.Text.Muted}"
+                                Foreground="{DynamicResource Brush.Text.Muted}"
                                 IsHitTestVisible="False"
                                 Text="{TemplateBinding Tag}"
                                 Visibility="Collapsed" />
@@ -133,14 +133,14 @@
                         </MultiTrigger>
 
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource SecondaryBrush}" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
                             <Setter TargetName="border" Property="Effect">
                                 <Setter.Value>
                                     <DropShadowEffect
                                         BlurRadius="4"
                                         Opacity="0.3"
                                         ShadowDepth="0"
-                                        Color="{Binding Color, Source={StaticResource SecondaryBrush}}" />
+                                        Color="{DynamicResource Color.Primary}" />
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
@@ -155,10 +155,10 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,0,12" />
         <Setter Property="Padding" Value="4,0" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Card.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Card.Border}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Background" Value="{StaticResource Brush.Card.Surface}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Card.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Validation.ErrorTemplate" Value="{StaticResource ErrorTemplate}" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -181,14 +181,14 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource BrandBrush}" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BrandBrush}" />
                             <Setter TargetName="border" Property="Effect">
                                 <Setter.Value>
                                     <DropShadowEffect
                                         BlurRadius="4"
                                         Opacity="0.3"
                                         ShadowDepth="0"
-                                        Color="{Binding Color, Source={StaticResource SecondaryBrush}}" />
+                                        Color="{DynamicResource Color.Primary}" />
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
@@ -203,13 +203,13 @@
             <TextBlock.Style>
                 <Style TargetType="TextBlock">
                     <Setter Property="Margin" Value="{Binding Level, Converter={StaticResource LevelToMarginConverter}}" />
-                    <Setter Property="Foreground" Value="#666666" />
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}" />
                     <Setter Property="FontSize" Value="13" />
 
                     <Style.Triggers>
                         <DataTrigger Binding="{Binding Level}" Value="0">
                             <Setter Property="FontWeight" Value="SemiBold" />
-                            <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
                             <Setter Property="FontSize" Value="13" />
                             <Setter Property="Margin" Value="0,5,0,2" />
                         </DataTrigger>
@@ -236,11 +236,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource Brush.App.Background}" />
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Brush.App.Background}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="bd" Property="Background" Value="{StaticResource SecondaryBrush}" />
-                            <Setter Property="Foreground" Value="White" />
+                            <Setter TargetName="bd" Property="Background" Value="{DynamicResource Brush.Primary}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -254,8 +254,8 @@
         <Setter Property="Margin" Value="0,0,0,12" />
         <Setter Property="Padding" Value="4,0" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Background" Value="{StaticResource Brush.Card.Surface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Card.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Card.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Card.Border}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource ComboBoxItemStyle}" />
         <Setter Property="Validation.ErrorTemplate" Value="{StaticResource ErrorTemplate}" />
@@ -311,7 +311,7 @@
                                                     HorizontalAlignment="Center"
                                                     VerticalAlignment="Center"
                                                     Data="M 0 0 L 4 4 L 8 0 Z"
-                                                    Fill="{StaticResource Brush.Text.Muted}" />
+                                                    Fill="{DynamicResource Brush.Text.Muted}" />
                                             </Border>
                                         </ControlTemplate>
                                     </ToggleButton.Template>
@@ -330,8 +330,8 @@
                                 x:Name="DropDownBorder"
                                 MinWidth="{TemplateBinding ActualWidth}"
                                 MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                                Background="{StaticResource Brush.Card.Surface}"
-                                BorderBrush="{StaticResource Brush.Card.Border}"
+                                Background="{DynamicResource Brush.Card.Surface}"
+                                BorderBrush="{DynamicResource Brush.Card.Border}"
                                 BorderThickness="1"
                                 CornerRadius="4">
                                 <Border.Effect>
@@ -339,7 +339,7 @@
                                         BlurRadius="10"
                                         Opacity="0.1"
                                         ShadowDepth="2"
-                                        Color="Black" />
+                                        Color="{StaticResource Color.Shadow}" />
                                 </Border.Effect>
                                 <ScrollViewer Margin="2" SnapsToDevicePixels="True">
                                     <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained" />
@@ -361,7 +361,7 @@
                             <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" />
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource SecondaryBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -376,10 +376,10 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Margin" Value="0,0,0,12" />
         <Setter Property="Padding" Value="4,0" />
-        <Setter Property="BorderBrush" Value="{StaticResource Brush.Card.Border}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Card.Border}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Background" Value="{StaticResource Brush.Card.Surface}" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+        <Setter Property="Background" Value="{DynamicResource Brush.Card.Surface}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
@@ -408,7 +408,7 @@
                                 BorderThickness="0"
                                 Focusable="{TemplateBinding Focusable}"
                                 FontSize="{TemplateBinding FontSize}"
-                                SelectionBrush="{StaticResource SecondaryBrush}" />
+                                SelectionBrush="{DynamicResource Brush.Primary}" />
 
                             <Button
                                 x:Name="PART_Button"
@@ -431,13 +431,13 @@
                                                 HorizontalAlignment="Center"
                                                 VerticalAlignment="Center"
                                                 Data="M19,3H18V1H16V3H8V1H6V3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M19,19H5V8H19V19Z"
-                                                Fill="{StaticResource Brush.Text.Muted}"
+                                                Fill="{DynamicResource Brush.Text.Muted}"
                                                 Stretch="Uniform" />
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="Icon" Property="Fill" Value="{StaticResource BrandBrush}" />
-                                                <Setter TargetName="BtnBorder" Property="Background" Value="{StaticResource Brush.App.Background}" />
+                                                <Setter TargetName="Icon" Property="Fill" Value="{DynamicResource BrandBrush}" />
+                                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource Brush.App.Background}" />
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -455,19 +455,19 @@
 
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsEnabled" Value="false">
-                            <Setter TargetName="border" Property="Opacity" Value="0.6" />
-                            <Setter TargetName="border" Property="Background" Value="{StaticResource Brush.App.Background}" />
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}" />
                         </Trigger>
 
                         <Trigger Property="IsKeyboardFocusWithin" Value="true">
-                            <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource SecondaryBrush}" />
+                            <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
                             <Setter TargetName="border" Property="Effect">
                                 <Setter.Value>
                                     <DropShadowEffect
                                         BlurRadius="4"
                                         Opacity="0.3"
                                         ShadowDepth="0"
-                                        Color="{Binding Color, Source={StaticResource SecondaryBrush}}" />
+                                        Color="{DynamicResource Color.Primary}" />
                                 </Setter.Value>
                             </Setter>
                         </Trigger>
@@ -484,7 +484,7 @@
     <!--  CheckBox Style  -->
     <Style x:Key="CheckBoxStyle" TargetType="CheckBox">
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
@@ -496,8 +496,8 @@
                             Height="16"
                             Margin="0,0,8,0"
                             VerticalAlignment="Center"
-                            Background="{StaticResource Brush.Card.Surface}"
-                            BorderBrush="{StaticResource Brush.Card.Border}"
+                            Background="{DynamicResource Brush.Card.Surface}"
+                            BorderBrush="{DynamicResource Brush.Card.Border}"
                             BorderThickness="1"
                             CornerRadius="3">
                             <Path
@@ -505,7 +505,7 @@
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 Data="M 2,5 L 5,9 L 11,1"
-                                Stroke="{StaticResource BrandBrush}"
+                                Stroke="{DynamicResource Brush.TextOnPrimary}"
                                 StrokeThickness="2"
                                 Visibility="Collapsed" />
                         </Border>
@@ -513,12 +513,21 @@
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="checkBoxBorder" Property="Background" Value="{StaticResource Brush.Card.Surface}" />
-                            <Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{StaticResource BrandBrush}" />
+                            <Setter TargetName="checkBoxBorder" Property="Background" Value="{DynamicResource Brush.Primary}" />
+                            <Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
                             <Setter TargetName="checkMark" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{StaticResource BrandBrush}" />
+                            <Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{DynamicResource Brush.Primary}" />
+                            <Setter TargetName="checkBoxBorder" Property="BorderThickness" Value="2" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="checkBoxBorder" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                            <Setter TargetName="checkBoxBorder" Property="BorderBrush" Value="{DynamicResource Brush.Border}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

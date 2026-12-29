@@ -9,11 +9,11 @@
     <UserControl.Resources>
         <Style x:Key="HintTextStyle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="11.5"/>
-            <Setter Property="Foreground" Value="#6B7280"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
         <Style x:Key="ModeBadgeStyle" TargetType="Border">
-            <Setter Property="Background" Value="#E8F5E9"/>
+            <Setter Property="Background" Value="{StaticResource Brush.SuccessSoft}"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="8,2"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -21,8 +21,8 @@
         <Style x:Key="SelectableRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource Style.DataGrid.Row}">
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#D6E8FF"/>
-                    <Setter Property="BorderBrush" Value="#1E6FD9"/>
+                    <Setter Property="Background" Value="{DynamicResource Brush.PrimarySoft}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brush.Primary}"/>
                     <Setter Property="BorderThickness" Value="3,0,0,0"/>
                     <Setter Property="FontWeight" Value="SemiBold"/>
                 </Trigger>
@@ -59,7 +59,7 @@
                         <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,0,0,8"
                                    Text="Add a new bank to the master list: enter Bank Code and Bank Name, then Save. Click a bank in the list to edit it."/>
                         <Border Style="{StaticResource ModeBadgeStyle}" HorizontalAlignment="Left" Margin="0,0,0,10">
-                            <TextBlock Text="{Binding BankFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#2E7D32"/>
+                            <TextBlock Text="{Binding BankFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Success}"/>
                         </Border>
 
                         <!-- Bank Code -->
@@ -91,7 +91,7 @@
                 <!-- Action Buttons (Bank Zone) -->
                 <Border Grid.Row="1"
                         BorderThickness="0,1,0,0"
-                        BorderBrush="#E0E0E0"
+                        BorderBrush="{DynamicResource Brush.Border}"
                         Padding="0,12,0,0">
                     <StackPanel Orientation="Horizontal">
                         <Button Content="{Binding SaveButtonText}"
@@ -116,7 +116,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Bank List Header -->
-                    <Border Background="#F1F2F6" Padding="12,8">
+                    <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -185,7 +185,7 @@
                                Text="Select a bank in the list first. Enter Branch Code and Branch Name, then Save. Click a branch row to edit it."/>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <Border Style="{StaticResource ModeBadgeStyle}">
-                            <TextBlock Text="{Binding BranchFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#2E7D32"/>
+                            <TextBlock Text="{Binding BranchFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Success}"/>
                         </Border>
                         <TextBlock Text="{Binding SelectedBankName, StringFormat=Bank: {0}}" Style="{StaticResource HintTextStyle}"
                                    VerticalAlignment="Center" Margin="8,0,0,0"/>
@@ -208,7 +208,7 @@
                               Style="{StaticResource CheckBoxStyle}"
                               Margin="0,8,0,0" Focusable="False"/>
 
-                    <Border BorderThickness="0,1,0,0" BorderBrush="#E0E0E0" Padding="0,12,0,0" Margin="0,12,0,0">
+                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border}" Padding="0,12,0,0" Margin="0,12,0,0">
                         <StackPanel Orientation="Horizontal">
                             <Button Content="{Binding BranchSaveButtonText}"
                                     Command="{Binding SaveBranchCommand}"
@@ -236,7 +236,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Branch Dynamic Header -->
-                    <Border Background="#F1F2F6" Padding="12,8">
+                    <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -248,7 +248,7 @@
                                        VerticalAlignment="Center"
                                        Margin="0"/>
                             <Border Grid.Column="1" Style="{StaticResource ModeBadgeStyle}" Margin="10,0,0,0">
-                                <TextBlock Text="{Binding BranchFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="#2E7D32"/>
+                                <TextBlock Text="{Binding BranchFormModeText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource Brush.Success}"/>
                             </Border>
                             <TextBlock Grid.Column="2" Style="{StaticResource HintTextStyle}" VerticalAlignment="Center" TextAlignment="Right"
                                        Text="Step 2: add branches from the Branch Form on the left; click a row to edit or delete it"/>

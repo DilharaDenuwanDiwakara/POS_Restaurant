@@ -49,8 +49,8 @@
             </Grid.ColumnDefinitions>
 
             <!-- Left Panel - Payables -->
-            <Border Grid.Column="0" BorderBrush="#E1E8ED" BorderThickness="1" 
-                    Background="White" Padding="8" Margin="0 0 4 0">
+            <Border Grid.Column="0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" 
+                    Background="{DynamicResource Brush.Surface}" Padding="8" Margin="0 0 4 0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -58,7 +58,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Payables Header -->
-                    <Border Grid.Row="0" Background="#FEF3F3" Padding="12,4" >
+                    <Border Grid.Row="0" Background="{StaticResource Brush.DangerSoft}" Padding="12,4" >
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -68,7 +68,7 @@
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Path Data="M19,14H5V12H19V14M19,10H5V8H19V10M19,6H5V4H19V6Z" 
-                                      Fill="#DC3545" 
+                                      Fill="{StaticResource Brush.Danger}" 
                                       Width="16" 
                                       Height="16" 
                                       Stretch="Uniform"
@@ -77,7 +77,7 @@
 
                                 <TextBlock Text="Unpaid &amp; Partially Paid Invoices" 
                                            Style="{StaticResource SubHeaderTextStyle}" 
-                                           Foreground="#DC3545"
+                                           Foreground="{StaticResource Brush.Danger}"
                                            VerticalAlignment="Center"
                                            Margin="0"/>
 
@@ -143,8 +143,8 @@
             </Border>
 
             <!-- Right Panel - Available Credits -->
-            <Border Grid.Column="2" BorderBrush="#E1E8ED" BorderThickness="1" 
-                    Background="White" Padding="8">
+            <Border Grid.Column="2" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" 
+                    Background="{DynamicResource Brush.Surface}" Padding="8">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -152,7 +152,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Credits Header -->
-                    <Border Background="#F0F8F5" Padding="12,4">
+                    <Border Background="{StaticResource Brush.SuccessSoft}" Padding="12,4">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -162,7 +162,7 @@
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Path Data="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M12,20C7.58,20 4,16.42 4,12C4,7.58 7.58,4 12,4C16.42,4 20,7.58 20,12C20,16.42 16.42,20 12,20M16.59,7.58L10,14.17L7.41,11.59L6,13L10,17L18,9L16.59,7.58Z" 
-                                      Fill="#28A745" 
+                                      Fill="{StaticResource Brush.Success}" 
                                       Width="16" 
                                       Height="16" 
                                       Stretch="Uniform"
@@ -171,7 +171,7 @@
 
                                 <TextBlock Text="Available Credits" 
                                            Style="{StaticResource SubHeaderTextStyle}" 
-                                           Foreground="#28A745"
+                                           Foreground="{StaticResource Brush.Success}"
                                            VerticalAlignment="Center"
                                            Margin="0"/>
 
@@ -240,8 +240,8 @@
         </Grid>
 
         <!-- Payment Details and Summary Panel -->
-        <Border Grid.Row="2" BorderBrush="#E1E8ED" BorderThickness="1" 
-                Background="#F8F9FA" Padding="6" Margin="0,4,0,0">
+        <Border Grid.Row="2" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" 
+                Background="{DynamicResource Brush.AppBackground}" Padding="6" Margin="0,4,0,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -296,8 +296,8 @@
                 <!-- Right Side - Summary and Actions -->
                 <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Right">
                     <!-- Summary Card -->
-                    <Border Background="White" 
-                            BorderBrush="#E1E8ED" 
+                    <Border Background="{DynamicResource Brush.Surface}" 
+                            BorderBrush="{DynamicResource Brush.Border}" 
                             BorderThickness="1" 
                             CornerRadius="6" 
                             Padding="16,12"

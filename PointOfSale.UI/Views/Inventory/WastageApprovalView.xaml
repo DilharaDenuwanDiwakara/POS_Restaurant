@@ -91,7 +91,7 @@
                         <TextBlock Grid.Column="3"
                                    Text="{Binding SelectedWastage.TotalCost, StringFormat='Rs. {0:N2}'}"
                                    FontWeight="SemiBold"
-                                   Foreground="{StaticResource BrandBrush}"/>
+                                   Foreground="{DynamicResource BrandBrush}"/>
                     </Grid>
 
                     <DataGrid Grid.Row="1"
@@ -127,7 +127,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <Border Grid.Row="2" Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,8,0,0">
+                    <Border Grid.Row="2" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,8,0,0">
                         <StackPanel>
                             <Grid HorizontalAlignment="Right" Width="260" Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
@@ -140,7 +140,7 @@
                                            Text="{Binding SelectedWastageTotalCost, StringFormat='Rs. {0:N2}'}"
                                            FontSize="16"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource BrandBrush}"
+                                           Foreground="{DynamicResource BrandBrush}"
                                            TextAlignment="Right"
                                            HorizontalAlignment="Right"/>
                             </Grid>

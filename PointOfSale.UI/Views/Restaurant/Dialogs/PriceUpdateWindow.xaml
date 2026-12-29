@@ -16,8 +16,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Margin="0,0,0,15">
-            <TextBlock Text="Update Item Codes and Prices For" Foreground="Gray" FontSize="12"/>
-            <TextBlock Text="{Binding ItemName}" FontSize="20" FontWeight="Bold" Foreground="#007BFF"/>
+            <TextBlock Text="Update Item Codes and Prices For" Foreground="{DynamicResource Brush.TextMuted}" FontSize="12"/>
+            <TextBlock Text="{Binding ItemName}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource Brush.Primary}"/>
         </StackPanel>
 
         <DataGrid x:Name="VariantsGrid" Grid.Row="1"
@@ -25,7 +25,7 @@
                   AutoGenerateColumns="False" 
                   CanUserAddRows="False"
                   GridLinesVisibility="Horizontal"
-                  BorderThickness="1" BorderBrush="#EEE"
+                  BorderThickness="1" BorderBrush="{DynamicResource Brush.Border}"
                   RowHeight="40"
                   Style="{StaticResource DataGridStyle}">
 
@@ -44,7 +44,7 @@
                 </DataGridTextColumn>
 
                 <DataGridTextColumn Header="New Price (LKR)" 
-                                    Binding="{Binding Price, StringFormat='Rs. {0:N2}', UpdateSourceTrigger=LostFocus}"
+                                    Binding="{Binding Price, StringFormat=N2,UpdateSourceTrigger=LostFocus}"
                                     Width="150" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
 
                     <DataGridTextColumn.ElementStyle>
@@ -73,7 +73,7 @@
                     Width="140"/>
         </StackPanel>
 
-        <Border Grid.RowSpan="3" Background="#80FFFFFF" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+        <Border Grid.RowSpan="3" Background="{StaticResource Brush.ScrimLight}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
             <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" Width="40" Height="40"/>
         </Border>
     </Grid>

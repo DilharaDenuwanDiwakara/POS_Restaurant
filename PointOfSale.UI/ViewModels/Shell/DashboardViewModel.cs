@@ -301,13 +301,15 @@ namespace PointOfSale.UI.ViewModels.Shell
             {
                 var relative = (double)(point.SalesAmount / maxAmountSafe) * 100d;
                 var height = (double)(point.SalesAmount / axisMax) * 100d;
-                var color = relative >= 85 ? "#2E7D32" : relative >= 60 ? "#4CAF50" : "#A5D6A7";
+                // One chart hue; stronger days are drawn more solid.
+                var barOpacity = relative >= 85 ? 1.0 : relative >= 60 ? 0.75 : 0.5;
 
                 WeeklySales.Add(new ChartBar
                 {
                     Label = point.Day.ToString("ddd"),
                     Value = height,
-                    Color = color,
+                    Color = "Brush.Chart1",
+                    BarOpacity = barOpacity,
                     ToolTipText = $"{point.Day:dd MMM yyyy}: LKR {point.SalesAmount:N0} ({point.OrderCount} orders)"
                 });
             }
@@ -343,7 +345,7 @@ namespace PointOfSale.UI.ViewModels.Shell
                 {
                     Label = point.HourOfDay.ToString("00"),
                     Value = ratio,
-                    Color = "#1565C0",
+                    Color = "Brush.Chart1",
                     ToolTipText = $"{point.HourOfDay:00}:00 - LKR {point.SalesAmount:N0} ({point.OrderCount} orders)"
                 });
             }
@@ -406,13 +408,13 @@ namespace PointOfSale.UI.ViewModels.Shell
                 });
             }
 
-            Add("Cash", dashboard.CashSales, "#2E7D32");
-            Add("Card", dashboard.CardSales, "#1565C0");
-            Add("Bank Transfer", dashboard.BankTransferSales, "#00897B");
-            Add("Credit", dashboard.CreditSales, "#EF6C00");
+            Add("Cash", dashboard.CashSales, "Brush.Chart1");
+            Add("Card", dashboard.CardSales, "Brush.Chart2");
+            Add("Bank Transfer", dashboard.BankTransferSales, "Brush.Chart3");
+            Add("Credit", dashboard.CreditSales, "Brush.Chart4");
 
             if (dashboard.OtherSales > 0)
-                Add("Other", dashboard.OtherSales, "#6A1B9A");
+                Add("Other", dashboard.OtherSales, "Brush.DisabledText");
 
             if (dashboard.HasReconciledTotals)
             {
@@ -477,7 +479,9 @@ namespace PointOfSale.UI.ViewModels.Shell
     {
         public string Label { get; set; }
         public double Value { get; set; }
+        /// <summary>Theme brush key (for example "Brush.Chart1"); resolved to the active theme by ThemeBrushConverter.</summary>
         public string Color { get; set; }
+        public double BarOpacity { get; set; } = 1d;
         public string ToolTipText { get; set; }
     }
 

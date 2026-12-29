@@ -52,8 +52,8 @@
             <DataTrigger Binding="{Binding IsGroupHeading}" Value="True">
                 <Setter Property="IsEnabled" Value="False" />
                 <Setter Property="FontWeight" Value="Bold" />
-                <Setter Property="Foreground" Value="{StaticResource BrandBrush}" />
-                <Setter Property="Background" Value="{StaticResource Brush.App.Background}" />
+                <Setter Property="Foreground" Value="{DynamicResource BrandBrush}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.App.Background}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -64,7 +64,7 @@
         <Setter Property="Height" Value="28"/>
         <Setter Property="Padding" Value="12,0"/>
         <Setter Property="Margin" Value="0"/>
-        <Setter Property="Foreground" Value="#334155"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -84,15 +84,15 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="SegmentBorder" Property="Background" Value="#EEF2F7"/>
+                            <Setter TargetName="SegmentBorder" Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="SegmentBorder" Property="Background" Value="#FFFFFF"/>
-                            <Setter TargetName="SegmentBorder" Property="BorderBrush" Value="#C9D8E8"/>
-                            <Setter Property="Foreground" Value="#0F4C81"/>
+                            <Setter TargetName="SegmentBorder" Property="Background" Value="{DynamicResource Brush.Surface}"/>
+                            <Setter TargetName="SegmentBorder" Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.55"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -102,18 +102,18 @@
 
     <!-- Inventory/ProductView.xaml -->
     <Style x:Key="UnitConversionPanelStyle" TargetType="Border">
-        <Setter Property="BorderBrush" Value="#D8DEE8"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="Padding" Value="10"/>
-        <Setter Property="Background" Value="#F8FAFC"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.AppBackground}"/>
         <Setter Property="Margin" Value="0,4,0,14"/>
     </Style>
 
     <!-- Inventory/ProductView.xaml -->
     <Style x:Key="UnitConversionCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="#E9EEF6"/>
-        <Setter Property="BorderBrush" Value="#C7D4EA"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.AppBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="7"/>
         <Setter Property="Padding" Value="10,8"/>
@@ -124,7 +124,7 @@
     <Style x:Key="UnitConversionTextStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource Brush.Text.Primary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
@@ -201,17 +201,18 @@
         <Setter Property="Height" Value="58" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border
+                        x:Name="border"
                         Background="{TemplateBinding Background}"
                         CornerRadius="8"
                         SnapsToDevicePixels="True">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <ContentPresenter x:Name="content" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -221,7 +222,9 @@
                             <Setter Property="Opacity" Value="0.84" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                            <Setter TargetName="content" Property="TextElement.Foreground" Value="{DynamicResource Brush.DisabledText}" />
+                            <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -233,7 +236,7 @@
     <Style x:Key="LinkButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="Foreground" Value="{StaticResource BrandBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource BrandBrush}"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -249,10 +252,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource SecondaryBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.6"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -406,7 +409,7 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="#334155"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -427,7 +430,7 @@
                 <Setter Property="ToolTip" Value="Collapse yield details"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -448,7 +451,7 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="#334155"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -469,7 +472,7 @@
                 <Setter Property="ToolTip" Value="Collapse adjustment"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -485,7 +488,7 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="#334155"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -506,7 +509,7 @@
                 <Setter Property="ToolTip" Value="Collapse transfer"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -533,7 +536,7 @@
         <Setter Property="FontFamily" Value="Segoe UI" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="#334155" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
@@ -553,7 +556,7 @@
                 <Setter Property="ToolTip" Value="Collapse wastage" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB" />
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -571,19 +574,19 @@
     <!-- Purchasing/GoodsPurchaseNoteView.xaml -->
     <Style x:Key="Style.View.GoodsPurchaseNoteView.TextBlock.02" TargetType="TextBlock">
         <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Foreground" Value="#5B8DB8"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
     </Style>
 
     <!-- Purchasing/GoodsPurchaseNoteView.xaml -->
     <Style x:Key="Style.View.Shared.TextBlock.05" TargetType="TextBlock">
         <Setter Property="HorizontalAlignment" Value="Right"/>
-        <Setter Property="Background" Value="#FFFDE7"/>
+        <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}"/>
     </Style>
 
     <!-- Purchasing/GoodsPurchaseNoteView.xaml -->
     <Style x:Key="Style.View.GoodsPurchaseNoteView.TextBox.01" TargetType="TextBox">
         <Setter Property="HorizontalContentAlignment" Value="Right"/>
-        <Setter Property="Background" Value="#FFFDE7"/>
+        <Setter Property="Background" Value="{StaticResource Brush.WarningSoft}"/>
     </Style>
 
     <!-- Purchasing/GoodsPurchaseNoteView.xaml -->
@@ -592,7 +595,7 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="#334155"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -613,7 +616,7 @@
                 <Setter Property="ToolTip" Value="Collapse purchase order"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -666,7 +669,7 @@
         <Style.Triggers>
             <DataTrigger Binding="{Binding TrackExpiry}" Value="False">
                 <Setter Property="Text"      Value="N/A"/>
-                <Setter Property="Foreground" Value="#B0BEC5"/>
+                <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
                 <Setter Property="FontStyle"  Value="Italic"/>
             </DataTrigger>
         </Style.Triggers>
@@ -677,7 +680,7 @@
         <Setter Property="Text" Value="{Binding SellingPrice, StringFormat='Rs. {0:N2}', TargetNullValue='—'}"/>
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsSellable}" Value="False">
-                <Setter Property="Foreground" Value="#B0BEC5"/>
+                <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
                 <Setter Property="FontStyle"  Value="Italic"/>
             </DataTrigger>
         </Style.Triggers>
@@ -689,7 +692,7 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="#334155"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -710,7 +713,7 @@
                 <Setter Property="ToolTip" Value="Collapse GRN"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -744,7 +747,7 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="#334155"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -765,7 +768,7 @@
                 <Setter Property="ToolTip" Value="Collapse supplier return"/>
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -782,7 +785,7 @@
     <!-- Purchasing/SupplierView.xaml -->
     <Style x:Key="Style.View.SupplierView.ToggleButton.01" TargetType="ToggleButton">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="BorderBrush" Value="#D1D5DB"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="8,4"/>
         <Setter Property="Template">
@@ -799,15 +802,16 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#EFF6FF"/>
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="#2563EB"/>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.PrimarySoft}"/>
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Brush.Primary}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#DBEAFE"/>
-                            <Setter TargetName="Bg" Property="BorderBrush" Value="#2563EB"/>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.PrimarySoft}"/>
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Brush.Primary}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bg" Property="Opacity" Value="0.4"/>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.DisabledBackground}"/>
+                            <Setter TargetName="Bg" Property="BorderBrush" Value="{DynamicResource Brush.DisabledBackground}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -832,10 +836,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#F3F4F6"/>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bg" Property="Background" Value="#E5E7EB"/>
+                            <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.SecondaryHover}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -854,7 +858,7 @@
         <Setter Property="HorizontalAlignment" Value="Right"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="#2E7D32"/>
+        <Setter Property="Foreground" Value="{StaticResource Brush.Success}"/>
         <Setter Property="Padding" Value="10,0"/>
     </Style>
 
@@ -963,7 +967,7 @@
         <Setter Property="FontFamily" Value="Segoe UI" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="#334155" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
@@ -983,7 +987,7 @@
                 <Setter Property="ToolTip" Value="Collapse invoice" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB" />
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -1002,7 +1006,7 @@
         <Setter Property="FontFamily" Value="Segoe UI" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="#334155" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Cursor" Value="Hand" />
@@ -1022,7 +1026,7 @@
                 <Setter Property="ToolTip" Value="Collapse return details" />
             </Trigger>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#E5E7EB" />
+                <Setter Property="Background" Value="{DynamicResource Brush.SecondaryHover}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -1162,8 +1166,8 @@
         <Setter Property="Margin" Value="0,0,0,4"/>
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="#EAF2FF"/>
-                <Setter Property="BorderBrush" Value="#303F9F"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.PrimarySoft}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Primary}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
         </Style.Triggers>
@@ -1204,8 +1208,8 @@
         <Setter Property="Margin" Value="0,0,0,3"/>
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="#EAF2FF"/>
-                <Setter Property="BorderBrush" Value="#303F9F"/>
+                <Setter Property="Background" Value="{DynamicResource Brush.PrimarySoft}"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Primary}"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
             </Trigger>
         </Style.Triggers>

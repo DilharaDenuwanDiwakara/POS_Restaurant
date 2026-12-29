@@ -60,7 +60,7 @@
 
                     <TextBlock Style="{StaticResource LabelStyle}">
                         <Run Text="Account Code (4 Digits)"/>
-                        <Run Text="{Binding CodePatternHint, Mode=OneWay}" Foreground="Gray"/>
+                        <Run Text="{Binding CodePatternHint, Mode=OneWay}" Foreground="{DynamicResource Brush.TextMuted}"/>
                     </TextBlock>
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -142,7 +142,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Background="#F1F2F6" Padding="12,8">
+                    <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>

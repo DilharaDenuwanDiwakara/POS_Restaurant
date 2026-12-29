@@ -96,7 +96,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Border Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1"
+                <Border Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                         CornerRadius="6" Padding="8" Margin="0,0,0,4">
                     <Grid>
                         <Grid.RowDefinitions>
@@ -113,8 +113,8 @@
                             <TextBlock Text="Add Items" Style="{StaticResource SubHeaderTextStyle}" VerticalAlignment="Center"/>
 
                             <Border Grid.Column="1"
-                                    Background="#E8EEF5"
-                                    BorderBrush="#D5E0EA"
+                                    Background="{DynamicResource Brush.SecondaryHover}"
+                                    BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     Padding="2">
@@ -252,7 +252,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-                <Border Grid.Row="2" Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1"
+                <Border Grid.Row="2" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                         CornerRadius="6" Padding="8" Margin="0,4,0,0">
                     <Grid>
                         <Grid.ColumnDefinitions>

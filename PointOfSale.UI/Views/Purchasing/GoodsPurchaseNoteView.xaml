@@ -101,7 +101,7 @@
                             </Grid.RowDefinitions>
 
                             <!-- Item Entry Form -->
-                            <Border Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1"
+                            <Border Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                         CornerRadius="6" Padding="8" Margin="0,0,0,4">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -183,7 +183,7 @@
                                                      DataObject.Pasting="AmountTextBox_Pasting"
                                                      PreviewKeyDown="MoveFocusOnEnter"/>
                                             <TextBlock Text="{Binding LastGrnCostPrice, StringFormat='Last GRN: {0:N2}'}"
-                                                       FontSize="10" Foreground="#5B8DB8" Margin="0,2,0,0">
+                                                       FontSize="10" Foreground="{DynamicResource Brush.Primary}" Margin="0,2,0,0">
                                                 <TextBlock.Style>
                                                     <StaticResource ResourceKey="Style.View.GoodsPurchaseNoteView.TextBlock.01" />
                                                 </TextBlock.Style>
@@ -276,7 +276,7 @@
                                 </DataGrid.Columns>
                             </DataGrid>
 
-                            <Border Grid.Row="2" Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1"
+                            <Border Grid.Row="2" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                         CornerRadius="0 0 6 6" Padding="8">
                                 <StackPanel HorizontalAlignment="Right" Width="250">
                                     <Grid Margin="0,0,0,8">
@@ -299,7 +299,7 @@
                                         <TextBox Grid.Column="1"
                                                  Text="{Binding BillDiscount, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
                                                  Style="{StaticResource TextBoxStyle}"
-                                                 Background="White"
+                                                 Background="{DynamicResource Brush.Surface}"
                                                  TextAlignment="Right"/>
                                     </Grid>
 
@@ -313,7 +313,7 @@
                                         <TextBlock Grid.Column="1" Text="{Binding TaxAmount, StringFormat='Rs. {0:N2}'}" FontWeight="SemiBold" TextAlignment="Right" HorizontalAlignment="Right"/>
                                     </Grid>
 
-                                    <Rectangle Height="1" Fill="#E1E8ED" Margin="0,4,0,8"/>
+                                    <Rectangle Height="1" Fill="{DynamicResource Brush.Border}" Margin="0,4,0,8"/>
 
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -324,7 +324,7 @@
                                         <TextBlock Text="GRAND TOTAL:" Style="{StaticResource LabelStyle}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding NetAmount, StringFormat='Rs. {0:N2}'}"
-                                                   FontSize="18" FontWeight="SemiBold" TextAlignment="Right" HorizontalAlignment="Right" Foreground="{StaticResource BrandBrush}"
+                                                   FontSize="18" FontWeight="SemiBold" TextAlignment="Right" HorizontalAlignment="Right" Foreground="{DynamicResource BrandBrush}"
                                                    VerticalAlignment="Center"/>
 
                                     </Grid>
@@ -508,8 +508,8 @@
 
                         <DataGrid.RowDetailsTemplate>
                             <DataTemplate>
-                                <Border Background="#F4F6F8"
-                                        BorderBrush="#D8DEE6"
+                                <Border Background="{DynamicResource Brush.AppBackground}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
                                         BorderThickness="0,1,0,1"
                                         Margin="0,12,0,12"
                                         Padding="40,0,12,0"
@@ -518,7 +518,7 @@
                                         Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="Loading purchase order items..."
-                                                   Foreground="#64748B"
+                                                   Foreground="{DynamicResource Brush.TextMuted}"
                                                    Margin="4,0,0,8">
                                             <TextBlock.Style>
                                                 <StaticResource ResourceKey="Style.View.Shared.TextBlock.03" />

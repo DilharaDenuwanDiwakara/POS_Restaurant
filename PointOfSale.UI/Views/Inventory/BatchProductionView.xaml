@@ -24,8 +24,8 @@
 
                 <Border Grid.Column="0"
                         Padding="18"
-                        Background="White"
-                        BorderBrush="#E0E6F0"
+                        Background="{DynamicResource Brush.Surface}"
+                        BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1"
                         CornerRadius="4"
                         VerticalAlignment="Top">
@@ -79,30 +79,30 @@
                             <StackPanel>
                                 <TextBlock Text="Available Qty" Style="{StaticResource LabelStyle}"/>
                                 <Border Height="36"
-                                        Background="#F7F9FC"
-                                        BorderBrush="#CBD5E1"
+                                        Background="{DynamicResource Brush.AppBackground}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
                                         BorderThickness="1"
                                         CornerRadius="4">
                                     <TextBlock Text="{Binding SelectedProductAvailableQuantity, StringFormat={}{0:N3}}"
                                                VerticalAlignment="Center"
                                                Margin="10,0"
                                                FontWeight="SemiBold"
-                                               Foreground="#334155"/>
+                                               Foreground="{DynamicResource Brush.Text}"/>
                                 </Border>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="UOM" Style="{StaticResource LabelStyle}"/>
                                 <Border Height="36"
-                                        Background="#F7F9FC"
-                                        BorderBrush="#CBD5E1"
+                                        Background="{DynamicResource Brush.AppBackground}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
                                         BorderThickness="1"
                                         CornerRadius="4">
                                     <TextBlock Text="{Binding TargetUomName, TargetNullValue='-'}"
                                                VerticalAlignment="Center"
                                                HorizontalAlignment="Center"
                                                FontWeight="SemiBold"
-                                               Foreground="#334155"/>
+                                               Foreground="{DynamicResource Brush.Text}"/>
                                 </Border>
                             </StackPanel>
                         </Grid>
@@ -124,15 +124,15 @@
                                         Padding="12,0"
                                         MinWidth="110"
                                         Height="36"
-                                        Background="#F7F9FC"
-                                        BorderBrush="#CBD5E1"
+                                        Background="{DynamicResource Brush.AppBackground}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
                                         BorderThickness="1"
                                         CornerRadius="4">
                                     <TextBlock Text="{Binding TargetUomName, TargetNullValue='-'}"
                                                VerticalAlignment="Center"
                                                HorizontalAlignment="Center"
                                                FontWeight="SemiBold"
-                                               Foreground="#334155"/>
+                                               Foreground="{DynamicResource Brush.Text}"/>
                                 </Border>
                             </Grid>
                             <TextBlock Text="{Binding ProducedQuantityError}"
@@ -159,8 +159,8 @@
 
                 <Border Grid.Column="2"
                         Padding="18"
-                        Background="White"
-                        BorderBrush="#E0E6F0"
+                        Background="{DynamicResource Brush.Surface}"
+                        BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1"
                         CornerRadius="4">
                     <Grid>
@@ -175,8 +175,8 @@
                                    Margin="0,0,0,14"/>
 
                         <Border Grid.Row="1"
-                                Background="#F8F9FA"
-                                BorderBrush="#E1E8ED"
+                                Background="{DynamicResource Brush.AppBackground}"
+                                BorderBrush="{DynamicResource Brush.Border}"
                                 BorderThickness="1"
                                 CornerRadius="4"
                                 Padding="10"

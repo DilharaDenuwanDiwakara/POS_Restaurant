@@ -13,6 +13,7 @@ namespace PointOfSale.UI.ViewModels.Settings
             PaymentTerminalViewModel paymentTerminalViewModel,
             AccountMappingViewModel accountMappingViewModel,
             CloudStorageSettingsViewModel cloudStorageSettingsViewModel,
+            AppearanceViewModel appearanceViewModel,
             IUserSessionService sessionService)
         {
             CompanySettingsViewModel = companySettingsViewModel;
@@ -21,6 +22,7 @@ namespace PointOfSale.UI.ViewModels.Settings
             PaymentTerminalViewModel = paymentTerminalViewModel;
             AccountMappingViewModel = accountMappingViewModel;
             CloudStorageSettingsViewModel = cloudStorageSettingsViewModel;
+            AppearanceViewModel = appearanceViewModel;
             _userSessionService = sessionService;
 
             SetFirstAvailableTab();
@@ -41,6 +43,7 @@ namespace PointOfSale.UI.ViewModels.Settings
         public PaymentTerminalViewModel PaymentTerminalViewModel { get; }
         public AccountMappingViewModel AccountMappingViewModel { get; }
         public CloudStorageSettingsViewModel CloudStorageSettingsViewModel { get; }
+        public AppearanceViewModel AppearanceViewModel { get; }
 
         private int _selectedTabIndex;
         public int SelectedTabIndex
@@ -60,7 +63,7 @@ namespace PointOfSale.UI.ViewModels.Settings
             else if (CanNavPaymentTerminal) SelectedTabIndex = 3;
             else if (CanNavAccountMapping) SelectedTabIndex = 4;
             else if (CanNavCloudStorage) SelectedTabIndex = 5;
-            else SelectedTabIndex = -1; // Fallback if they somehow have zero permissions here
+            else SelectedTabIndex = 6; // Appearance is available to everyone who can open Settings
         }
     }
 }

@@ -141,15 +141,15 @@
 
                         <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Margin="0,8,0,0" Visibility="Collapsed">
                             <TextBlock Text="Storekeeper's Note" Style="{StaticResource LabelStyle}"/>
-                            <Border Background="#F8F9FA"
-                                    BorderBrush="#E1E8ED"
+                            <Border Background="{DynamicResource Brush.AppBackground}"
+                                    BorderBrush="{DynamicResource Brush.Border}"
                                     BorderThickness="1"
                                     CornerRadius="6"
                                     MinHeight="44"
                                     Padding="8">
                                 <TextBlock Text="{Binding SelectedReturn.Note}"
                                            TextWrapping="Wrap"
-                                           Foreground="{StaticResource Brush.Text.Primary}"/>
+                                           Foreground="{DynamicResource Brush.Text.Primary}"/>
                             </Border>
                         </StackPanel>
                     </Grid>
@@ -192,7 +192,7 @@
                         </DataGrid.Columns>
                     </DataGrid>
 
-                    <Border Grid.Row="2" Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,8,0,0">
+                    <Border Grid.Row="2" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,8,0,0">
                         <StackPanel>
                             <StackPanel HorizontalAlignment="Right" Width="300">
                                 <Grid Margin="0,0,0,6">
@@ -210,7 +210,7 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="Total Discount:" Style="{StaticResource LabelStyle}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReturn.DiscountAmount, StringFormat='Rs. {0:N2}'}" Foreground="Green" FontWeight="SemiBold" TextAlignment="Right" HorizontalAlignment="Right"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReturn.DiscountAmount, StringFormat='Rs. {0:N2}'}" Foreground="{StaticResource Brush.Success}" FontWeight="SemiBold" TextAlignment="Right" HorizontalAlignment="Right"/>
                                 </Grid>
 
                                 <Grid Margin="0,0,0,6">
@@ -232,7 +232,7 @@
                                                Text="{Binding SelectedReturn.NetAmount, StringFormat='Rs. {0:N2}'}"
                                                FontSize="18"
                                                FontWeight="Bold"
-                                               Foreground="{StaticResource BrandBrush}"
+                                               Foreground="{DynamicResource BrandBrush}"
                                                TextAlignment="Right"
                                                HorizontalAlignment="Right"/>
                                 </Grid>

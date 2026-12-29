@@ -1,0 +1,112 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Theme: Terracotta. Warm and earthy. The current look.
+         Every theme file defines exactly the same keys. Do not add keys to one theme only. -->
+
+    <!--  Colours  -->
+    <Color x:Key="Color.Primary">#B8461E</Color>
+    <Color x:Key="Color.PrimaryHover">#9E3A17</Color>
+    <Color x:Key="Color.PrimaryPressed">#842F12</Color>
+    <Color x:Key="Color.PrimarySoft">#FBEAE2</Color>
+    <Color x:Key="Color.PrimaryRing">#EBB19C</Color>
+    <Color x:Key="Color.Accent">#C98B2B</Color>
+    <Color x:Key="Color.Secondary">#1F1A17</Color>
+    <Color x:Key="Color.SecondaryHover">#F1EAE2</Color>
+    <Color x:Key="Color.SecondaryPressed">#E5DDD3</Color>
+    <Color x:Key="Color.Sidebar">#1F1A17</Color>
+    <Color x:Key="Color.SidebarText">#D9C9BA</Color>
+    <Color x:Key="Color.SidebarHover">#342B25</Color>
+    <Color x:Key="Color.AppBackground">#FAF7F2</Color>
+    <Color x:Key="Color.Surface">#FFFFFF</Color>
+    <Color x:Key="Color.Border">#E5DDD3</Color>
+    <Color x:Key="Color.BorderStrong">#CDBFAF</Color>
+    <Color x:Key="Color.Text">#1F1A17</Color>
+    <Color x:Key="Color.TextMuted">#5C5149</Color>
+    <Color x:Key="Color.TextOnPrimary">#FFFFFF</Color>
+    <Color x:Key="Color.DisabledBackground">#E6E8E3</Color>
+    <Color x:Key="Color.DisabledText">#5F665C</Color>
+    <Color x:Key="Color.Chart1">#B8461E</Color>
+    <Color x:Key="Color.Chart2">#2A7F8E</Color>
+    <Color x:Key="Color.Chart3">#C9A227</Color>
+    <Color x:Key="Color.Chart4">#7A4E9C</Color>
+    <Color x:Key="Color.Hero.Base">#1F1A17</Color>
+    <Color x:Key="Color.Hero.Start">#3A2A20</Color>
+    <Color x:Key="Color.Hero.Overlay">#D91F1A17</Color>
+    <Color x:Key="Color.Hero.OverlayClear">#001F1A17</Color>
+    <Color x:Key="Color.Brand">#B8461E</Color>
+    <Color x:Key="Color.App.Background">#FAF7F2</Color>
+    <Color x:Key="Color.Text.Dark">#1F1A17</Color>
+    <Color x:Key="Color.Text.Muted">#5C5149</Color>
+    <Color x:Key="Sales.Color.Accent">#B8461E</Color>
+    <Color x:Key="Sales.Color.AccentSoft">#FBEAE2</Color>
+    <Color x:Key="Sales.Color.Background">#FAF7F2</Color>
+    <Color x:Key="Sales.Color.Card">#FFFFFF</Color>
+    <Color x:Key="Sales.Color.Border">#E5DDD3</Color>
+    <Color x:Key="Sales.Color.Text">#1F1A17</Color>
+    <Color x:Key="Sales.Color.Muted">#5C5149</Color>
+    <Color x:Key="Login.Color.Accent">#B8461E</Color>
+
+    <!--  Brushes  -->
+    <SolidColorBrush x:Key="Brush.Primary" Color="#B8461E" />
+    <SolidColorBrush x:Key="Brush.PrimaryHover" Color="#9E3A17" />
+    <SolidColorBrush x:Key="Brush.PrimaryPressed" Color="#842F12" />
+    <SolidColorBrush x:Key="Brush.PrimarySoft" Color="#FBEAE2" />
+    <SolidColorBrush x:Key="Brush.PrimaryRing" Color="#EBB19C" />
+    <SolidColorBrush x:Key="Brush.Accent" Color="#C98B2B" />
+    <SolidColorBrush x:Key="Brush.Secondary" Color="#1F1A17" />
+    <SolidColorBrush x:Key="Brush.SecondaryHover" Color="#F1EAE2" />
+    <SolidColorBrush x:Key="Brush.SecondaryPressed" Color="#E5DDD3" />
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="#1F1A17" />
+    <SolidColorBrush x:Key="Brush.SidebarText" Color="#D9C9BA" />
+    <SolidColorBrush x:Key="Brush.SidebarHover" Color="#342B25" />
+    <SolidColorBrush x:Key="Brush.AppBackground" Color="#FAF7F2" />
+    <SolidColorBrush x:Key="Brush.Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Border" Color="#E5DDD3" />
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#CDBFAF" />
+    <SolidColorBrush x:Key="Brush.Text" Color="#1F1A17" />
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#5C5149" />
+    <SolidColorBrush x:Key="Brush.TextOnPrimary" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.DisabledBackground" Color="#E6E8E3" />
+    <SolidColorBrush x:Key="Brush.DisabledText" Color="#5F665C" />
+    <SolidColorBrush x:Key="Brush.Chart1" Color="#B8461E" />
+    <SolidColorBrush x:Key="Brush.Chart2" Color="#2A7F8E" />
+    <SolidColorBrush x:Key="Brush.Chart3" Color="#C9A227" />
+    <SolidColorBrush x:Key="Brush.Chart4" Color="#7A4E9C" />
+    <SolidColorBrush x:Key="BrandBrush" Color="#B8461E" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="#1F1A17" />
+    <SolidColorBrush x:Key="Brush.Text.Primary" Color="#1F1A17" />
+    <SolidColorBrush x:Key="Brush.Text.Muted" Color="#5C5149" />
+    <SolidColorBrush x:Key="Brush.Text.OnDark" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.App.Background" Color="#FAF7F2" />
+    <SolidColorBrush x:Key="Brush.Structure.Sidebar" Color="#1F1A17" />
+    <SolidColorBrush x:Key="Brush.Card.Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Brush.Card.Border" Color="#E5DDD3" />
+    <SolidColorBrush x:Key="StatusPendingBackgroundBrush" Color="#E6E8E3" />
+    <SolidColorBrush x:Key="StatusPendingForegroundBrush" Color="#5C5149" />
+    <SolidColorBrush x:Key="StatusApprovedBackgroundBrush" Color="#FBEAE2" />
+    <SolidColorBrush x:Key="StatusApprovedForegroundBrush" Color="#B8461E" />
+    <SolidColorBrush x:Key="SalesAccentBrush" Color="#B8461E" />
+    <SolidColorBrush x:Key="SalesAccentSoftBrush" Color="#FBEAE2" />
+    <SolidColorBrush x:Key="SalesBackgroundBrush" Color="#FAF7F2" />
+    <SolidColorBrush x:Key="SalesCardBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SalesBorderBrush" Color="#E5DDD3" />
+    <SolidColorBrush x:Key="SalesTextBrush" Color="#1F1A17" />
+    <SolidColorBrush x:Key="SalesMutedBrush" Color="#5C5149" />
+    <SolidColorBrush x:Key="Login.Brush.Accent" Color="#B8461E" />
+    <SolidColorBrush x:Key="Login.Brush.AccentHover" Color="#9E3A17" />
+    <SolidColorBrush x:Key="Login.Brush.AccentPressed" Color="#842F12" />
+    <SolidColorBrush x:Key="Login.Brush.AccentRing" Color="#EBB19C" />
+    <SolidColorBrush x:Key="Login.Brush.Surface" Color="#FAF7F2" />
+    <SolidColorBrush x:Key="Login.Brush.Input" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Login.Brush.InputDisabled" Color="#E6E8E3" />
+    <SolidColorBrush x:Key="Login.Brush.Border" Color="#E5DDD3" />
+    <SolidColorBrush x:Key="Login.Brush.BorderHover" Color="#CDBFAF" />
+    <SolidColorBrush x:Key="Login.Brush.Text" Color="#1F1A17" />
+    <SolidColorBrush x:Key="Login.Brush.TextLabel" Color="#5C5149" />
+    <SolidColorBrush x:Key="Login.Brush.TextMuted" Color="#5C5149" />
+    <SolidColorBrush x:Key="Login.Brush.Placeholder" Color="#5F665C" />
+    <SolidColorBrush x:Key="Login.Brush.Icon" Color="#5F665C" />
+    <SolidColorBrush x:Key="Login.Brush.HoverFill" Color="#F1EAE2" />
+    <SolidColorBrush x:Key="Login.Brush.SelectedFill" Color="#FBEAE2" />
+
+</ResourceDictionary>

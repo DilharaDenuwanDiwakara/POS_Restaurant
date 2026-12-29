@@ -128,7 +128,7 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <Border Grid.RowSpan="3" Background="#80FFFFFF" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+        <Border Grid.RowSpan="3" Background="{StaticResource Brush.ScrimLight}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
             <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" Width="50" Height="50" IsIndeterminate="True"/>
         </Border>
     </Grid>

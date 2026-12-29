@@ -95,7 +95,7 @@
                     </DataGrid>
 
                     <!-- Totals + auto contra preview + actions -->
-                    <Border Grid.Row="1" Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1"
+                    <Border Grid.Row="1" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                             CornerRadius="0 0 6 6" Padding="12" Margin="0,4,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>

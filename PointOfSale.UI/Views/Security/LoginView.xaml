@@ -62,9 +62,9 @@
         </Grid.RenderTransform>
 
         <!-- Shadow caster: an empty border, so no text is ever rendered through the effect. -->
-        <Border CornerRadius="16" Background="{StaticResource Login.Brush.Surface}">
+        <Border CornerRadius="16" Background="{DynamicResource Login.Brush.Surface}">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.28" Color="#1F1A17" />
+                <DropShadowEffect BlurRadius="28" ShadowDepth="6" Direction="270" Opacity="0.28" Color="{StaticResource Color.Shadow}" />
             </Border.Effect>
         </Border>
 
@@ -79,8 +79,8 @@
                 <Border CornerRadius="16,0,0,16">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#1F1A17" Offset="0" />
-                            <GradientStop Color="#3A2A20" Offset="1" />
+                            <GradientStop Color="{DynamicResource Color.Hero.Base}" Offset="0" />
+                            <GradientStop Color="{DynamicResource Color.Hero.Start}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
@@ -102,8 +102,8 @@
                 <Border x:Name="HeroOverlay" CornerRadius="16,0,0,16" IsHitTestVisible="False">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#001F1A17" Offset="0" />
-                            <GradientStop Color="#D91F1A17" Offset="1" />
+                            <GradientStop Color="{DynamicResource Color.Hero.OverlayClear}" Offset="0" />
+                            <GradientStop Color="{DynamicResource Color.Hero.Overlay}" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
                 </Border>
@@ -120,32 +120,32 @@
 
                     <!-- Logo + wordmark -->
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="46" Height="46" CornerRadius="23" Background="White" Padding="2">
+                        <Border Width="46" Height="46" CornerRadius="23" Background="{DynamicResource Brush.Surface}" Padding="2">
                             <Ellipse>
                                 <Ellipse.Fill>
                                     <ImageBrush ImageSource="/Resources/Images/restaurant-logo.jpg" Stretch="UniformToFill" />
                                 </Ellipse.Fill>
                             </Ellipse>
                         </Border>
-                        <TextBlock Text="Nexora" Foreground="White" FontSize="24" FontWeight="SemiBold"
+                        <TextBlock Text="Nexora" Foreground="{DynamicResource Brush.TextOnPrimary}" FontSize="24" FontWeight="SemiBold"
                                    VerticalAlignment="Center" Margin="14,0,0,0" />
                     </StackPanel>
 
                     <!-- Headline -->
                     <StackPanel Grid.Row="2">
                         <Border x:Name="AccentDivider" Width="44" Height="4" CornerRadius="2" HorizontalAlignment="Left"
-                                Background="{StaticResource Login.Brush.AccentGradient}" Margin="0,0,0,16" />
-                        <TextBlock x:Name="HeadlineText" Text="Good food starts here" Foreground="White"
+                                Background="{DynamicResource Login.Brush.Accent}" Margin="0,0,0,16" />
+                        <TextBlock x:Name="HeadlineText" Text="Good food starts here" Foreground="{DynamicResource Brush.TextOnPrimary}"
                                    FontSize="32" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="38" />
                         <TextBlock x:Name="DescriptionText" Text="A fast, dependable point of sale for busy kitchens and happy dining rooms."
-                                   Foreground="#D9C9BA" FontSize="14" TextWrapping="Wrap" LineHeight="21"
+                                   Foreground="{StaticResource Brush.Hero.Text}" FontSize="14" TextWrapping="Wrap" LineHeight="21"
                                    Margin="0,12,0,0" />
 
                         <StackPanel x:Name="ProfilePanel" Orientation="Horizontal" Margin="0,26,0,0">
-                            <Ellipse Width="7" Height="7" Fill="{StaticResource Login.Brush.AccentGradient}" VerticalAlignment="Center" />
-                            <TextBlock Foreground="#B8A596" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="{DynamicResource Login.Brush.Accent}" VerticalAlignment="Center" />
+                            <TextBlock Foreground="{StaticResource Brush.Hero.TextMuted}" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center">
                                 <Run Text="Profile  " />
-                                <Run Text="{Binding SelectedProfileName, Mode=OneWay}" Foreground="#E7D9CB" FontWeight="SemiBold" />
+                                <Run Text="{Binding SelectedProfileName, Mode=OneWay}" Foreground="{StaticResource Brush.Hero.TextStrong}" FontWeight="SemiBold" />
                             </TextBlock>
                         </StackPanel>
                     </StackPanel>
@@ -153,7 +153,7 @@
             </Grid>
 
             <!-- =============================== FORM PANEL =============================== -->
-            <Border Grid.Column="1" Background="{StaticResource Login.Brush.Surface}" CornerRadius="0,16,16,0">
+            <Border Grid.Column="1" Background="{DynamicResource Login.Brush.Surface}" CornerRadius="0,16,16,0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -174,9 +174,9 @@
                         </StackPanel.RenderTransform>
 
                         <TextBlock Text="Welcome back" FontSize="28" FontWeight="SemiBold"
-                                   Foreground="{StaticResource Login.Brush.Text}" />
+                                   Foreground="{DynamicResource Login.Brush.Text}" />
                         <TextBlock x:Name="GreetingText" Text="Sign in to continue." FontSize="14"
-                                   Foreground="{StaticResource Login.Brush.TextMuted}" Margin="0,4,0,24" />
+                                   Foreground="{DynamicResource Login.Brush.TextMuted}" Margin="0,4,0,24" />
 
                         <!-- Database profile -->
                         <TextBlock Text="Database profile" Style="{StaticResource Login.Label}" />

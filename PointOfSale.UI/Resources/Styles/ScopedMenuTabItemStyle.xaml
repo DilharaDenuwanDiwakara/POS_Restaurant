@@ -19,8 +19,8 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="#007BFF"/>
-                            <Setter Property="Foreground" Value="#007BFF"/>
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource Brush.Primary}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Primary}"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                         </Trigger>
                     </ControlTemplate.Triggers>

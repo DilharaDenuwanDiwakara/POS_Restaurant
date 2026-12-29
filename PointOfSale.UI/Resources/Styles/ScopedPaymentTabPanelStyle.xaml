@@ -3,7 +3,7 @@
                     xmlns:enums="clr-namespace:PointOfSale.Core.Enums;assembly=PointOfSale.Core">
 
     <Style TargetType="TabPanel">
-        <Setter Property="Background" Value="#F7F9FA"/>
+        <Setter Property="Background" Value="{DynamicResource Brush.AppBackground}"/>
         <Setter Property="Margin" Value="8"/>
     </Style>
 

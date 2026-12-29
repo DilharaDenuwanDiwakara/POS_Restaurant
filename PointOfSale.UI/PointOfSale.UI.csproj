@@ -395,6 +395,9 @@
     <Compile Include="Converters\PinMaskConverter.cs" />
     <Compile Include="Converters\NullToVisibilityConverter.cs" />
     <Compile Include="Converters\ScaleConverter.cs" />
+    <Compile Include="Behaviors\DialogKeyboard.cs" />
+    <Compile Include="Converters\ThemeBrushConverter.cs" />
+    <Compile Include="Services\ChartPalette.cs" />
     <Compile Include="Converters\YieldPercentageBrushConverter.cs" />
     <Compile Include="Reports\ExpiryReport.cs">
       <AutoGen>True</AutoGen>
@@ -448,6 +451,8 @@
     <Compile Include="Services\CloudStorageSetupPrompt.cs" />
     <Compile Include="ViewModels\System\CloudStorageSetupViewModel.cs" />
     <Compile Include="ViewModels\System\CloudStorageSettingsViewModel.cs" />
+    <Compile Include="ViewModels\System\AppearanceViewModel.cs" />
+    <Compile Include="Services\ThemeService.cs" />
     <Compile Include="ViewModels\Accounts\AccountRegisterViewModel.cs" />
     <Compile Include="ViewModels\Accounts\AccountInquiryViewModel.cs" />
     <Compile Include="Views\Accounts\AccountInquiryView.xaml.cs">
@@ -776,6 +781,9 @@
     <Compile Include="Views\Security\Dialogs\CloudStorageSetupWindow.xaml.cs">
       <DependentUpon>CloudStorageSetupWindow.xaml</DependentUpon>
     </Compile>
+    <Compile Include="Views\System\AppearanceView.xaml.cs">
+      <DependentUpon>AppearanceView.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Views\System\CloudStorageSettingsView.xaml.cs">
       <DependentUpon>CloudStorageSettingsView.xaml</DependentUpon>
     </Compile>
@@ -867,6 +875,18 @@
       <SubType>Designer</SubType>
     </Page>
     <Page Include="Resources\Styles\SalesStyles.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Resources\Themes\Theme.TeaGreen.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Resources\Themes\Theme.Terracotta.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Resources\Themes\Theme.Navy.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -1179,6 +1199,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Security\Dialogs\CloudStorageSetupWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\System\AppearanceView.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

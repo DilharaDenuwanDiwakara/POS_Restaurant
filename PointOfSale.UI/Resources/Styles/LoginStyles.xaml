@@ -7,42 +7,13 @@
          ================================================================================= -->
 
     <!-- ============================== Palette ============================== -->
-    <Color x:Key="Login.Color.Accent">#B8461E</Color>
-    <SolidColorBrush x:Key="Login.Brush.Accent" Color="#B8461E" />
-    <SolidColorBrush x:Key="Login.Brush.AccentHover" Color="#A33C17" />
-    <SolidColorBrush x:Key="Login.Brush.AccentPressed" Color="#8C3213" />
-    <SolidColorBrush x:Key="Login.Brush.AccentRing" Color="#EBB19C" />
 
-    <!-- Brand gradient: Sign In button + divider line -->
-    <LinearGradientBrush x:Key="Login.Brush.AccentGradient" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#FF6B35" Offset="0" />
-        <GradientStop Color="#E8305A" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Login.Brush.AccentGradientHover" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#F25A22" Offset="0" />
-        <GradientStop Color="#D61F4B" Offset="1" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="Login.Brush.AccentGradientPressed" StartPoint="0,0" EndPoint="1,0">
-        <GradientStop Color="#D94A17" Offset="0" />
-        <GradientStop Color="#B8173F" Offset="1" />
-    </LinearGradientBrush>
-    <SolidColorBrush x:Key="Login.Brush.Surface" Color="#FAF7F2" />
-    <SolidColorBrush x:Key="Login.Brush.Input" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="Login.Brush.InputDisabled" Color="#F1EBE3" />
-    <SolidColorBrush x:Key="Login.Brush.Border" Color="#E3DACF" />
-    <SolidColorBrush x:Key="Login.Brush.BorderHover" Color="#CDBFAF" />
-    <SolidColorBrush x:Key="Login.Brush.Text" Color="#2B211B" />
-    <SolidColorBrush x:Key="Login.Brush.TextLabel" Color="#5A4C42" />
-    <SolidColorBrush x:Key="Login.Brush.TextMuted" Color="#76695E" />
-    <SolidColorBrush x:Key="Login.Brush.Placeholder" Color="#8A7C70" />
-    <SolidColorBrush x:Key="Login.Brush.Icon" Color="#9A8B7E" />
-    <SolidColorBrush x:Key="Login.Brush.Danger" Color="#B42318" />
-    <SolidColorBrush x:Key="Login.Brush.DangerBg" Color="#FDECEA" />
-    <SolidColorBrush x:Key="Login.Brush.DangerBorder" Color="#F5C2BB" />
-    <SolidColorBrush x:Key="Login.Brush.Warning" Color="#9A5B00" />
-    <SolidColorBrush x:Key="Login.Brush.WarningBg" Color="#FFF4DC" />
-    <SolidColorBrush x:Key="Login.Brush.HoverFill" Color="#F6EDE4" />
-    <SolidColorBrush x:Key="Login.Brush.SelectedFill" Color="#FBEAE2" />
+    <!-- Sign In button + divider line use the theme accent (Login.Brush.Accent / AccentHover / AccentPressed) -->
+    <SolidColorBrush x:Key="Login.Brush.Danger" Color="{StaticResource Color.Danger}" />
+    <SolidColorBrush x:Key="Login.Brush.DangerBg" Color="{StaticResource Color.DangerSoft}" />
+    <SolidColorBrush x:Key="Login.Brush.DangerBorder" Color="{StaticResource Color.DangerBorder}" />
+    <SolidColorBrush x:Key="Login.Brush.Warning" Color="{StaticResource Color.Warning}" />
+    <SolidColorBrush x:Key="Login.Brush.WarningBg" Color="{StaticResource Color.WarningSoft}" />
 
     <FontFamily x:Key="Login.Font.Icons">Segoe MDL2 Assets</FontFamily>
 
@@ -102,7 +73,7 @@
     <Style x:Key="Login.Label" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.TextLabel}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.TextLabel}" />
         <Setter Property="Margin" Value="2,0,0,6" />
     </Style>
 
@@ -114,7 +85,7 @@
     </Style>
 
     <Style x:Key="Login.Placeholder" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.Placeholder}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Placeholder}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="IsHitTestVisible" Value="False" />
@@ -124,16 +95,16 @@
     <Style x:Key="Login.InputChrome" TargetType="Border">
         <Setter Property="Height" Value="44" />
         <Setter Property="CornerRadius" Value="10" />
-        <Setter Property="Background" Value="{StaticResource Login.Brush.Input}" />
-        <Setter Property="BorderBrush" Value="{StaticResource Login.Brush.Border}" />
+        <Setter Property="Background" Value="{DynamicResource Login.Brush.Input}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Login.Brush.Border}" />
         <Setter Property="BorderThickness" Value="1.5" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="BorderBrush" Value="{StaticResource Login.Brush.BorderHover}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Login.Brush.BorderHover}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                <Setter Property="BorderBrush" Value="{StaticResource Login.Brush.Accent}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Login.Brush.Accent}" />
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -142,13 +113,13 @@
     <Style x:Key="Login.InputIcon" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Login.Font.Icons}" />
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.Icon}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Icon}" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="IsHitTestVisible" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsKeyboardFocusWithin, RelativeSource={RelativeSource AncestorType=Border}}" Value="True">
-                <Setter Property="Foreground" Value="{StaticResource Login.Brush.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Accent}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
@@ -157,9 +128,9 @@
     <Style x:Key="Login.TextBox" TargetType="TextBox">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.Text}" />
-        <Setter Property="CaretBrush" Value="{StaticResource Login.Brush.Accent}" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Login.Brush.Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Text}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Login.Brush.Accent}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Login.Brush.Accent}" />
         <Setter Property="SelectionOpacity" Value="0.35" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -183,9 +154,9 @@
     <Style x:Key="Login.PasswordBox" TargetType="PasswordBox">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.Text}" />
-        <Setter Property="CaretBrush" Value="{StaticResource Login.Brush.Accent}" />
-        <Setter Property="SelectionBrush" Value="{StaticResource Login.Brush.Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Text}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource Login.Brush.Accent}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource Login.Brush.Accent}" />
         <Setter Property="SelectionOpacity" Value="0.35" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="PasswordChar" Value="●" />
@@ -212,7 +183,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.Icon}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Icon}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
@@ -224,11 +195,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Login.Brush.Accent}" />
+                            <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Login.Brush.Accent}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Glyph" Property="Text" Value="&#xED1A;" />
-                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Login.Brush.Accent}" />
+                            <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Login.Brush.Accent}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -250,7 +221,7 @@
     </Style>
 
     <Style x:Key="Login.ComboBoxItem" TargetType="ComboBoxItem">
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Text}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Padding" Value="12,10" />
         <Setter Property="Margin" Value="0,1" />
@@ -270,16 +241,16 @@
                             <ContentPresenter VerticalAlignment="Center" />
                             <TextBlock x:Name="Check" Grid.Column="1" Text="&#xE73E;"
                                        FontFamily="{StaticResource Login.Font.Icons}" FontSize="12"
-                                       Foreground="{StaticResource Login.Brush.Accent}"
+                                       Foreground="{DynamicResource Login.Brush.Accent}"
                                        VerticalAlignment="Center" Visibility="Collapsed" />
                         </Grid>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Login.Brush.HoverFill}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Login.Brush.HoverFill}" />
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Login.Brush.SelectedFill}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Login.Brush.SelectedFill}" />
                             <Setter TargetName="Check" Property="Visibility" Value="Visible" />
                             <Setter Property="FontWeight" Value="SemiBold" />
                         </Trigger>
@@ -292,7 +263,7 @@
     <!-- Tag = leading icon glyph. -->
     <Style x:Key="Login.ComboBox" TargetType="ComboBox">
         <Setter Property="Height" Value="44" />
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.Text}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Text}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
@@ -305,8 +276,8 @@
                 <ControlTemplate TargetType="ComboBox">
                     <Grid x:Name="Root">
                         <Border x:Name="Chrome"
-                                Background="{StaticResource Login.Brush.Input}"
-                                BorderBrush="{StaticResource Login.Brush.Border}"
+                                Background="{DynamicResource Login.Brush.Input}"
+                                BorderBrush="{DynamicResource Login.Brush.Border}"
                                 BorderThickness="1.5" CornerRadius="10">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -316,7 +287,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="Icon" Text="{TemplateBinding Tag}"
                                            FontFamily="{StaticResource Login.Font.Icons}" FontSize="16"
-                                           Foreground="{StaticResource Login.Brush.Icon}"
+                                           Foreground="{DynamicResource Login.Brush.Icon}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 <ContentPresenter Grid.Column="1"
                                                   Content="{TemplateBinding SelectionBoxItem}"
@@ -325,7 +296,7 @@
                                                   VerticalAlignment="Center" IsHitTestVisible="False" />
                                 <TextBlock x:Name="Chevron" Grid.Column="2" Text="&#xE70D;"
                                            FontFamily="{StaticResource Login.Font.Icons}" FontSize="10"
-                                           Foreground="{StaticResource Login.Brush.Icon}"
+                                           Foreground="{DynamicResource Login.Brush.Icon}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Grid>
                         </Border>
@@ -341,15 +312,15 @@
                                   Margin="0,0,0,14">
                                 <!-- shadow lives on an empty sibling so no text is ever inside an effect -->
                                 <Border Margin="4,10,4,4" CornerRadius="10"
-                                        Background="{StaticResource Login.Brush.Input}">
+                                        Background="{DynamicResource Login.Brush.Input}">
                                     <Border.Effect>
                                         <DropShadowEffect BlurRadius="12" ShadowDepth="3" Direction="270"
-                                                          Opacity="0.18" Color="#2B211B" />
+                                                          Opacity="0.18" Color="{StaticResource Color.Shadow}" />
                                     </Border.Effect>
                                 </Border>
                                 <Border Margin="4,10,4,4" CornerRadius="10" Padding="4"
-                                        Background="{StaticResource Login.Brush.Input}"
-                                        BorderBrush="{StaticResource Login.Brush.Border}" BorderThickness="1">
+                                        Background="{DynamicResource Login.Brush.Input}"
+                                        BorderBrush="{DynamicResource Login.Brush.Border}" BorderThickness="1">
                                     <ScrollViewer SnapsToDevicePixels="True" CanContentScroll="True">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
                                     </ScrollViewer>
@@ -359,21 +330,21 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource Login.Brush.BorderHover}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Login.Brush.BorderHover}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource Login.Brush.Accent}" />
-                            <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource Login.Brush.Accent}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Login.Brush.Accent}" />
+                            <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Login.Brush.Accent}" />
                         </Trigger>
                         <Trigger Property="IsDropDownOpen" Value="True">
-                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource Login.Brush.Accent}" />
-                            <Setter TargetName="Icon" Property="Foreground" Value="{StaticResource Login.Brush.Accent}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource Login.Brush.Accent}" />
+                            <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource Login.Brush.Accent}" />
                             <Setter TargetName="Chevron" Property="Text" Value="&#xE70E;" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Chrome" Property="Background" Value="{StaticResource Login.Brush.InputDisabled}" />
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource Login.Brush.InputDisabled}" />
                             <Setter TargetName="Chevron" Property="Visibility" Value="Collapsed" />
-                            <Setter Property="Foreground" Value="{StaticResource Login.Brush.TextMuted}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Login.Brush.TextMuted}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -385,7 +356,7 @@
     <!-- ============================== Buttons ============================== -->
     <Style x:Key="Login.PrimaryButton" TargetType="Button">
         <Setter Property="Height" Value="46" />
-        <Setter Property="Foreground" Value="White" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
@@ -395,8 +366,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <!-- gradient fill is its own layer so the disabled state can fade it without fading the label -->
-                        <Border x:Name="Fill" CornerRadius="10" Background="{StaticResource Login.Brush.AccentGradient}" />
+                        <!-- solid theme-accent fill, its own layer so the disabled state can restyle it without touching the label -->
+                        <Border x:Name="Fill" CornerRadius="10" Background="{DynamicResource Login.Brush.Accent}" />
                         <Border x:Name="Ring" CornerRadius="10" BorderBrush="Transparent" BorderThickness="2" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <Path x:Name="Spinner" Visibility="Collapsed"
@@ -417,25 +388,25 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Fill" Property="Background" Value="{StaticResource Login.Brush.AccentGradientHover}" />
+                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource Login.Brush.AccentHover}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Ring" Property="BorderBrush" Value="{StaticResource Login.Brush.AccentRing}" />
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Login.Brush.AccentRing}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Fill" Property="Background" Value="{StaticResource Login.Brush.AccentGradientPressed}" />
+                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource Login.Brush.AccentPressed}" />
                         </Trigger>
-                        <!-- Disabled: same gradient at reduced opacity, with a dark label so it stays clearly readable. -->
+                        <!-- Disabled: shared disabled colours so the label stays readable (4.5:1). -->
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Fill" Property="Opacity" Value="0.45" />
-                            <Setter Property="Foreground" Value="#4A1F10" />
+                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource Brush.DisabledBackground}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.DisabledText}" />
                             <Setter Property="Cursor" Value="Arrow" />
                         </Trigger>
                         <!-- Loading: command is running (so the button is technically disabled) but should look active. -->
                         <DataTrigger Binding="{Binding IsBusy}" Value="True">
                             <Setter TargetName="Fill" Property="Opacity" Value="1" />
-                            <Setter TargetName="Fill" Property="Background" Value="{StaticResource Login.Brush.AccentGradientHover}" />
-                            <Setter Property="Foreground" Value="White" />
+                            <Setter TargetName="Fill" Property="Background" Value="{DynamicResource Login.Brush.AccentHover}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
                             <Setter Property="Cursor" Value="Wait" />
                             <Setter TargetName="Spinner" Property="Visibility" Value="Visible" />
                             <Setter TargetName="BusyText" Property="Visibility" Value="Visible" />
@@ -461,7 +432,7 @@
     </Style>
 
     <Style x:Key="Login.LinkButton" TargetType="Button">
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.Accent}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.Accent}" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Cursor" Value="Hand" />
@@ -491,7 +462,7 @@
     <Style x:Key="Login.WindowButton" TargetType="Button">
         <Setter Property="Width" Value="40" />
         <Setter Property="Height" Value="32" />
-        <Setter Property="Foreground" Value="{StaticResource Login.Brush.TextMuted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Login.Brush.TextMuted}" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Cursor" Value="Hand" />
@@ -506,11 +477,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#EFE6DA" />
-                            <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource Login.Brush.Text}" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SecondaryHover}" />
+                            <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Login.Brush.Text}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#E3D7C8" />
+                            <Setter TargetName="Root" Property="Background" Value="{DynamicResource Brush.SecondaryPressed}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -530,11 +501,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#D92D20" />
-                            <Setter TargetName="Glyph" Property="Foreground" Value="White" />
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.Danger}" />
+                            <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Brush.TextOnPrimary}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Root" Property="Background" Value="#B42318" />
+                            <Setter TargetName="Root" Property="Background" Value="{StaticResource Brush.Danger}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

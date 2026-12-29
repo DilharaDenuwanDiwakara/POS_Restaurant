@@ -13,6 +13,7 @@ using CrystalDecisions.CrystalReports.Engine;
 using CrystalDecisions.Shared;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.Win32;
 using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.Inventory;
@@ -20,6 +21,7 @@ using PointOfSale.Core.Interfaces.Repositories.System;
 using PointOfSale.Core.Models.Inventory;
 using PointOfSale.Core.Models.System;
 using PointOfSale.UI.Commands;
+using PointOfSale.UI.Services;
 
 namespace PointOfSale.UI.ViewModels.Inventory
 {
@@ -38,8 +40,11 @@ namespace PointOfSale.UI.ViewModels.Inventory
             ICategoryRepository categoryRepository,
             IBranchRepository branchRepository,
             ILocationRepository locationRepository,
-            IProductRepository productRepository)
+            IProductRepository productRepository,
+            IThemeService themeService)
         {
+            _themeService = themeService;
+            WeakEventManager<IThemeService, EventArgs>.AddHandler(_themeService, nameof(IThemeService.ThemeChanged), (s, e) => BuildCategorySeries());
             _reportRepository = reportRepository;
             _categoryRepository = categoryRepository;
             _branchRepository = branchRepository;
@@ -239,6 +244,26 @@ namespace PointOfSale.UI.ViewModels.Inventory
             }
         }
 
+        private readonly IThemeService _themeService;
+        private List<CategoryValueDto> _lastCategoryValues;
+
+        // Slices cycle through the theme's chart colours (Chart1..Chart4).
+        private void BuildCategorySeries()
+        {
+            if (_lastCategoryValues == null)
+                return;
+
+            InventoryValueSeries = _lastCategoryValues.Select((item, index) => (ISeries)new PieSeries<double>
+            {
+                Values = new double[] { (double)item.TotalValue },
+                Name = item.CategoryName,
+                Fill = new SolidColorPaint(ChartPalette.Series(_themeService, index)),
+                ToolTipLabelFormatter = point => $"{point.Context.Series.Name}: {point.Coordinate.PrimaryValue:N2}",
+                DataLabelsPosition = LiveChartsCore.Measure.PolarLabelsPosition.Middle,
+                DataLabelsFormatter = point => $"{point.Coordinate.PrimaryValue:N0}"
+            }).ToArray();
+        }
+
         // Chart uses LocationId so it matches the selected stock report location.
         private async Task LoadCategoryChart()
         {
@@ -251,16 +276,8 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
             try
             {
-                var data = await _reportRepository.GetInventoryValueByCategoryAsync(SelectedLocation.Id);
-
-                InventoryValueSeries = data.Select(item => new PieSeries<double>
-                {
-                    Values = new double[] { (double)item.TotalValue },
-                    Name = item.CategoryName,
-                    ToolTipLabelFormatter = point => $"{point.Context.Series.Name}: {point.Coordinate.PrimaryValue:N2}",
-                    DataLabelsPosition = LiveChartsCore.Measure.PolarLabelsPosition.Middle,
-                    DataLabelsFormatter = point => $"{point.Coordinate.PrimaryValue:N0}"
-                }).ToArray();
+                _lastCategoryValues = await _reportRepository.GetInventoryValueByCategoryAsync(SelectedLocation.Id);
+                BuildCategorySeries();
             }
             catch (Exception ex)
             {

@@ -4,15 +4,18 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.Restaurant;
 using PointOfSale.Core.Interfaces.Repositories.System;
 using PointOfSale.Core.Models.System;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
+using PointOfSale.UI.Services;
 
 namespace PointOfSale.UI.ViewModels.Restaurant
 {
@@ -24,12 +27,16 @@ namespace PointOfSale.UI.ViewModels.Restaurant
         private readonly AsyncRelayCommand _generateReportCommand;
         private readonly List<RepeatCustomerDetailDto> _allRepeatCustomers = new List<RepeatCustomerDetailDto>();
         private bool _isInitialized;
+        private readonly IThemeService _themeService;
 
         public RestaurantReportsViewModel(
             IRestaurantReportRepository reportRepository,
             IBranchRepository branchRepository,
-            IUserSessionService userSessionService)
+            IUserSessionService userSessionService,
+            IThemeService themeService)
         {
+            _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
+            WeakEventManager<IThemeService, EventArgs>.AddHandler(_themeService, nameof(IThemeService.ThemeChanged), (s, e) => BuildStewardChart());
             _reportRepository = reportRepository ?? throw new ArgumentNullException(nameof(reportRepository));
             _branchRepository = branchRepository ?? throw new ArgumentNullException(nameof(branchRepository));
             _userSessionService = userSessionService ?? throw new ArgumentNullException(nameof(userSessionService));
@@ -265,7 +272,8 @@ namespace PointOfSale.UI.ViewModels.Restaurant
                 new ColumnSeries<int>
                 {
                     Name = "Table Visits",
-                    Values = StewardPerformance.Select(s => s.ServingCount).ToArray()
+                    Values = StewardPerformance.Select(s => s.ServingCount).ToArray(),
+                    Fill = new SolidColorPaint(ChartPalette.Series(_themeService, 0))
                 }
             };
 

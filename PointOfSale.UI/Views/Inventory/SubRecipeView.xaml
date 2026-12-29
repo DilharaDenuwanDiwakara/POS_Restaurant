@@ -70,18 +70,18 @@
                             Margin="12,20,0,0"
                             Padding="14,7"
                             MinWidth="120"
-                            Background="#EEF4FF"
-                            BorderBrush="#C9D8FF"
+                            Background="{DynamicResource Brush.PrimarySoft}"
+                            BorderBrush="{DynamicResource Brush.Border}"
                             BorderThickness="1"
                             CornerRadius="4"
                             VerticalAlignment="Top">
                         <StackPanel>
                             <TextBlock Text="Base UOM"
                                        FontSize="10"
-                                       Foreground="#5F6B85" />
+                                       Foreground="{DynamicResource Brush.TextMuted}" />
                             <TextBlock Text="{Binding SelectedPrepItem.UnitMeasureName, TargetNullValue='-'}"
                                        FontWeight="SemiBold"
-                                       Foreground="#223B8F" />
+                                       Foreground="{DynamicResource Brush.Primary}" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -186,8 +186,8 @@
                 <Border Grid.Row="3"
                         Margin="0,10,0,0"
                         Padding="16,12"
-                        Background="#F7F9FC"
-                        BorderBrush="#E0E6F0"
+                        Background="{DynamicResource Brush.AppBackground}"
+                        BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1"
                         CornerRadius="4">
                     <Grid>
@@ -199,13 +199,13 @@
                         <TextBlock Text="Total Recipe Cost"
                                    VerticalAlignment="Center"
                                    FontWeight="SemiBold"
-                                   Foreground="#334155" />
+                                   Foreground="{DynamicResource Brush.Text}" />
                         <TextBlock Grid.Column="1"
                                    Text="{Binding TotalRecipeCost, StringFormat='Rs. {0:N2}'}"
                                    VerticalAlignment="Center"
                                    FontSize="16"
                                    FontWeight="Bold"
-                                   Foreground="#223B8F" />
+                                   Foreground="{DynamicResource Brush.Primary}" />
                     </Grid>
                 </Border>
 

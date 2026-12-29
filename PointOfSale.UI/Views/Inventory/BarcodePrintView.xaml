@@ -46,7 +46,7 @@
                         
                     </StackPanel>
 
-                    <ListBox ItemsSource="{Binding SearchResults}" BorderThickness="1" BorderBrush="{StaticResource Brush.Card.Border}" Padding="12 8">
+                    <ListBox ItemsSource="{Binding SearchResults}" BorderThickness="1" BorderBrush="{DynamicResource Brush.Card.Border}" Padding="12 8">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal">

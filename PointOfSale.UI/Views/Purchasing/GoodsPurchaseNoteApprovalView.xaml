@@ -235,8 +235,8 @@
                         Grid.Row="2"
                         Margin="0,8,0,0"
                         Padding="8"
-                        Background="#F8F9FA"
-                        BorderBrush="#E1E8ED"
+                        Background="{DynamicResource Brush.AppBackground}"
+                        BorderBrush="{DynamicResource Brush.Border}"
                         BorderThickness="1"
                         CornerRadius="6">
                         <StackPanel>
@@ -312,7 +312,7 @@
                                     HorizontalAlignment="Right"
                                     FontSize="16"
                                     FontWeight="Bold"
-                                    Foreground="{StaticResource BrandBrush}"
+                                    Foreground="{DynamicResource BrandBrush}"
                                     Text="{Binding SelectedPO.TotalAmount, StringFormat='Rs. {0:N2}'}"
                                     TextAlignment="Right" />
                             </Grid>

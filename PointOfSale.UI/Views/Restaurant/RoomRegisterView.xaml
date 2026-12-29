@@ -25,12 +25,12 @@
 
                     <TextBlock Text="Room Image" Style="{StaticResource LabelStyle}"/>
 
-                    <Border Height="200" Background="#F1F2F6" CornerRadius="6" Margin="0,0,0,8" BorderBrush="#E0E0E0" BorderThickness="1">
+                    <Border Height="200" Background="{DynamicResource Brush.AppBackground}" CornerRadius="6" Margin="0,0,0,8" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
                         <Grid>
                             <Image Source="{Binding RoomImageUrl}" Stretch="UniformToFill"/>
                             <TextBlock Text="No Image"
                                        VerticalAlignment="Center" HorizontalAlignment="Center"
-                                       Foreground="#A0A0A0"
+                                       Foreground="{DynamicResource Brush.DisabledText}"
                                        Visibility="{Binding RoomImageUrl, Converter={StaticResource NullToVisibilityConverter}}"/>
                         </Grid>
                     </Border>
@@ -110,7 +110,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Background="#F1F2F6" Padding="12,8">
+                    <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>

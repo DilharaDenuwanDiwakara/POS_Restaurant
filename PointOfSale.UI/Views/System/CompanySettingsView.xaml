@@ -19,8 +19,8 @@
                            Margin="0,0,0,8"/>
 
                 <Border Height="200"
-                        Background="#F6F8FB"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        Background="{DynamicResource Brush.AppBackground}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         BorderThickness="1"
                         CornerRadius="8"
                         Margin="0,0,0,12">
@@ -34,12 +34,12 @@
                                     Visibility="{Binding LogoUrl, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Inverse}">
                             <TextBlock Text="No Logo Selected"
                                        HorizontalAlignment="Center"
-                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                       Foreground="{DynamicResource Brush.Text.Muted}"
                                        FontWeight="SemiBold"/>
                             <TextBlock Text="Use Upload Logo to choose an image file."
                                        HorizontalAlignment="Center"
                                        Margin="0,4,0,0"
-                                       Foreground="{StaticResource Brush.Text.Muted}"
+                                       Foreground="{DynamicResource Brush.Text.Muted}"
                                        FontSize="12"/>
                         </StackPanel>
                     </Grid>
@@ -222,7 +222,7 @@
 
                     <Border Grid.Row="1"
                             BorderThickness="0,1,0,0"
-                            BorderBrush="{StaticResource Brush.Card.Border}"
+                            BorderBrush="{DynamicResource Brush.Card.Border}"
                             Padding="0,12,0,0"
                             Margin="0,12,0,0">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

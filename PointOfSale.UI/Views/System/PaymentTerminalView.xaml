@@ -80,7 +80,7 @@
                 <!-- Action Buttons -->
                 <Border Grid.Row="1"
                         BorderThickness="0,1,0,0"
-                        BorderBrush="#E0E0E0"
+                        BorderBrush="{DynamicResource Brush.Border}"
                         Padding="0,12,0,0">
                     <StackPanel Orientation="Horizontal">
                         <Button Content="{Binding SaveButtonText}"
@@ -106,7 +106,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- List Header -->
-                <Border Background="#F1F2F6" Padding="12,8">
+                <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -163,7 +163,7 @@
                 <!-- Delete Footer -->
                 <Border Grid.Row="2"
                         BorderThickness="0,1,0,0"
-                        BorderBrush="{StaticResource Brush.Card.Border}"
+                        BorderBrush="{DynamicResource Brush.Card.Border}"
                         Padding="0,10,0,0"
                         Margin="0,8,0,0">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

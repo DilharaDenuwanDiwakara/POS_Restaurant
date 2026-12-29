@@ -14,6 +14,7 @@
     <converters:BoolToColorConverter x:Key="BoolToColorConverter" />
     <converters:BoolToStatusTextConverter x:Key="BoolToStatusTextConverter" />
     <converters:ScaleConverter x:Key="ScaleConverter" />
+    <converters:ThemeBrushConverter x:Key="ThemeBrushConverter" />
     <converters:MarginColorConverter x:Key="MarginColorConverter" />
     <converters:PinMaskConverter x:Key="PinMaskConverter" />
     <converters:YieldPercentageBrushConverter x:Key="YieldPercentageBrushConverter" />

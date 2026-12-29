@@ -32,10 +32,15 @@
             <!--  Merged Styles  -->
             <ResourceDictionary.MergedDictionaries>
 
+                <!--  Colours first: every other dictionary depends on them  -->
+                <ResourceDictionary Source="/Resources/Themes/Colors.xaml" />
+
+                <!--  Active colour theme. ThemeService swaps this dictionary at runtime; default is Tea Green.  -->
+                <ResourceDictionary Source="/Resources/Themes/Theme.TeaGreen.xaml" />
+
                 <!--  Converters  -->
                 <ResourceDictionary Source="/Resources/Converters.xaml" />
 
-                <ResourceDictionary Source="/Resources/Themes/Colors.xaml" />
                 <ResourceDictionary Source="/Resources/Themes/Icons.xaml" />
 
 
@@ -58,7 +63,7 @@
                 Direction="270"
                 Opacity="0.15"
                 ShadowDepth="3"
-                Color="Black" />
+                Color="{StaticResource Color.Shadow}" />
 
             <!--  Data  template  -->
             <DataTemplate DataType="{x:Type viewmodelssecurity:UserViewModel}">
@@ -342,6 +347,10 @@
 
             <DataTemplate DataType="{x:Type viewmodelsystem:CloudStorageSettingsViewModel}">
                 <viewsystem:CloudStorageSettingsView />
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type viewmodelsystem:AppearanceViewModel}">
+                <viewsystem:AppearanceView />
             </DataTemplate>
 
             <DataTemplate DataType="{x:Type viewmodelsystem:CompanySettingsViewModel}">

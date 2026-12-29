@@ -97,7 +97,7 @@
                             </Grid.RowDefinitions>
 
                             <!-- Item Entry Form -->
-                            <Border Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1"
+                            <Border Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                         CornerRadius="6" Padding="8" Margin="0,0,0,4">
                                 <Grid>
                                     <Grid.RowDefinitions>
@@ -147,11 +147,11 @@
 
                                         <StackPanel Grid.Column="2" Margin="0 0 8 0">
                                             <TextBlock Text="UOM:" Style="{StaticResource LabelStyle}"/>
-                                            <Border Background="#EAF2FB" BorderBrush="#5B8DB8" BorderThickness="1"
+                                            <Border Background="{DynamicResource Brush.PrimarySoft}" BorderBrush="{DynamicResource Brush.Primary}" BorderThickness="1"
                                                     CornerRadius="4" Height="30" VerticalAlignment="Top">
                                                 <TextBlock Text="{Binding SelectedUnitMeasureName}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                                                           FontSize="12" FontWeight="SemiBold" Foreground="#2C5F8A"
+                                                           FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Primary}"
                                                            Padding="4,0"/>
                                             </Border>
                                         </StackPanel>
@@ -210,7 +210,7 @@
                                 </Grid>
                             </Border>
 
-                            <Border Grid.Row="1" Background="#F1F2F6" Padding="12,8" Visibility="Collapsed">
+                            <Border Grid.Row="1" Background="{DynamicResource Brush.AppBackground}" Padding="12,8" Visibility="Collapsed">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -289,7 +289,7 @@
                             </DataGrid>
 
                             <!-- Total Summary Section -->
-                            <Border Grid.Row="3" Background="#F8F9FA" BorderBrush="#E1E8ED" BorderThickness="1"
+                            <Border Grid.Row="3" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                                      CornerRadius="6" Padding="8" Margin="0,4,0,0">
 
                                 <StackPanel HorizontalAlignment="Right" Width="280">
@@ -330,7 +330,7 @@
                                                    FontSize="18"
                                                    FontWeight="Bold"
                                                    TextAlignment="Right"
-                                                   Foreground="{StaticResource BrandBrush}"/>
+                                                   Foreground="{DynamicResource BrandBrush}"/>
 
                                     </Grid>
                                 </StackPanel>
@@ -411,8 +411,8 @@
 
                         <DataGrid.RowDetailsTemplate>
                             <DataTemplate>
-                                <Border Background="#F4F6F8"
-                                        BorderBrush="#D8DEE6"
+                                <Border Background="{DynamicResource Brush.AppBackground}"
+                                        BorderBrush="{DynamicResource Brush.Border}"
                                         BorderThickness="0,1,0,1"
                                         Margin="0,12,0,12"
                                         Padding="40,0,12,0"
@@ -421,7 +421,7 @@
                                         Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
                                     <Grid>
                                         <TextBlock Text="Loading supplier return items..."
-                                                   Foreground="#64748B"
+                                                   Foreground="{DynamicResource Brush.TextMuted}"
                                                    Margin="4,0,0,8">
                                             <TextBlock.Style>
                                                 <StaticResource ResourceKey="Style.View.Shared.TextBlock.03" />
@@ -523,7 +523,7 @@
                     </DataGrid>
 
                     <Border Grid.Row="2" Style="{StaticResource PanelCardStyle}" Margin="0">
-                        <TextBlock Text="{Binding ResultCountMessage}" HorizontalAlignment="Right" Foreground="Gray"/>
+                        <TextBlock Text="{Binding ResultCountMessage}" HorizontalAlignment="Right" Foreground="{DynamicResource Brush.TextMuted}"/>
                     </Border>
                 </Grid>
             </TabItem>

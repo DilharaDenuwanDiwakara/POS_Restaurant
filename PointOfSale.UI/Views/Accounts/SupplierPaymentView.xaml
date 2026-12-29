@@ -58,7 +58,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Data Grid Header -->
-                    <Border Grid.Row="0" Background="#F1F2F6" Padding="12,8">
+                    <Border Grid.Row="0" Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -292,8 +292,8 @@
                     <!-- Right Side - Summary and Actions -->
                     <StackPanel Grid.Column="1" Orientation="Vertical" HorizontalAlignment="Right">
                         <!-- Total Summary -->
-                        <Border Background="White" 
-                                BorderBrush="#E1E8ED" 
+                        <Border Background="{DynamicResource Brush.Surface}" 
+                                BorderBrush="{DynamicResource Brush.Border}" 
                                 BorderThickness="1" 
                                 CornerRadius="6" 
                                 Padding="12,8"
@@ -324,7 +324,7 @@
                                            Text="Total Payment:" 
                                            FontWeight="Bold"
                                            FontSize="14"
-                                           Foreground="{StaticResource Brush.Text.Primary}"
+                                           Foreground="{DynamicResource Brush.Text.Primary}"
                                            Margin="0,4,16,0"/>
 
                                 <TextBlock Grid.Row="1" Grid.Column="1" 

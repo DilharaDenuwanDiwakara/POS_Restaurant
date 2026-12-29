@@ -7,12 +7,8 @@
         ResizeMode="NoResize"
         ShowInTaskbar="False"
         WindowStartupLocation="CenterOwner"
-        Background="#F8FAFC"
+        Background="{DynamicResource Brush.AppBackground}"
         KeyboardNavigation.TabNavigation="Cycle">
-    <Window.InputBindings>
-        <KeyBinding Key="Enter" Command="{Binding SaveCommand}" />
-        <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
-    </Window.InputBindings>
 
     <Border Margin="16" Padding="20" Style="{StaticResource SalesSectionCardStyle}">
         <Grid>
@@ -26,8 +22,8 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <TextBlock FontSize="20" FontWeight="Bold" Foreground="{StaticResource SalesTextBrush}" Text="Guide Commission" />
-            <TextBlock Grid.Row="1" Margin="0,5,0,0" FontSize="12" Foreground="{StaticResource SalesMutedBrush}" Text="{Binding InformationMessage}" TextWrapping="Wrap" />
+            <TextBlock FontSize="20" FontWeight="Bold" Foreground="{DynamicResource SalesTextBrush}" Text="Guide Commission" />
+            <TextBlock Grid.Row="1" Margin="0,5,0,0" FontSize="12" Foreground="{DynamicResource SalesMutedBrush}" Text="{Binding InformationMessage}" TextWrapping="Wrap" />
 
             <Grid Grid.Row="2" Margin="0,18,0,0">
                 <Grid.ColumnDefinitions>
@@ -55,10 +51,10 @@
                 <Button IsTabStop="False" Command="{Binding ApplyPresetCommand}" CommandParameter="0" Content="Clear" Style="{StaticResource QuickDiscountButtonStyle}" />
             </UniformGrid>
 
-            <Border Grid.Row="4" Margin="0,12,0,0" Padding="10" Background="#EFF6FF" BorderBrush="{StaticResource SalesAccentSoftBrush}" BorderThickness="1" CornerRadius="8">
+            <Border Grid.Row="4" Margin="0,12,0,0" Padding="10" Background="{DynamicResource Brush.PrimarySoft}" BorderBrush="{DynamicResource SalesAccentSoftBrush}" BorderThickness="1" CornerRadius="8">
                 <StackPanel>
-                    <TextBlock FontSize="11" Foreground="{StaticResource SalesMutedBrush}" Text="{Binding EligibleBaseLabel}" />
-                    <TextBlock Margin="0,3,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource SalesAccentBrush}" Text="{Binding PayableLabel}" />
+                    <TextBlock FontSize="11" Foreground="{DynamicResource SalesMutedBrush}" Text="{Binding EligibleBaseLabel}" />
+                    <TextBlock Margin="0,3,0,0" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource SalesAccentBrush}" Text="{Binding PayableLabel}" />
                 </StackPanel>
             </Border>
 
@@ -69,7 +65,8 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <ComboBox Height="42"
+                    <ComboBox x:Name="GuideComboBox"
+                              Height="42"
                               TabIndex="1"
                               DisplayMemberPath="DisplayName"
                               ItemsSource="{Binding Guides}"
@@ -86,7 +83,8 @@
                 </Grid>
 
                 <TextBlock Margin="0,12,0,0" Style="{StaticResource InputLabelStyle}" Text="GUIDE NOTE / REF" />
-                <TextBox Margin="0,6,0,0"
+                <TextBox x:Name="GuideNoteTextBox"
+                         Margin="0,6,0,0"
                          Height="42"
                          MaxLength="200"
                          TabIndex="2"

@@ -674,6 +674,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                     OnPropertyChanged(nameof(CashGiven));
                     OnPropertyChanged(nameof(CustomerGaveAmount));
                     CalculateChange();
+                    RaiseCashBalanceChanged();
                     ValidatePayment();
                     RaiseSaveCommandState();
                 }
@@ -706,9 +707,63 @@ namespace PointOfSale.UI.ViewModels.Sales
                     OnPropertyChanged(nameof(HasRemainingBalance));
                     OnPropertyChanged(nameof(ChangeDueAmount));
                     CalculateChange();
+                    RaiseCashBalanceChanged();
                     RaiseSaveCommandState();
                 }
             }
+        }
+
+        // ---- Keyboard / cash entry helpers (UI state only; no calculation changes) ----
+        public bool IsCashAmountEnough => CurrentPaymentAmount > 0m && CurrentPaymentAmount >= RemainingBalance;
+        public string CashBalanceLabel => IsCashAmountEnough ? "Change" : "Still to pay";
+        public decimal CashBalanceAmount => Math.Abs(CurrentPaymentAmount - Math.Max(RemainingBalance, 0m));
+
+        private void RaiseCashBalanceChanged()
+        {
+            OnPropertyChanged(nameof(IsCashAmountEnough));
+            OnPropertyChanged(nameof(CashBalanceLabel));
+            OnPropertyChanged(nameof(CashBalanceAmount));
+        }
+
+        private string _shortcutMessage;
+        public string ShortcutMessage { get => _shortcutMessage; set => SetProperty(ref _shortcutMessage, value); }
+
+        public bool IsPaymentMethodActive(SalesPaymentMethod method) =>
+            IsPaymentInputVisible &&
+            string.Equals(SelectedPaymentMethod, ToPaymentMethodCode(method), StringComparison.OrdinalIgnoreCase);
+
+        public void SelectAdjacentCartItem(int delta)
+        {
+            if (CartItems == null || CartItems.Count == 0) return;
+            var index = SelectedCartItem == null ? -1 : CartItems.IndexOf(SelectedCartItem);
+            var next = index < 0 ? (delta > 0 ? 0 : CartItems.Count - 1)
+                                 : Math.Max(0, Math.Min(CartItems.Count - 1, index + delta));
+            SelectedCartItem = CartItems[next];
+        }
+
+        /// <summary>Why Settle is unavailable right now, or null when it is allowed.</summary>
+        public string GetSettleBlockedReason()
+        {
+            if (IsProcessing) return "A sale is already being processed.";
+            if (CanSaveSale()) return null;
+            if (CartItems?.Any() != true) return "Add at least one item before settling.";
+            if (!BankPaymentsAreValid()) return "Bank payment details are incomplete.";
+            if (IsZeroNetSale) return "Zero-value payment reference details are incomplete.";
+            if (!AppliedPayments.Any())
+                return IsPaymentInputVisible
+                    ? "Add the payment first (Enter in the amount box), then press F9."
+                    : "Choose a payment method (F1-F4) and add a payment first.";
+            if (RemainingBalance > 0) return "Payment is short by " + RemainingBalance.ToString("N2") + ". Add the remaining amount.";
+            return "Payment details are not valid.";
+        }
+
+        public string GetPrintPreBillBlockedReason()
+        {
+            if (IsProcessing) return "A sale is already being processed.";
+            if (CanPrintPreBill()) return null;
+            if (CartItems?.Any() != true) return "Add at least one item before printing a pre-bill.";
+            if (CurrentOpenSalesId > 0) return "This bill was already printed as a pre-bill.";
+            return "Bank promotion is not ready for this bill.";
         }
 
         public decimal ChangeDueAmount => RemainingBalance < 0 ? Math.Abs(RemainingBalance) : 0m;
@@ -841,9 +896,9 @@ namespace PointOfSale.UI.ViewModels.Sales
             });
             AddPaymentCommand = new RelayCommand(_ => AddCurrentPayment(), _ => !IsProcessing && CanAttemptAddPayment());
             RemovePaymentCommand = new RelayCommand<PaymentDetail>(RemoveAppliedPayment, payment => !IsProcessing && payment != null);
-            SaveSaleCommand = new AsyncRelayCommand(async _ => await SaveSalesAsync(printBill: false), _ => CanSaveSale());
-            SaveAndPrintCommand = new AsyncRelayCommand(async _ => await SaveSalesAsync(printBill: true), _ => CanSaveSale());
-            PrintPreBillCommand = new AsyncRelayCommand(async _ => await PrintPreBillAsync(), _ => CanPrintPreBill());
+            SaveSaleCommand = new AsyncRelayCommand(async _ => await SaveSalesAsync(printBill: false), _ => !IsProcessing && CanSaveSale());
+            SaveAndPrintCommand = new AsyncRelayCommand(async _ => await SaveSalesAsync(printBill: true), _ => !IsProcessing && CanSaveSale());
+            PrintPreBillCommand = new AsyncRelayCommand(async _ => await PrintPreBillAsync(), _ => !IsProcessing && CanPrintPreBill());
             RecallHeldSaleCommand = new AsyncRelayCommand(async _ => await RecallHeldSaleAsync());
             SelectPaymentMethodCommand = new RelayCommand<SalesPaymentMethod>(SelectPaymentMethod);
             SelectCategoryCommand = new RelayCommand<MenuCategory>(SelectCategory, category => category != null);
@@ -1797,7 +1852,7 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private async Task SaveSalesAsync(bool printBill = false)
         {
-            if (!CanSaveSale()) return;
+            if (IsProcessing || !CanSaveSale()) return;
 
             try
             {
@@ -1966,7 +2021,7 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private async Task PrintPreBillAsync()
         {
-            if (!CanPrintPreBill())
+            if (IsProcessing || !CanPrintPreBill())
                 return;
 
             try
@@ -1996,6 +2051,8 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private async Task RecallHeldSaleAsync()
         {
+            if (IsProcessing) return;
+
             try
             {
                 IsProcessing = true;
@@ -2183,6 +2240,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 Margin = new Thickness(0, 0, 8, 0)
             };
             ApplyStyle(recallButton, "PlaceOrderButtonStyle");
+            recallButton.IsDefault = true;
 
             var cancelButton = new System.Windows.Controls.Button
             {
@@ -2190,6 +2248,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 MinWidth = 90
             };
             ApplyStyle(cancelButton, "SaveSaleSecondaryButtonStyle");
+            cancelButton.IsCancel = true;
 
             var buttons = new System.Windows.Controls.StackPanel
             {
@@ -2227,6 +2286,30 @@ namespace PointOfSale.UI.ViewModels.Sales
                 Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive),
                 Content = layout,
                 Background = TryFindBrush("SalesBackgroundBrush") ?? Brushes.White
+            };
+
+            Behaviors.DialogKeyboard.Attach(window);
+            grid.Loaded += (s, e) =>
+            {
+                if (grid.Items.Count > 0)
+                {
+                    grid.SelectedIndex = 0;
+                    grid.CurrentCell = new System.Windows.Controls.DataGridCellInfo(grid.Items[0], grid.Columns[0]);
+                }
+                grid.Focus();
+            };
+            // The grid would otherwise swallow Enter to move to the next row.
+            grid.PreviewKeyDown += (s, e) =>
+            {
+                if ((e.Key == Key.Enter || e.Key == Key.Return) && !e.IsRepeat)
+                {
+                    e.Handled = true;
+                    recallButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                }
+                else if (e.Key == Key.Enter || e.Key == Key.Return)
+                {
+                    e.Handled = true;
+                }
             };
 
             SalesListDto selected = null;
@@ -3239,6 +3322,8 @@ namespace PointOfSale.UI.ViewModels.Sales
         {
             var customerViewModel = new CustomerViewModel(_customerRepository, _userSessionService);
             var customerView = new CustomerWindow();
+            Behaviors.DialogKeyboard.Attach(customerView);
+            customerView.Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
 
             customerView.DataContext = customerViewModel;
 
@@ -3280,6 +3365,7 @@ namespace PointOfSale.UI.ViewModels.Sales
 
                     Background = (Brush)new BrushConverter().ConvertFrom("#F3F4F6")
                 };
+                Behaviors.DialogKeyboard.Attach(window);
                 window.ShowDialog();
             }
             catch (Exception ex)

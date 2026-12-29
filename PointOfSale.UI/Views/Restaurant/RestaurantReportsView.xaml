@@ -86,43 +86,43 @@
                 <Border Margin="0,0,6,0" Style="{StaticResource PanelCardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource LabelStyle}" Text="TOTAL GUESTS" TextWrapping="Wrap" />
-                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource BrandBrush}" Text="{Binding TotalGuestsServed, StringFormat=N0}" />
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource BrandBrush}" Text="{Binding TotalGuestsServed, StringFormat=N0}" />
                     </StackPanel>
                 </Border>
                 <Border Margin="0,0,6,0" Style="{StaticResource PanelCardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource LabelStyle}" Text="TABLE VISITS" TextWrapping="Wrap" />
-                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource BrandBrush}" Text="{Binding TotalTableVisits, StringFormat=N0}" />
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource BrandBrush}" Text="{Binding TotalTableVisits, StringFormat=N0}" />
                     </StackPanel>
                 </Border>
                 <Border Margin="0,0,6,0" Style="{StaticResource PanelCardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource LabelStyle}" Text="REPEAT CUSTOMERS" TextWrapping="Wrap" />
-                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource BrandBrush}" Text="{Binding RepeatCustomerCount, StringFormat=N0}" />
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource BrandBrush}" Text="{Binding RepeatCustomerCount, StringFormat=N0}" />
                     </StackPanel>
                 </Border>
                 <Border Margin="0,0,6,0" Style="{StaticResource PanelCardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource LabelStyle}" Text="HIGHEST REPEAT" TextWrapping="Wrap" />
-                        <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource BrandBrush}" Text="{Binding HighestRepeatCustomerDisplay}" TextTrimming="CharacterEllipsis" ToolTip="{Binding HighestRepeatCustomerDisplay}" />
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource BrandBrush}" Text="{Binding HighestRepeatCustomerDisplay}" TextTrimming="CharacterEllipsis" ToolTip="{Binding HighestRepeatCustomerDisplay}" />
                     </StackPanel>
                 </Border>
                 <Border Margin="0,0,6,0" Style="{StaticResource PanelCardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource LabelStyle}" Text="TOP STEWARD" TextWrapping="Wrap" />
-                        <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource BrandBrush}" Text="{Binding TopPerformingStewardDisplay}" TextTrimming="CharacterEllipsis" ToolTip="{Binding TopPerformingStewardDisplay}" />
+                        <TextBlock FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource BrandBrush}" Text="{Binding TopPerformingStewardDisplay}" TextTrimming="CharacterEllipsis" ToolTip="{Binding TopPerformingStewardDisplay}" />
                     </StackPanel>
                 </Border>
                 <Border Margin="0,0,6,0" Style="{StaticResource PanelCardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource LabelStyle}" Text="NET SALES" TextWrapping="Wrap" />
-                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource BrandBrush}" Text="{Binding TotalNetSales, StringFormat='Rs. {0:N2}'}" />
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource BrandBrush}" Text="{Binding TotalNetSales, StringFormat='Rs. {0:N2}'}" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource PanelCardStyle}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource LabelStyle}" Text="PER HEAD VALUE" TextWrapping="Wrap" />
-                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource BrandBrush}" Text="{Binding AveragePerHeadValue, StringFormat='Rs. {0:N2}'}" />
+                        <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource BrandBrush}" Text="{Binding AveragePerHeadValue, StringFormat='Rs. {0:N2}'}" />
                     </StackPanel>
                 </Border>
             </UniformGrid>
@@ -221,14 +221,14 @@
                 Grid.RowSpan="3"
                 Grid.ColumnSpan="3"
                 Panel.ZIndex="5"
-                Background="#F4FFFFFF"
+                Background="{DynamicResource Brush.Surface}"
                 IsHitTestVisible="False"
                 Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                 <TextBlock
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     FontSize="18"
-                    Foreground="{StaticResource Brush.Text.Muted}"
+                    Foreground="{DynamicResource Brush.Text.Muted}"
                     Text="No completed restaurant sales were found for the selected filters." />
             </Border>
         </Grid>
@@ -236,7 +236,7 @@
         <Border
             Grid.RowSpan="4"
             Panel.ZIndex="10"
-            Background="#80FFFFFF"
+            Background="{StaticResource Brush.ScrimLight}"
             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
             <ProgressBar
                 Width="50"

@@ -111,10 +111,10 @@
                     <DataGridTemplateColumn Header="Image" Width="Auto">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Border Width="50" Height="50" CornerRadius="4" ClipToBounds="True" Background="#F5F5F5"
+                                <Border Width="50" Height="50" CornerRadius="4" ClipToBounds="True" Background="{DynamicResource Brush.AppBackground}"
                                         VerticalAlignment="Center" HorizontalAlignment="Center" Margin="4">
                                     <Grid>
-                                        <TextBlock Text="IMG" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#DDD" FontSize="10"/>
+                                        <TextBlock Text="IMG" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.DisabledText}" FontSize="10"/>
                                         <Image Source="{Binding ImageUrl, IsAsync=True, TargetNullValue={x:Null}, FallbackValue={x:Null}}" 
                                                Stretch="UniformToFill"
                                                RenderOptions.BitmapScalingMode="HighQuality"/>
@@ -152,9 +152,9 @@
                     <DataGridTemplateColumn Header="Category" Width="200">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{StaticResource BrandBrush}" BorderThickness="1" Background="#E3F2FD" CornerRadius="4" Padding="8,4" 
+                                <Border BorderBrush="{DynamicResource BrandBrush}" BorderThickness="1" Background="{DynamicResource Brush.PrimarySoft}" CornerRadius="4" Padding="8,4" 
                                         HorizontalAlignment="Left" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding CategoryName}" Foreground="{StaticResource BrandBrush}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding CategoryName}" Foreground="{DynamicResource BrandBrush}" FontWeight="SemiBold"/>
                                 </Border>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -244,7 +244,7 @@
             </Grid>
         </Border>
 
-        <Border Grid.RowSpan="4" Background="#80FFFFFF" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
+        <Border Grid.RowSpan="4" Background="{StaticResource Brush.ScrimLight}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}">
             <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" Width="50" Height="50" IsIndeterminate="True"/>
         </Border>
     </Grid>

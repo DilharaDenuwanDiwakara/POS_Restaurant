@@ -18,7 +18,7 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <Border Background="{StaticResource Brush.Structure.Sidebar}"
+            <Border Background="{DynamicResource Brush.Structure.Sidebar}"
                     CornerRadius="8,8,0,0"
                     Padding="10,0">
 
@@ -30,7 +30,7 @@
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="Profile" 
-                                   Foreground="{StaticResource Brush.Text.OnDark}" 
+                                   Foreground="{DynamicResource Brush.Text.OnDark}" 
                                    Style="{StaticResource HeaderTextStyle}"/>
 
                     </StackPanel>
@@ -41,7 +41,7 @@
                             Click="CloseButton_Click"
                             ToolTip="Close">
                         <Path Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
-                            Fill="{StaticResource Brush.Text.OnDark}"
+                            Fill="{DynamicResource Brush.Text.OnDark}"
                             Width="12" Height="12" Stretch="Uniform"/>
 
                     </Button>
@@ -56,13 +56,13 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
-                    <Border Width="50" Height="50" CornerRadius="25" Background="{StaticResource BrandBrush}" Margin="0,0,15,0">
-                        <TextBlock Text="{Binding CurrentUser.Initials}" FontSize="20" Foreground="White" 
+                    <Border Width="50" Height="50" CornerRadius="25" Background="{DynamicResource BrandBrush}" Margin="0,0,15,0">
+                        <TextBlock Text="{Binding CurrentUser.Initials}" FontSize="20" Foreground="{DynamicResource Brush.TextOnPrimary}" 
                                     FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{Binding CurrentUser.FullName}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Brush.Text.Primary}"/>
-                        <TextBlock Text="{Binding CurrentUser.RoleName}" FontSize="12" Foreground="{StaticResource Brush.Text.Muted}"/>
+                        <TextBlock Text="{Binding CurrentUser.FullName}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                        <TextBlock Text="{Binding CurrentUser.RoleName}" FontSize="12" Foreground="{DynamicResource Brush.Text.Muted}"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -70,14 +70,14 @@
 
                     <TabItem Header="Profile Information" Style="{StaticResource TabItemStyle}">
                         <StackPanel Margin="0,12,0,0">
-                            <Label Content="Full Name" Foreground="{StaticResource Brush.Text.Muted}"/>
+                            <Label Content="Full Name" Foreground="{DynamicResource Brush.Text.Muted}"/>
                             <TextBox Text="{Binding CurrentUser.FullName}" IsReadOnly="True" 
                                      Style="{StaticResource TextBoxStyle}"/>
 
-                            <Label Content="Username" Foreground="{StaticResource Brush.Text.Muted}" Margin="0"/>
+                            <Label Content="Username" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0"/>
                             <TextBox Text="{Binding CurrentUser.Username}" IsReadOnly="True" Style="{StaticResource TextBoxStyle}"/>
 
-                            <Label Content="Assigned Branch" Foreground="{StaticResource Brush.Text.Muted}" Margin="0"/>
+                            <Label Content="Assigned Branch" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0"/>
                             <TextBox Text="{Binding CurrentUser.BranchName}" IsReadOnly="True" Style="{StaticResource TextBoxStyle}"/>
                         </StackPanel>
                     </TabItem>
@@ -86,19 +86,19 @@
                         <StackPanel Margin="0,12,0,0">
                             <TextBlock Text="Change Password" Margin="0,0,0,12" Style="{StaticResource SubHeaderTextStyle}"/>
 
-                            <Label Content="Current Password" Foreground="{StaticResource Brush.Text.Muted}"/>
+                            <Label Content="Current Password" Foreground="{DynamicResource Brush.Text.Muted}"/>
                             <TextBox Text="{Binding CurrentPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource TextBoxStyle}"
                                      PreviewKeyDown="MoveFocusOnEnter"
                                      Margin="0"/>
 
-                            <Label Content="New Password" Foreground="{StaticResource Brush.Text.Muted}" Margin="0"/>
+                            <Label Content="New Password" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0"/>
                             <TextBox Text="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource TextBoxStyle}"
                                      PreviewKeyDown="MoveFocusOnEnter"
                                      Margin="0"/>
 
-                            <Label Content="Confirm New Password" Foreground="{StaticResource Brush.Text.Muted}" Margin="0"/>
+                            <Label Content="Confirm New Password" Foreground="{DynamicResource Brush.Text.Muted}" Margin="0"/>
                             <TextBox Text="{Binding ConfirmPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource TextBoxStyle}" 
                                      PreviewKeyDown="MoveFocusOnEnter"

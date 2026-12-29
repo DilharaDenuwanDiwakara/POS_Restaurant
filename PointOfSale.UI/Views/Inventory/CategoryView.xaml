@@ -115,7 +115,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Data Grid Header - Fixed Alignment -->
-                    <Border Background="#F1F2F6" Padding="12,8">
+                    <Border Background="{DynamicResource Brush.AppBackground}" Padding="12,8">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
@@ -185,9 +185,9 @@
                         <TreeView.ItemTemplate>
                             <HierarchicalDataTemplate ItemsSource="{Binding Children}">
                                 <StackPanel Orientation="Horizontal" Margin="0,4">
-                                    <TextBlock Text="📁" Foreground="{StaticResource SecondaryBrush}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="📁" Foreground="{DynamicResource Brush.Primary}" Margin="0,0,8,0"/>
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource LabelStyle}"/>
-                                    <TextBlock Text="{Binding Code, StringFormat=' ({0})'}" Foreground="Gray" FontSize="11"/>
+                                    <TextBlock Text="{Binding Code, StringFormat=' ({0})'}" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11"/>
                                 </StackPanel>
                             </HierarchicalDataTemplate>
                         </TreeView.ItemTemplate>
