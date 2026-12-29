@@ -788,7 +788,18 @@
                         FontSize="14"
                         FontWeight="SemiBold"
                         Foreground="{DynamicResource BrandBrush}"
-                        Text="{Binding CurrentPageTitle}" />
+                        Text="{Binding CurrentPageTitle}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <!--  The Dashboard has its own heading.  -->
+                                    <DataTrigger Binding="{Binding CurrentPageTitle}" Value="Dashboard">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
 
                     <Border
                         Grid.Row="1"

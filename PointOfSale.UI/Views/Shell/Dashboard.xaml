@@ -5,305 +5,251 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignHeight="900" d:DesignWidth="1200">
+    <UserControl.Resources>
+        <Style x:Key="Dash.Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Brush.Card.Surface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Card.Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="14"/>
+        </Style>
+        <Style x:Key="Dash.Title" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}"/>
+        </Style>
+        <Style x:Key="Dash.Muted" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
+        </Style>
+        <Style x:Key="Dash.Empty" TargetType="TextBlock" BasedOn="{StaticResource Dash.Muted}">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,12"/>
+        </Style>
+        <Style x:Key="Dash.KpiValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Primary}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsAlert}" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- Bars share one colour; the hovered column is drawn at full strength. -->
+        <Style x:Key="Dash.Bar" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Brush.Chart1}"/>
+            <Setter Property="CornerRadius" Value="3,3,0,0"/>
+            <Setter Property="MaxWidth" Value="40"/>
+            <Setter Property="Opacity" Value="0.7"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="True">
+                    <Setter Property="Opacity" Value="1"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate x:Key="Dash.KpiTemplate">
+            <Border Style="{StaticResource Dash.Card}" Margin="6,0" ToolTip="{Binding ToolTip}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Dash.Muted}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Value}" Style="{StaticResource Dash.KpiValue}" Margin="0,4,0,2"/>
+                    <TextBlock Text="{Binding SubText}" Style="{StaticResource Dash.Muted}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Dash.SmallKpiTemplate">
+            <Border Style="{StaticResource Dash.Card}" Margin="6,0" Padding="14,8" ToolTip="{Binding ToolTip}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource Dash.Muted}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Text="{Binding Value}" Style="{StaticResource Dash.KpiValue}"/>
+                    <TextBlock Text="{Binding SubText}" Style="{StaticResource Dash.Muted}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Dash.TrendBarTemplate">
+            <Grid Background="Transparent" ToolTip="{Binding ToolTipText}">
+                <Grid Margin="2,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="20"/>
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="{Binding SpaceHeight}"/>
+                            <RowDefinition Height="{Binding BarHeight}"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="1" Style="{StaticResource Dash.Bar}"/>
+                    </Grid>
+                    <!-- Day with no sales: a grey marker instead of a blank gap. -->
+                    <StackPanel VerticalAlignment="Bottom"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="No sales" Style="{StaticResource Dash.Muted}" HorizontalAlignment="Center" Margin="0,0,0,4">
+                            <TextBlock.LayoutTransform>
+                                <RotateTransform Angle="-90"/>
+                            </TextBlock.LayoutTransform>
+                        </TextBlock>
+                        <Border Height="3" MaxWidth="40" Background="{DynamicResource Brush.BorderStrong}"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Text="{Binding Label}" Style="{StaticResource Dash.Muted}"
+                               HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="-2,0"/>
+                </Grid>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Dash.HourBarTemplate">
+            <Grid Background="Transparent" ToolTip="{Binding ToolTipText}">
+                <Grid Margin="2,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="20"/>
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="{Binding SpaceHeight}"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="{Binding BarHeight}"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="1" Text="{Binding ValueText}" Style="{StaticResource Dash.Muted}"
+                                   HorizontalAlignment="Center" Margin="-2,0,-2,2"/>
+                        <Border Grid.Row="2" Style="{StaticResource Dash.Bar}"/>
+                    </Grid>
+                    <TextBlock Grid.Row="1" Text="{Binding Label}" Style="{StaticResource Dash.Muted}"
+                               HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
+                </Grid>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Dash.RankTemplate">
+            <Grid Margin="0,0,0,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontWeight="SemiBold" FontSize="13"
+                           TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                           Foreground="{DynamicResource Brush.Text.Primary}"/>
+                <TextBlock Grid.Column="1" Text="{Binding ShareText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Right"
+                           Foreground="{DynamicResource Brush.Text.Primary}"/>
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Value="{Binding BarValue, Mode=OneWay}" Maximum="100"
+                             Height="5" BorderThickness="0" Margin="0,4"
+                             Background="{DynamicResource Brush.App.Background}"
+                             Foreground="{Binding ColorKey, Converter={StaticResource ThemeBrushConverter}}"/>
+                <TextBlock Grid.Row="2" Text="{Binding DetailText}" Style="{StaticResource Dash.Muted}"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ValueText}" Style="{StaticResource Dash.Muted}"/>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="20">
+        <Grid Margin="12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <!-- Row 0: Page Header -->
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <Grid Grid.Row="0" Margin="0,0,0,16">
+            <!-- Header -->
+            <Grid Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
                 <StackPanel>
-                    <TextBlock Text="Dashboard"
-                               Style="{StaticResource HeaderTextStyle}"
-                               Margin="0,0,0,2"/>
-                    <TextBlock Text="{Binding DateRangeText}"
-                               FontSize="13"
-                               Foreground="{DynamicResource Brush.Text.Muted}"/>
+                    <TextBlock Text="Dashboard" Style="{StaticResource HeaderTextStyle}" Margin="0,0,0,2"/>
+                    <TextBlock Text="{Binding DateRangeText}" Style="{StaticResource Dash.Muted}" FontSize="13"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Dash.Muted}">
+                                <Setter Property="Text" Value="{Binding LastUpdatedText}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                        <Setter Property="Text" Value="Loading…"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                     <ComboBox Width="150"
                               ItemsSource="{Binding PeriodOptions}"
                               SelectedItem="{Binding SelectedPeriod}"
                               Margin="0,0,10,0"
-                              Style="{StaticResource ComboBoxStyle}"/>
-                    <Button Command="{Binding RefreshCommand}"
-                            Style="{StaticResource RefreshButtonStyle}"/>
+                              Style="{StaticResource ComboBoxStyle}">
+                        <ComboBox.IsEnabled>
+                            <Binding Path="IsBusy" Converter="{StaticResource InverseBooleanConverter}"/>
+                        </ComboBox.IsEnabled>
+                    </ComboBox>
+                    <Button Command="{Binding RefreshCommand}" Style="{StaticResource RefreshButtonStyle}"/>
                 </StackPanel>
             </Grid>
 
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <!-- Row 1: Loading indicator -->
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <TextBlock Grid.Row="1"
-                       Text="Loading dashboard..."
-                       Foreground="{DynamicResource BrandBrush}"
-                       FontWeight="SemiBold"
-                       FontSize="13"
-                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
-                       Margin="0,0,0,8"/>
+            <!-- Error state -->
+            <Border Grid.Row="1"
+                    Margin="0,0,0,12"
+                    Padding="14,10"
+                    CornerRadius="8"
+                    Background="{StaticResource Brush.DangerSoft}"
+                    Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Retry" Padding="16,4" Margin="12,0,0,0"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{Binding RefreshCommand}"/>
+                    <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center"
+                               Foreground="{StaticResource DangerBrush}"/>
+                </DockPanel>
+            </Border>
 
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <!-- Row 2: KPI Stat Cards -->
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <StackPanel Grid.Row="2" Margin="0,0,0,12">
-            <Grid Margin="0,0,0,8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
+            <!-- First load, before there is anything to show -->
+            <TextBlock Grid.Row="2" Style="{StaticResource Dash.Empty}" Margin="0,80"
+                       Text="Loading dashboard…"
+                       Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
 
-                <!-- Total Sales -->
-                <Border Grid.Column="0"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,12">
-                    <StackPanel>
-                        <TextBlock Text="Total Sales (Gross)"
-                                   ToolTip="Gross: invoice subtotals before bill discounts and before sales returns"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,4"/>
-                        <TextBlock Text="{Binding TotalSales, StringFormat='LKR {0:N0}'}"
-                                   FontSize="20"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource Brush.Success}"/>
-                    </StackPanel>
-                </Border>
+            <Grid Grid.Row="2" Background="{DynamicResource Brush.App.Background}"
+                  Visibility="{Binding HasData, Converter={StaticResource BoolToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <!-- Orders -->
-                <Border Grid.Column="2"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,12">
-                    <StackPanel>
-                        <TextBlock Text="Orders"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,4"/>
-                        <TextBlock Text="{Binding OrderCount, StringFormat='{}{0:N0}'}"
-                                   FontSize="20"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Brush.Text.Primary}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Avg Order Value -->
-                <Border Grid.Column="4"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,12">
-                    <StackPanel>
-                        <TextBlock Text="Avg Order Value"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,4"/>
-                        <TextBlock Text="{Binding AverageOrderValue, StringFormat='LKR {0:N0}'}"
-                                   FontSize="20"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Brush.Primary}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Avg Per Head -->
-                <Border Grid.Column="6"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,12">
-                    <StackPanel>
-                        <TextBlock Text="Avg Per Head"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,4"/>
-                        <TextBlock Text="{Binding AveragePerHead, StringFormat='LKR {0:N0}'}"
-                                   FontSize="20"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Brush.Primary}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Today's Sales -->
-                <Border Grid.Column="8"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,12">
-                    <StackPanel>
-                        <TextBlock Text="Today's Sales (Gross)"
-                                   ToolTip="Gross: today's completed invoice subtotals before bill discounts and before sales returns"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,4"/>
-                        <TextBlock Text="{Binding TodaySales, StringFormat='LKR {0:N0}'}"
-                                   FontSize="20"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Brush.Primary}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Today's Orders -->
-                <Border Grid.Column="10"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,12">
-                    <StackPanel>
-                        <TextBlock Text="Today's Orders"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,4"/>
-                        <TextBlock Text="{Binding TodayOrderCount, StringFormat='{}{0:N0}'}"
-                                   FontSize="20"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource Brush.Warning}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Avg Table Turn -->
-                <Border Grid.Column="12"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,12">
-                    <StackPanel>
-                        <TextBlock Text="Avg Table Turn"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,4"/>
-                        <TextBlock Text="{Binding AvgTurnTime}"
-                                   FontSize="20"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Brush.Primary}"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <!-- Net view (return-adjusted), reconciled with Reports > Sales Reports -->
-            <Grid Visibility="{Binding HasNetTotals, Converter={StaticResource BoolToVisibility}}">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="12"/>
-                    <ColumnDefinition Width="3*"/>
-                </Grid.ColumnDefinitions>
-
-                <Border Grid.Column="0"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,10">
-                    <StackPanel>
-                        <TextBlock Text="Returns"
-                                   ToolTip="Sales returns / credit notes in the selected period"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding ReturnsTotal, StringFormat='LKR {0:N0}'}"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource Brush.Danger}"/>
-                        <TextBlock Text="{Binding ReturnsSubText}"
-                                   FontSize="10"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="2"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,10">
-                    <StackPanel>
-                        <TextBlock Text="Net Sales (incl. VAT)"
-                                   ToolTip="Gross sales less returns, VAT included - matches Sales Reports"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding NetSalesInclVat, StringFormat='LKR {0:N0}'}"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource Brush.Success}"/>
-                        <TextBlock Text="{Binding NetInclSubText}"
-                                   FontSize="10"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="4"
-                        Background="{DynamicResource Brush.Card.Surface}"
-                        BorderBrush="{DynamicResource Brush.Card.Border}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="14,10">
-                    <StackPanel>
-                        <TextBlock Text="Net Sales (ex-VAT)"
-                                   ToolTip="Net sales excluding output VAT, after returns - matches Sales Reports"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"
-                                   FontSize="11"
-                                   FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding NetSalesExVat, StringFormat='LKR {0:N0}'}"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource Brush.Primary}"/>
-                        <TextBlock Text="{Binding NetExSubText}"
-                                   FontSize="10"
-                                   Foreground="{DynamicResource Brush.Text.Muted}"/>
-                    </StackPanel>
-                </Border>
-            </Grid>
-            </StackPanel>
+                <!-- KPI rows: equal-width cards with 12px gaps -->
+                <StackPanel Margin="-6,0,-6,12">
+                    <ItemsControl ItemsSource="{Binding PrimaryKpis}" ItemTemplate="{StaticResource Dash.KpiTemplate}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="5"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding SecondaryKpis}" ItemTemplate="{StaticResource Dash.SmallKpiTemplate}" Margin="0,12,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="4"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
 
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- Row 3: Inventory Alert Cards -->
             <!-- ═══════════════════════════════════════════════════════ -->
-            <Grid Grid.Row="3" Margin="0,0,0,12" Visibility="Collapsed">
+            <Grid Grid.Row="1" Margin="0,0,0,12" Visibility="Collapsed">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="12"/>
@@ -323,7 +269,7 @@
                         Padding="12,10">
                     <StackPanel>
                         <TextBlock Text="Expiring in 7 Days"
-                                   FontSize="11"
+                                   FontSize="12"
                                    Foreground="{StaticResource Brush.Warning}"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
@@ -343,7 +289,7 @@
                         Padding="12,10">
                     <StackPanel>
                         <TextBlock Text="Expired Items"
-                                   FontSize="11"
+                                   FontSize="12"
                                    Foreground="{StaticResource Brush.Danger}"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
@@ -363,7 +309,7 @@
                         Padding="12,10">
                     <StackPanel>
                         <TextBlock Text="Low Stock"
-                                   FontSize="11"
+                                   FontSize="12"
                                    Foreground="{StaticResource Brush.Warning}"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
@@ -383,7 +329,7 @@
                         Padding="12,10">
                     <StackPanel>
                         <TextBlock Text="Out of Stock"
-                                   FontSize="11"
+                                   FontSize="12"
                                    Foreground="{StaticResource Brush.Danger}"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4"/>
@@ -395,203 +341,128 @@
                 </Border>
             </Grid>
 
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <!-- Row 4: Charts + Lists -->
-            <!-- ═══════════════════════════════════════════════════════ -->
-            <Grid Grid.Row="4" Margin="0,0,0,12">
+            <!-- Charts and rankings -->
+            <Grid Grid.Row="2" Margin="0,0,0,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="2*"/>
-                    <ColumnDefinition Width="16"/>
-                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: Sales Trend + Hourly Sales -->
-                <Grid Grid.Column="0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="14"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- Sales Trend Chart -->
-                    <Border Grid.Row="0"
-                            Background="{DynamicResource Brush.Card.Surface}"
-                            BorderBrush="{DynamicResource Brush.Card.Border}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="16">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <StackPanel Margin="0,0,0,4">
-                                <TextBlock Text="Sales Trend"
-                                           FontSize="15"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                <TextBlock Text="Daily sales before bill discounts"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource Brush.Text.Muted}"/>
+                <StackPanel>
+                    <Border Style="{StaticResource Dash.Card}" Height="260">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                                <TextBlock Text="Sales Trend" Style="{StaticResource Dash.Title}"/>
+                                <TextBlock Text="Daily sales before bill discounts" Style="{StaticResource Dash.Muted}"/>
                             </StackPanel>
-                            <ItemsControl Grid.Row="1" ItemsSource="{Binding WeeklySales}" VerticalAlignment="Bottom" Margin="0,16,0,0">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Rows="1"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid VerticalAlignment="Bottom" Margin="6,0">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="*"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <Border Grid.Row="0"
-                                                    Height="{Binding Value, Converter={StaticResource ScaleConverter}, ConverterParameter=1.8}"
-                                                    Background="{Binding Color, Converter={StaticResource ThemeBrushConverter}}"
-                                                    Opacity="{Binding BarOpacity}"
-                                                    CornerRadius="4,4,0,0"
-                                                    MaxWidth="48"
-                                                    VerticalAlignment="Bottom">
-                                                <Border.ToolTip>
-                                                    <ToolTip Content="{Binding ToolTipText}"/>
-                                                </Border.ToolTip>
-                                            </Border>
-                                            <TextBlock Grid.Row="1"
-                                                       Text="{Binding Label}"
-                                                       HorizontalAlignment="Center"
-                                                       Margin="0,6,0,0"
-                                                       Foreground="{DynamicResource Brush.Text.Muted}"
-                                                       FontSize="10"/>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Grid>
+                            <Grid>
+                                <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
+                                           Visibility="{Binding IsTrendEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                                <Grid>
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsTrendEmpty}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Y axis -->
+                                    <Grid Margin="0,0,8,20">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="{Binding TrendAxis[0]}" Style="{StaticResource Dash.Muted}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+                                <TextBlock Grid.Row="1" Text="{Binding TrendAxis[1]}" Style="{StaticResource Dash.Muted}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+                                <TextBlock Grid.Row="2" Text="{Binding TrendAxis[2]}" Style="{StaticResource Dash.Muted}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+                                <TextBlock Grid.Row="3" Text="{Binding TrendAxis[3]}" Style="{StaticResource Dash.Muted}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-8,0,0"/>
+                                <TextBlock Grid.Row="3" Text="{Binding TrendAxis[4]}" Style="{StaticResource Dash.Muted}"
+                                           HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,-8"/>
+                                    </Grid>
+                                    <Grid Grid.Column="1" Margin="0,0,0,20">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
+                                <Border Grid.Row="1" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
+                                <Border Grid.Row="2" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
+                                <Border Grid.Row="3" VerticalAlignment="Top" Height="1" Background="{DynamicResource Brush.Card.Border}"/>
+                                <Border Grid.Row="3" VerticalAlignment="Bottom" Height="1" Background="{DynamicResource Brush.BorderStrong}"/>
+                                    </Grid>
+                                    <ItemsControl Grid.Column="1" ItemsSource="{Binding SalesTrend}" ItemTemplate="{StaticResource Dash.TrendBarTemplate}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <UniformGrid Rows="1"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                    </ItemsControl>
+                                </Grid>
+                            </Grid>
+                        </DockPanel>
                     </Border>
 
-                    <!-- Hourly Sales Chart -->
-                    <Border Grid.Row="2"
-                            Background="{DynamicResource Brush.Card.Surface}"
-                            BorderBrush="{DynamicResource Brush.Card.Border}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="16">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <StackPanel Margin="0,0,0,4">
-                                <TextBlock Text="Hourly Sales (Today)"
-                                           FontSize="15"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                <TextBlock Text="Operational peak hours"
-                                           FontSize="12"
-                                           Foreground="{DynamicResource Brush.Text.Muted}"/>
+                    <Border Style="{StaticResource Dash.Card}" Height="240" Margin="0,12,0,0">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <TextBlock Text="Hourly Sales (Today)" Style="{StaticResource Dash.Title}"/>
+                                <TextBlock Text="LKR, 08:00 to midnight" Style="{StaticResource Dash.Muted}"/>
                             </StackPanel>
-                            <ItemsControl Grid.Row="1" ItemsSource="{Binding HourlySales}" VerticalAlignment="Bottom" Margin="0,16,0,0">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <UniformGrid Rows="1"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid VerticalAlignment="Bottom" Margin="3,0">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="*"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <Border Grid.Row="0"
-                                                    Height="{Binding Value, Converter={StaticResource ScaleConverter}, ConverterParameter=1.6}"
-                                                    Background="{Binding Color, Converter={StaticResource ThemeBrushConverter}}"
-                                                    CornerRadius="3,3,0,0"
-                                                    VerticalAlignment="Bottom">
-                                                <Border.ToolTip>
-                                                    <ToolTip Content="{Binding ToolTipText}"/>
-                                                </Border.ToolTip>
-                                            </Border>
-                                            <TextBlock Grid.Row="1"
-                                                       Text="{Binding Label}"
-                                                       HorizontalAlignment="Center"
-                                                       Margin="0,6,0,0"
-                                                       Foreground="{DynamicResource Brush.Text.Muted}"
-                                                       FontSize="9"/>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Grid>
+                            <Grid>
+                                <TextBlock Text="No sales yet today." Style="{StaticResource Dash.Empty}"
+                                           Visibility="{Binding IsHourlyEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                                <ItemsControl ItemsSource="{Binding HourlySales}" ItemTemplate="{StaticResource Dash.HourBarTemplate}">
+                                    <ItemsControl.Style>
+                                        <Style TargetType="ItemsControl">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsHourlyEmpty}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ItemsControl.Style>
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Rows="1"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                </ItemsControl>
+                            </Grid>
+                        </DockPanel>
                     </Border>
-                </Grid>
+                </StackPanel>
 
-                <!-- Right: Payment Mix + Top Categories + Top Items -->
                 <Grid Grid.Column="2">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="12"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="12"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Payment Mix -->
-                    <Border Grid.Row="0"
-                            Background="{DynamicResource Brush.Card.Surface}"
-                            BorderBrush="{DynamicResource Brush.Card.Border}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="14">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="Payment Mix"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource Brush.Text.Primary}"
-                                       Margin="0,0,0,10"/>
-                            <ItemsControl Grid.Row="1" ItemsSource="{Binding PaymentBreakdown}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,0,0,8">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Method}"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                            <TextBlock Grid.Column="1"
-                                                       Text="{Binding Amount, StringFormat='LKR {0:N0}'}"
-                                                       Foreground="{DynamicResource Brush.Text.Muted}"
-                                                       FontSize="11"/>
-                                            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
-                                                         Value="{Binding Percentage}"
-                                                         Maximum="100"
-                                                         Height="5"
-                                                         BorderThickness="0"
-                                                         Background="{DynamicResource Brush.App.Background}"
-                                                         Foreground="{Binding Color, Converter={StaticResource ThemeBrushConverter}}"
-                                                         Margin="0,4,0,0"/>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <TextBlock Grid.Row="2"
-                                       Text="{Binding PaymentMixSummary}"
-                                       TextWrapping="Wrap"
-                                       FontSize="10"
-                                       Margin="0,2,0,0">
+                    <Border Grid.Row="0" Style="{StaticResource Dash.Card}">
+                        <StackPanel>
+                            <TextBlock Text="Payment Mix" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
+                            <TextBlock Text="No payments in this period." Style="{StaticResource Dash.Empty}"
+                                       Visibility="{Binding IsPaymentEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                            <ItemsControl ItemsSource="{Binding PaymentBreakdown}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
+                            <TextBlock Text="{Binding PaymentMixSummary}" TextWrapping="Wrap" FontSize="12">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}"/>
@@ -603,119 +474,23 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                        </Grid>
+                        </StackPanel>
                     </Border>
-
-                    <!-- Top Categories -->
-                    <Border Grid.Row="2"
-                            Background="{DynamicResource Brush.Card.Surface}"
-                            BorderBrush="{DynamicResource Brush.Card.Border}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="14">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="Top Categories"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource Brush.Text.Primary}"
-                                       Margin="0,0,0,10"/>
-                            <ItemsControl Grid.Row="1" ItemsSource="{Binding CategorySales}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,0,0,8">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding CategoryName}"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                            <TextBlock Grid.Column="1"
-                                                       Text="{Binding SalesAmount, StringFormat='LKR {0:N0}'}"
-                                                       Foreground="{DynamicResource Brush.Text.Muted}"
-                                                       FontSize="11"/>
-                                            <ProgressBar Grid.Row="1" Grid.ColumnSpan="2"
-                                                         Value="{Binding Percentage}"
-                                                         Maximum="100"
-                                                         Height="5"
-                                                         BorderThickness="0"
-                                                         Background="{DynamicResource Brush.App.Background}"
-                                                         Foreground="{DynamicResource Brush.Primary}"
-                                                         Margin="0,4,0,0"/>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Grid>
+                    <Border Grid.Row="2" Style="{StaticResource Dash.Card}">
+                        <StackPanel>
+                            <TextBlock Text="Top Categories" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
+                            <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
+                                       Visibility="{Binding IsCategoryEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                            <ItemsControl ItemsSource="{Binding CategorySales}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
+                        </StackPanel>
                     </Border>
-
-                    <!-- Top Selling Items -->
-                    <Border Grid.Row="4"
-                            Background="{DynamicResource Brush.Card.Surface}"
-                            BorderBrush="{DynamicResource Brush.Card.Border}"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="14">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Text="Top Selling Items"
-                                       FontSize="15"
-                                       FontWeight="Bold"
-                                       Foreground="{DynamicResource Brush.Text.Primary}"
-                                       Margin="0,0,0,10"/>
-                            <ItemsControl Grid.Row="1" ItemsSource="{Binding TopItems}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,0,0,9">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding Name}"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource Brush.Text.Primary}"/>
-                                            <TextBlock Grid.Column="1"
-                                                       Text="{Binding Qty, StringFormat='Qty {0:N0}'}"
-                                                       Foreground="{DynamicResource Brush.Text.Muted}"
-                                                       FontSize="11"/>
-                                            <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,4,0,0">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <ProgressBar Grid.Column="0"
-                                                             Value="{Binding Percentage}"
-                                                             Maximum="100"
-                                                             Height="5"
-                                                             BorderThickness="0"
-                                                             Background="{DynamicResource Brush.App.Background}"
-                                                             Foreground="{DynamicResource Brush.Primary}"
-                                                             Margin="0,0,8,0"/>
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{Binding Revenue, StringFormat='LKR {0:N0}'}"
-                                                           Foreground="{DynamicResource Brush.Text.Muted}"
-                                                           FontSize="11"/>
-                                            </Grid>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Grid>
+                    <Border Grid.Row="4" Style="{StaticResource Dash.Card}">
+                        <StackPanel>
+                            <TextBlock Text="Top Selling Items" Style="{StaticResource Dash.Title}" Margin="0,0,0,10"/>
+                            <TextBlock Text="No sales in this period." Style="{StaticResource Dash.Empty}"
+                                       Visibility="{Binding IsTopItemsEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                            <ItemsControl ItemsSource="{Binding TopItems}" ItemTemplate="{StaticResource Dash.RankTemplate}"/>
+                        </StackPanel>
                     </Border>
                 </Grid>
             </Grid>
@@ -723,7 +498,7 @@
             <!-- ═══════════════════════════════════════════════════════ -->
             <!-- Row 5: Notifications and Risk Alerts -->
             <!-- ═══════════════════════════════════════════════════════ -->
-            <Border Grid.Row="5"
+            <Border Grid.Row="3"
                     Background="{DynamicResource Brush.Card.Surface}"
                     BorderBrush="{DynamicResource Brush.Card.Border}"
                     BorderThickness="1"
@@ -746,6 +521,11 @@
                                    FontWeight="Bold"
                                    Foreground="{DynamicResource Brush.Text.Primary}"/>
                     </Border>
+
+                    <TextBlock Grid.Row="1"
+                               Text="No alerts."
+                               Style="{StaticResource Dash.Empty}"
+                               Visibility="{Binding IsAlertsEmpty, Converter={StaticResource BoolToVisibility}}"/>
 
                     <ItemsControl Grid.Row="1" ItemsSource="{Binding Alerts}">
                         <ItemsControl.ItemTemplate>
@@ -782,6 +562,7 @@
                     </ItemsControl>
                 </Grid>
             </Border>
+            </Grid>
         </Grid>
     </ScrollViewer>
 </UserControl>

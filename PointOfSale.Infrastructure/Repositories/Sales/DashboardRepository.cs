@@ -127,7 +127,9 @@ SELECT TOP (5)
              CONCAT('Item #', CAST(sl.[ProductId] AS NVARCHAR(20))))                          AS ItemName,
     CAST(SUM(sl.[Quantity]) AS DECIMAL(18,3))                                                 AS Quantity,
     CAST(SUM(ISNULL(sl.[LineTotal],
-         (sl.[UnitPrice]*sl.[Quantity])-sl.[DiscountAmount])) AS DECIMAL(18,2))               AS Revenue
+         (sl.[UnitPrice]*sl.[Quantity])-sl.[DiscountAmount])) AS DECIMAL(18,2))               AS Revenue,
+    -- All items in the period (window runs before TOP), for percentage shares.
+    CAST(SUM(SUM(sl.[Quantity])) OVER() AS DECIMAL(18,3))                                     AS TotalQuantity
 FROM [Sales].[SalesLine] sl
 INNER JOIN FS ON FS.[Id] = sl.[SalesId]
 LEFT JOIN [Restaurant].[Variant]  v  ON v.[Id]  = sl.[ProductId]
@@ -177,7 +179,10 @@ SELECT TOP (5)
     COALESCE(NULLIF(mc.[Name],''), 'Uncategorized')                                           AS CategoryName,
     CAST(SUM(ISNULL(sl.[LineTotal],
          (sl.[UnitPrice]*sl.[Quantity])-sl.[DiscountAmount])) AS DECIMAL(18,2))               AS SalesAmount,
-    CAST(SUM(sl.[Quantity]) AS DECIMAL(18,3))                                                 AS Quantity
+    CAST(SUM(sl.[Quantity]) AS DECIMAL(18,3))                                                 AS Quantity,
+    -- All categories in the period (window runs before TOP), for percentage shares.
+    CAST(SUM(SUM(ISNULL(sl.[LineTotal],
+         (sl.[UnitPrice]*sl.[Quantity])-sl.[DiscountAmount]))) OVER() AS DECIMAL(18,2))       AS TotalSalesAmount
 FROM [Sales].[SalesLine] sl
 INNER JOIN FS ON FS.[Id] = sl.[SalesId]
 LEFT JOIN [Restaurant].[Variant]      v  ON v.[Id]  = sl.[ProductId]
@@ -349,6 +354,7 @@ ORDER BY SeverityRank ASC, SortDate ASC, ItemName ASC;
                                 Quantity = GetValue<decimal>(reader, "Quantity"),
                                 Revenue = GetValue<decimal>(reader, "Revenue")
                             });
+                            result.TotalItemQuantity = GetValue<decimal>(reader, "TotalQuantity");
                         }
                     }
 
@@ -377,6 +383,7 @@ ORDER BY SeverityRank ASC, SortDate ASC, ItemName ASC;
                                 SalesAmount = GetValue<decimal>(reader, "SalesAmount"),
                                 Quantity = GetValue<decimal>(reader, "Quantity")
                             });
+                            result.TotalCategorySales = GetValue<decimal>(reader, "TotalSalesAmount");
                         }
                     }
 

@@ -30,6 +30,10 @@ namespace PointOfSale.Core.DTOs
         public decimal TodayNetSalesInclVat { get; set; }
         public decimal TodayNetSalesExVat { get; set; }
 
+        // Totals across all items / categories, not only the top 5 returned.
+        public decimal TotalItemQuantity { get; set; }
+        public decimal TotalCategorySales { get; set; }
+
         public decimal TodaySales { get; set; }
         public int TodayOrderCount { get; set; }
 
