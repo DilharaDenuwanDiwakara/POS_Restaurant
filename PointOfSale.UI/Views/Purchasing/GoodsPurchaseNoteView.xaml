@@ -498,7 +498,7 @@
 
                                             <Button Command="{Binding DataContext.PrintPurchaseOrderCommand, ElementName=PurchaseOrdersDataGrid}"
                                                     CommandParameter="{Binding}"
-                                                    Style="{StaticResource DataGridPrintButtonStyle}"
+                                                    Style="{StaticResource DataGridApprovedPrintButtonStyle}"
                                                     ToolTip="Print purchase order"/>
                                         </StackPanel>
                                     </DataTemplate>

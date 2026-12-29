@@ -492,8 +492,8 @@
                                             </Button>
 
                                             <Button Command="{Binding DataContext.PrintCommand, ElementName=GrnHistoryDataGrid}"
-                                                    CommandParameter="{Binding GoodsReceiveNoteId}"
-                                                    Style="{StaticResource DataGridPrintButtonStyle}"
+                                                    CommandParameter="{Binding}"
+                                                    Style="{StaticResource DataGridApprovedPrintButtonStyle}"
                                                     ToolTip="Print GRN"/>
                                         </StackPanel>
                                     </DataTemplate>

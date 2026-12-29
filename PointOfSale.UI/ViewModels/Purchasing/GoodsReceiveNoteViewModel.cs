@@ -648,40 +648,19 @@ namespace PointOfSale.UI.ViewModels.Purchasing
 
         private async Task PrintGoodsReceiveNoteAsync(object parameter)
         {
-            var goodsReceiveNoteId = GetGoodsReceiveNoteId(parameter);
-            if (goodsReceiveNoteId <= 0)
+            if (!(parameter is GoodsReceiveNote grn) || grn.GoodsReceiveNoteId <= 0 || !grn.IsApproved)
             {
                 return;
             }
 
             try
             {
-                await OpenGoodsReceiveNoteReportAsync(goodsReceiveNoteId);
+                await OpenGoodsReceiveNoteReportAsync(grn.GoodsReceiveNoteId);
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Unable to open GRN preview: {ex.Message}", "GRN Preview", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-        }
-
-        private static long GetGoodsReceiveNoteId(object parameter)
-        {
-            if (parameter is GoodsReceiveNote grn)
-            {
-                return grn.GoodsReceiveNoteId;
-            }
-
-            if (parameter is long longValue)
-            {
-                return longValue;
-            }
-
-            if (parameter is int intValue)
-            {
-                return intValue;
-            }
-
-            return 0L;
         }
 
         private async Task OpenGoodsReceiveNoteReportAsync(long goodsReceiveNoteId)

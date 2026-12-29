@@ -708,7 +708,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
         private async Task PrintPurchaseOrderAsync(object parameter)
         {
             var purchaseOrder = GetPurchaseOrder(parameter);
-            if (purchaseOrder == null || purchaseOrder.GoodsPurchaseNoteId <= 0)
+            if (purchaseOrder == null || purchaseOrder.GoodsPurchaseNoteId <= 0 || !IsApprovedPurchaseOrder(purchaseOrder))
             {
                 return;
             }

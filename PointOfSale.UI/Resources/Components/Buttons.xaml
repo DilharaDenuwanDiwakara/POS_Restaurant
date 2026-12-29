@@ -418,6 +418,19 @@
         <Setter Property="Content" Value=" " />
     </Style>
 
+    <!-- Print button shown only on rows whose item reports IsApproved. -->
+    <Style
+        x:Key="DataGridApprovedPrintButtonStyle"
+        BasedOn="{StaticResource DataGridPrintButtonStyle}"
+        TargetType="Button">
+        <Setter Property="Visibility" Value="Collapsed" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsApproved}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <Style
         x:Key="PriceButtonStyle"
         BasedOn="{StaticResource DataGridFlatActionButtonStyle}"

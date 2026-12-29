@@ -41,6 +41,11 @@ namespace PointOfSale.Core.Models.Purchasing
         public bool IsDraft =>
             string.Equals(Status?.Trim(), "DRAFT", StringComparison.OrdinalIgnoreCase);
 
+        // An approved GRN is stored as POSTED.
+        public bool IsApproved =>
+            string.Equals(Status?.Trim(), "POSTED", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(Status?.Trim(), "APPROVED", StringComparison.OrdinalIgnoreCase);
+
         public string PONumberDisplay =>
             string.IsNullOrWhiteSpace(PONumber) ? "N/A (Direct)" : PONumber;
 
