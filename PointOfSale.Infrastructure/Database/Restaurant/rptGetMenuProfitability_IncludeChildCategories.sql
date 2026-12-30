@@ -17,7 +17,7 @@ BEGIN
         SELECT
             child.[Id]
         FROM [Restaurant].[MenuCategory] child
-        INNER JOIN CategoryTree parent ON parent.[Id] = child.[ParentId]
+        INNER JOIN CategoryTree parent ON parent.[Id] = child.[ParentCategoryId]
     ),
     RecipeCosting AS
     (
@@ -50,9 +50,16 @@ BEGIN
         END AS FoodCostPercentage,
 
         CASE
+            WHEN ISNULL(v.[FinalAmount], 0) > 0
+            THEN ((v.[FinalAmount] - ISNULL(rc.CalculatedBOMCost, 0)) / v.[FinalAmount]) * 100.0
+            ELSE 0
+        END AS ProfitMarginPercentage,
+
+        CASE
             WHEN rc.VariantId IS NULL OR rc.TotalIngredients = 0 THEN 'Missing Recipe'
             WHEN ISNULL(rc.CalculatedBOMCost, 0) = 0 THEN 'Missing Cost'
-            WHEN (ISNULL(rc.CalculatedBOMCost, 0) / NULLIF(v.[FinalAmount], 0)) * 100.0 > 35.0 THEN 'High Cost'
+            WHEN rc.CalculatedBOMCost > ISNULL(v.[FinalAmount], 0) THEN 'Loss'
+            WHEN rc.CalculatedBOMCost > v.[FinalAmount] * 0.35 THEN 'High Cost'
             ELSE 'Healthy'
         END AS BOMStatus
     FROM [Restaurant].[MenuItem] m

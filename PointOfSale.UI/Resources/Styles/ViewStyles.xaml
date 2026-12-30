@@ -932,6 +932,9 @@
             <DataTrigger Binding="{Binding BOMStatus}" Value="High Cost">
                 <Setter Property="Background" Value="{StaticResource StatusRejectedBackgroundBrush}"/>
             </DataTrigger>
+            <DataTrigger Binding="{Binding BOMStatus}" Value="Loss">
+                <Setter Property="Background" Value="{StaticResource StatusRejectedForegroundBrush}"/>
+            </DataTrigger>
         </Style.Triggers>
     </Style>
 
@@ -947,6 +950,9 @@
             </DataTrigger>
             <DataTrigger Binding="{Binding BOMStatus}" Value="High Cost">
                 <Setter Property="Foreground" Value="{StaticResource StatusRejectedForegroundBrush}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding BOMStatus}" Value="Loss">
+                <Setter Property="Foreground" Value="White"/>
             </DataTrigger>
         </Style.Triggers>
     </Style>

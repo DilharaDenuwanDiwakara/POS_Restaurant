@@ -258,7 +258,7 @@ namespace PointOfSale.Infrastructure.Service
                 string[] headers =
                 {
                     "Category", "Item Code", "Menu Item", "Variant", "BOM Cost",
-                    "Selling Price", "Gross Profit", "Food Cost %", "BOM Status"
+                    "Selling Price", "Gross Profit", "Food Cost %", "Profit Margin %", "BOM Status"
                 };
 
                 for (var i = 0; i < headers.Length; i++)
@@ -279,13 +279,14 @@ namespace PointOfSale.Infrastructure.Service
                     worksheet.Cell(row, 6).Value = item.SellingPrice;
                     worksheet.Cell(row, 7).Value = item.GrossProfit;
                     worksheet.Cell(row, 8).Value = item.FoodCostPercentage / 100m;
-                    worksheet.Cell(row, 9).Value = item.BOMStatus ?? string.Empty;
+                    worksheet.Cell(row, 9).Value = item.ProfitMarginPercentage / 100m;
+                    worksheet.Cell(row, 10).Value = item.BOMStatus ?? string.Empty;
 
                     row++;
                 }
 
                 worksheet.Columns(5, 7).Style.NumberFormat.Format = "#,##0.00";
-                worksheet.Column(8).Style.NumberFormat.Format = "0.00%";
+                worksheet.Columns(8, 9).Style.NumberFormat.Format = "0.00%";
                 worksheet.Range(1, 1, Math.Max(row - 1, 1), headers.Length).SetAutoFilter();
                 worksheet.SheetView.FreezeRows(1);
                 worksheet.Columns().AdjustToContents();

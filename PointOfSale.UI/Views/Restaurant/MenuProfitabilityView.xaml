@@ -109,6 +109,12 @@
                     </DataGridTextColumn.ElementStyle>
                 </DataGridTextColumn>
 
+                <DataGridTextColumn Header="Profit Margin %" Binding="{Binding ProfitMarginPercentage, StringFormat='{}{0:N2}%'}" Width="130" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
+                    <DataGridTextColumn.ElementStyle>
+                        <StaticResource ResourceKey="Style.View.Shared.TextBlock.01" />
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+
                 <DataGridTemplateColumn Header="BOM Status" Width="140">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>

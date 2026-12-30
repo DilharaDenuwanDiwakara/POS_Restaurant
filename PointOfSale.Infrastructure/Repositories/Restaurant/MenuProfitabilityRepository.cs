@@ -42,6 +42,7 @@ namespace PointOfSale.Infrastructure.Repositories.Restaurant
                                 SellingPrice = GetValue<decimal>(reader, "SellingPrice"),
                                 GrossProfit = GetValue<decimal>(reader, "GrossProfit"),
                                 FoodCostPercentage = GetValue<decimal>(reader, "FoodCostPercentage"),
+                                ProfitMarginPercentage = GetValue<decimal>(reader, "ProfitMarginPercentage"),
                                 BOMStatus = GetValue<string>(reader, "BOMStatus")
                             });
                         }

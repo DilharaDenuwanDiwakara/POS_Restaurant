@@ -10,6 +10,7 @@ namespace PointOfSale.Core.DTOs
         public decimal SellingPrice { get; set; }
         public decimal GrossProfit { get; set; }
         public decimal FoodCostPercentage { get; set; }
+        public decimal ProfitMarginPercentage { get; set; }
         public string BOMStatus { get; set; }
 
         public bool IsHighFoodCost => FoodCostPercentage > 35;
