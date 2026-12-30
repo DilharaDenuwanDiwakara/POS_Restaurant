@@ -72,8 +72,9 @@
 
                             <StackPanel Grid.Column="4" Margin="0,0,8,0">
                                 <TextBlock Text="Cost" Style="{StaticResource LabelStyle}"/>
-                                <TextBox Text="{Binding InputUnitCost, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
-                                         Style="{StaticResource TextBoxStyle}"/>
+                                <TextBox Text="{Binding InputUnitCost, Mode=OneWay, StringFormat=N2}"
+                                         IsReadOnly="True"
+                                         Style="{StaticResource ReadOnlyTextBoxStyle}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="5">
@@ -156,6 +157,11 @@
                                                         Binding="{Binding OutputQty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N3}"
                                                         Width="Auto"/>
 
+                                    <DataGridTextColumn Header="Base Qty"
+                                                        Binding="{Binding BaseQtyPreview, Mode=OneWay}"
+                                                        IsReadOnly="True"
+                                                        Width="Auto"/>
+
                                     <DataGridTextColumn Header="Cost Allocation %"
                                                         Binding="{Binding CostAllocationPercentage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
                                                         Width="Auto"/>
@@ -181,8 +187,25 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel>
-                                <TextBlock Text="Total Allocation %" Style="{StaticResource LabelStyle}"/>
-                                <TextBlock Text="{Binding TotalAllocationPercentage, StringFormat=N2}" Style="{StaticResource HeaderTextStyle}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <StackPanel Margin="0,0,32,0">
+                                        <TextBlock Text="Total Allocation %" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding TotalAllocationPercentage, StringFormat=N2}" Style="{StaticResource HeaderTextStyle}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,32,0">
+                                        <TextBlock Text="Weight Loss" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding WeightLossText}" Style="{StaticResource HeaderTextStyle}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,32,0">
+                                        <TextBlock Text="Yield %" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding YieldText}" Style="{StaticResource HeaderTextStyle}"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Waste %" Style="{StaticResource LabelStyle}"/>
+                                        <TextBlock Text="{Binding WasteText}" Style="{StaticResource HeaderTextStyle}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Text="{Binding ValidationMessage}" Style="{StaticResource ErrorStyle}"/>
                                 <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorStyle}"/>
                             </StackPanel>
 

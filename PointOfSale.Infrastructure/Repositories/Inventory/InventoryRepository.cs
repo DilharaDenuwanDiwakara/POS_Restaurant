@@ -386,6 +386,51 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
             return reportTable;
         }
 
+        public async Task<List<ProvisioningInputBatch>> GetProvisioningInputBatchesAsync(int locationId, int productId)
+        {
+            var batches = new List<ProvisioningInputBatch>();
+
+            try
+            {
+                using (var connection = GetConnection())
+                using (var command = connection.CreateCommand())
+                {
+                    command.CommandType = CommandType.Text;
+                    command.CommandText = @"
+                        SELECT ls.BatchId, ls.AvailableQuantity, pb.CostPrice
+                        FROM [Inventory].[LocationStock] ls
+                        INNER JOIN [Inventory].[ProductBatch] pb ON pb.Id = ls.BatchId
+                        WHERE ls.LocationId = @LocationId
+                          AND ls.ProductId = @ProductId
+                          AND ls.AvailableQuantity > 0
+                        ORDER BY ls.BatchId;";
+
+                    command.Parameters.Add("@LocationId", SqlDbType.Int).Value = locationId;
+                    command.Parameters.Add("@ProductId", SqlDbType.Int).Value = productId;
+
+                    await connection.OpenAsync();
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        while (await reader.ReadAsync())
+                        {
+                            batches.Add(new ProvisioningInputBatch
+                            {
+                                BatchId = GetValue<long>(reader, "BatchId"),
+                                AvailableQuantity = GetValue<decimal>(reader, "AvailableQuantity"),
+                                CostPrice = GetValue<decimal>(reader, "CostPrice")
+                            });
+                        }
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                throw new InvalidOperationException("A database error occurred while loading input batch costs.", ex);
+            }
+
+            return batches;
+        }
+
         public async Task ProcessItemProvisioningAsync(
             int branchId,
             int locationId,

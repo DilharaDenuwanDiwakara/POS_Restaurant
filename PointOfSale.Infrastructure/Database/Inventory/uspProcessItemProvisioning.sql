@@ -9,6 +9,9 @@
       * ItemProvisioning.InputBatchId (single column) stores the FIRST (oldest) consumed batch.
         Output batches inherit Supplier / GRN line from that first batch; wastage lines reference it too.
       * If @InputBatchId is supplied explicitly, only that batch is used (must hold enough stock).
+      * Rejects quantities that convert to NULL/zero, and usable output greater than the input.
+      * Records normal weight loss as a zero-cost wastage line when no explicit wastage line is given.
+        No StockTransaction / stock change for it: PROVISION_OUT already deducted the full input.
 */
 ALTER PROCEDURE [Inventory].[uspProcessItemProvisioning]
     @BranchId INT,
@@ -37,6 +40,32 @@ BEGIN
         SELECT @InputBaseUnitId = UnitMeasureId FROM [Inventory].[Product] WHERE Id = @InputProductId;
 
         DECLARE @InputBaseQty DECIMAL(18,3) = [Inventory].[fnConvertQuantity](@InputProductId, @InputUnitId, @InputBaseUnitId, @InputQty);
+
+        IF ISNULL(@InputBaseQty, 0) <= 0
+            THROW 50003, 'Input quantity could not be converted to a valid base quantity.', 1;
+
+        IF EXISTS (SELECT 1
+                   FROM @OutputLines o
+                   LEFT JOIN [Inventory].[Product] p ON p.Id = o.OutputProductId
+                   WHERE ISNULL(CAST([Inventory].[fnConvertQuantity](o.OutputProductId, o.OutputUnitId, p.UnitMeasureId, o.OutputQty) AS DECIMAL(18,3)), 0) <= 0)
+            THROW 50004, 'An output quantity could not be converted to a valid base quantity.', 1;
+
+        -- Total usable output, expressed in the INPUT product's base unit (e.g. GRAM output of a Kg input).
+        -- fnConvertQuantity returns the quantity unchanged when two units have no conversion, so probe for that:
+        -- such outputs (e.g. pieces from Kg) cannot be weighed against the input.
+        DECLARE @TotalUsableBaseQty DECIMAL(18,3), @IncomparableOutputs INT;
+
+        SELECT
+            @TotalUsableBaseQty = ISNULL(SUM([Inventory].[fnConvertQuantity](o.OutputProductId, p.UnitMeasureId, @InputBaseUnitId,
+                CAST([Inventory].[fnConvertQuantity](o.OutputProductId, o.OutputUnitId, p.UnitMeasureId, o.OutputQty) AS DECIMAL(18,3)))), 0),
+            @IncomparableOutputs = ISNULL(SUM(CASE WHEN p.UnitMeasureId <> @InputBaseUnitId
+                AND [Inventory].[fnConvertQuantity](o.OutputProductId, p.UnitMeasureId, @InputBaseUnitId, 1000) = 1000 THEN 1 ELSE 0 END), 0)
+        FROM @OutputLines o
+        INNER JOIN [Inventory].[Product] p ON p.Id = o.OutputProductId
+        WHERE o.IsWastage = 0;
+
+        IF @IncomparableOutputs = 0 AND @TotalUsableBaseQty > @InputBaseQty
+            THROW 50005, 'Total usable output quantity cannot exceed input quantity.', 1;
 
         -- 3. ALLOCATE INPUT QUANTITY ACROSS BATCHES (FIFO) - rows are locked to avoid concurrent over-consumption
         DECLARE @Consumed TABLE
@@ -129,7 +158,7 @@ BEGIN
 
             IF @IsWastage = 0
             BEGIN
-                SET @CalculatedBaseUnitCost = (@TotalInputCost * (@CostAlloc / 100.0)) / NULLIF(@OutBaseQty, 0);
+                SET @CalculatedBaseUnitCost = ROUND((@TotalInputCost * (@CostAlloc / 100.0)) / NULLIF(@OutBaseQty, 0), 2);
 
                 INSERT INTO [Inventory].[ProductBatch] (GoodsReceiveNoteLineId, ProductId, SupplierId, ReceivedQuantity, CostPrice, SellingPrice, ReceivedDate, CreatedBy)
                 VALUES (@InputGRNLineId, @OutProductId, @InputSupplierId, @OutBaseQty, @CalculatedBaseUnitCost, 0, GETDATE(), @CreatedBy);
@@ -161,8 +190,8 @@ BEGIN
                     SET @WastageId = SCOPE_IDENTITY();
                 END
 
-                INSERT INTO [Inventory].[WastageLine] ([WastageId], [ProductId], [BatchId], [WastageReasonId], [Quantity], [UnitCost])
-                VALUES (@WastageId, @OutProductId, @InputBatchId, 1, @OutBaseQty, 0);
+                INSERT INTO [Inventory].[WastageLine] ([WastageId], [ProductId], [UnitMeasureId], [BatchId], [WastageReasonId], [Quantity], [UnitCost])
+                VALUES (@WastageId, @OutProductId, @OutBaseUnitId, @InputBatchId, 1, @OutBaseQty, 0);
             END
 
             INSERT INTO [Inventory].[ItemProvisioningLine]
@@ -175,6 +204,25 @@ BEGIN
         CLOSE LineCursor;
         DEALLOCATE LineCursor;
 
+        -- 8b. AUTOMATIC NORMAL YIELD LOSS (record only: stock was already deducted by PROVISION_OUT)
+        DECLARE @LossBaseQty DECIMAL(18,3) = @InputBaseQty - @TotalUsableBaseQty;
+
+        IF @IncomparableOutputs = 0 AND @LossBaseQty > 0
+           AND NOT EXISTS (SELECT 1 FROM @OutputLines WHERE IsWastage = 1)
+        BEGIN
+            DECLARE @LossReasonId INT = ISNULL((SELECT TOP 1 Id FROM [Inventory].[WastageReason]
+                                                WHERE [Name] = 'PROVISIONING WEIGHT LOSS' AND IsActive = 1), 1);
+
+            EXEC [System].[uspGetNextCode] @BranchId = @BranchId, @Prefix = 'WST', @FormattedCode = @WastageNumber OUTPUT;
+
+            INSERT INTO [Inventory].[Wastage] ([BranchId], [LocationId], [WastageNumber], [WastageDate], [Note], [Status], [CreatedBy], [CreatedDate])
+            VALUES (@BranchId, @LocationId, @WastageNumber, GETDATE(), 'Normal weight loss from Provisioning: ' + @DocNumber, 'COMPLETED', @CreatedBy, GETDATE());
+            SET @WastageId = SCOPE_IDENTITY();
+
+            INSERT INTO [Inventory].[WastageLine] ([WastageId], [ProductId], [UnitMeasureId], [BatchId], [WastageReasonId], [Quantity], [UnitCost])
+            VALUES (@WastageId, @InputProductId, @InputBaseUnitId, @InputBatchId, @LossReasonId, @LossBaseQty, 0);
+        END
+
         -- 9. ENTERPRISE WAC CALCULATION FOR NEW ITEMS
         IF EXISTS (SELECT 1 FROM @InsertedBatches)
         BEGIN
@@ -184,16 +232,16 @@ BEGIN
             ),
             ProductWAC AS (
                 SELECT A.ProductId, A.TotalNewQty, A.TotalNewValue, P.StandardCost AS OldCost,
-                    ISNULL((SELECT SUM(LS.AvailableQuantity) FROM [Inventory].[LocationStock] LS WHERE LS.ProductId = A.ProductId AND LS.BatchId NOT IN (SELECT BatchId FROM @InsertedBatches)), 0) AS OldQty
+                    ISNULL((SELECT SUM(LS.AvailableQuantity) FROM [Inventory].[LocationStock] LS WHERE LS.ProductId = A.ProductId AND LS.LocationId = @LocationId AND LS.BatchId NOT IN (SELECT BatchId FROM @InsertedBatches)), 0) AS OldQty
                 FROM AggregatedNewBatches A INNER JOIN [Inventory].[Product] P ON P.Id = A.ProductId
             )
             UPDATE P
-            SET P.StandardCost =
+            SET P.StandardCost = CAST(ROUND(
                 CASE
                     WHEN W.TotalNewQty = 0 THEN P.StandardCost
                     WHEN W.OldQty <= 0 THEN W.TotalNewValue / W.TotalNewQty
                     ELSE ((W.OldQty * W.OldCost) + W.TotalNewValue) / NULLIF((W.OldQty + W.TotalNewQty), 0)
-                END,
+                END, 2) AS DECIMAL(18,2)),
                 P.UpdatedBy = @CreatedBy, P.UpdatedDate = DATEADD(MINUTE, 330, GETUTCDATE())
             FROM [Inventory].[Product] P INNER JOIN ProductWAC W ON P.Id = W.ProductId;
         END

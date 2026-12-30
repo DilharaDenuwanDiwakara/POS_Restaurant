@@ -13,6 +13,7 @@ namespace PointOfSale.Core.Models.Inventory
         private bool _isWastage;
         private string _productName;
         private string _unitName;
+        private string _baseQtyPreview;
 
         public ProvisioningOutputModel()
         {
@@ -73,6 +74,12 @@ namespace PointOfSale.Core.Models.Inventory
             set => SetProperty(ref _unitName, value);
         }
 
+        public string BaseQtyPreview
+        {
+            get => _baseQtyPreview;
+            set => SetProperty(ref _baseQtyPreview, value);
+        }
+
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
@@ -89,5 +96,13 @@ namespace PointOfSale.Core.Models.Inventory
             OnPropertyChanged(propertyName);
             return true;
         }
+    }
+
+    /// <summary>Stock of one batch in a location, used to preview the FIFO input cost.</summary>
+    public class ProvisioningInputBatch
+    {
+        public long BatchId { get; set; }
+        public decimal AvailableQuantity { get; set; }
+        public decimal CostPrice { get; set; }
     }
 }

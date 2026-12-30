@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
@@ -38,6 +39,11 @@ namespace PointOfSale.UI.ViewModels.Inventory
         private DateTime _filterFromDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         private DateTime _filterToDate = DateTime.Today;
         private string _yieldReportStatus;
+        private List<ProvisioningInputBatch> _inputBatches = new List<ProvisioningInputBatch>();
+        private string _validationMessage;
+        private string _weightLossText;
+        private string _yieldText;
+        private string _wasteText;
 
         public ProvisioningViewModel(
             IInventoryRepository inventoryRepository,
@@ -223,6 +229,31 @@ namespace PointOfSale.UI.ViewModels.Inventory
             private set => SetProperty(ref _totalAllocationPercentage, value);
         }
 
+        /// <summary>First rule that blocks processing; empty when the entry is valid.</summary>
+        public string ValidationMessage
+        {
+            get => _validationMessage;
+            private set => SetProperty(ref _validationMessage, value);
+        }
+
+        public string WeightLossText
+        {
+            get => _weightLossText;
+            private set => SetProperty(ref _weightLossText, value);
+        }
+
+        public string YieldText
+        {
+            get => _yieldText;
+            private set => SetProperty(ref _yieldText, value);
+        }
+
+        public string WasteText
+        {
+            get => _wasteText;
+            private set => SetProperty(ref _wasteText, value);
+        }
+
         public ProvisioningOutputModel SelectedOutputLine
         {
             get => _selectedOutputLine;
@@ -242,7 +273,8 @@ namespace PointOfSale.UI.ViewModels.Inventory
                 var locations = await _inventoryRepository.GetLocationsByBranchAsync(SelectedBranchId);
                 Locations = new ObservableCollection<Location>(locations);
                 OnPropertyChanged(nameof(Locations));
-                SelectedLocation = Locations.FirstOrDefault();
+                SelectedLocation = Locations.FirstOrDefault(x => string.Equals(x.Name, "KITCHEN", StringComparison.OrdinalIgnoreCase))
+                    ?? Locations.FirstOrDefault();
 
                 var products = await _productRepository.GetAllAsync();
                 Products = new ObservableCollection<Product>(products);
@@ -302,15 +334,17 @@ namespace PointOfSale.UI.ViewModels.Inventory
             try
             {
                 await RefreshSelectedProductAvailableQuantityAsync();
+                UpdateSummary();
 
-                if (SelectedInputProduct != null && SelectedUOM != null)
+                if (!string.IsNullOrEmpty(ValidationMessage))
                 {
-                    var requiredBaseQty = CalculateBaseQuantity(InputQty, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply);
-                    if (requiredBaseQty > SelectedProductAvailableQuantity)
-                    {
-                        ShowErrorMessage($"Cannot provision {InputQty:N3} {SelectedUOM.DisplayName}. Only {SelectedProductAvailableQuantity:N3} available in {SelectedLocation?.Name} (base unit).");
-                        return;
-                    }
+                    ShowErrorMessage(ValidationMessage);
+                    return;
+                }
+
+                if (!ConfirmSmallGramQuantities())
+                {
+                    return;
                 }
 
                 await _inventoryRepository.ProcessItemProvisioningAsync(
@@ -338,9 +372,14 @@ namespace PointOfSale.UI.ViewModels.Inventory
             var requestVersion = ++_availabilityRequestVersion;
             var productId = SelectedInputProduct?.ProductId ?? 0;
 
+            // Drop the previous product's / location's batches so their cost is never shown for this one.
+            _inputBatches = new List<ProvisioningInputBatch>();
+            CalculateTotalInputCost();
+
             if (SelectedLocationId <= 0 || productId <= 0)
             {
                 SelectedProductAvailableQuantity = 0m;
+                RaiseCommandStates();
                 return;
             }
 
@@ -348,9 +387,13 @@ namespace PointOfSale.UI.ViewModels.Inventory
             {
                 // Shared SP: [Inventory].[uspGetAvailableQuantityByProduct] (same one Batch Production uses)
                 var quantities = await _stockAdjustmentRepository.GetAvailableQty(SelectedLocationId, productId);
+                var batches = await _inventoryRepository.GetProvisioningInputBatchesAsync(SelectedLocationId, productId);
                 if (requestVersion == _availabilityRequestVersion)
                 {
                     SelectedProductAvailableQuantity = quantities.FirstOrDefault()?.Quantity ?? 0m;
+                    _inputBatches = batches;
+                    CalculateTotalInputCost();
+                    RaiseCommandStates();
                 }
             }
             catch (Exception ex)
@@ -359,6 +402,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
                 {
                     SelectedProductAvailableQuantity = 0m;
                     ErrorMessage = "Failed to load available stock: " + ex.Message;
+                    RaiseCommandStates();
                 }
             }
         }
@@ -426,15 +470,123 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         private bool CanProcessProvisioning()
         {
-            return SelectedBranchId > 0
-                && SelectedLocationId > 0
-                && SelectedInputProduct != null
-                && SelectedUOM != null
-                && InputQty > 0
-                && InputUnitCost >= 0
-                && OutputLines.Any()
-                && OutputLines.All(x => x.OutputProductId > 0 && x.OutputUnitId > 0 && x.OutputQty > 0 && x.CostAllocationPercentage >= 0)
-                && TotalAllocationPercentage == 100.00m;
+            return string.IsNullOrEmpty(ValidationMessage) && SelectedInputProduct != null && SelectedUOM != null;
+        }
+
+        private void UpdateSummary()
+        {
+            var inputBaseQty = 0m;
+            if (SelectedUOM != null && SelectedUOM.ConversionRate > 0m && InputQty > 0m)
+            {
+                inputBaseQty = Math.Round(CalculateBaseQuantity(InputQty, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply), 3, MidpointRounding.AwayFromZero);
+            }
+
+            var inputBaseUnitId = SelectedInputProduct?.UnitMeasureId ?? 0;
+            var totalUsableBaseQty = 0m;
+            var comparable = true;
+
+            foreach (var line in OutputLines)
+            {
+                var unit = line.AllowedUOMs.FirstOrDefault(x => x.UnitMeasureId == line.OutputUnitId);
+                var baseUnit = line.AllowedUOMs.FirstOrDefault(x => x.IsBaseUnit);
+                if (unit == null || baseUnit == null || unit.ConversionRate <= 0m)
+                {
+                    line.BaseQtyPreview = string.Empty;
+                    continue;
+                }
+
+                var baseQty = Math.Round(CalculateBaseQuantity(line.OutputQty, unit.ConversionRate, unit.IsMultiply), 3, MidpointRounding.AwayFromZero);
+                line.BaseQtyPreview = $"{baseQty:N3} {baseUnit.Code}";
+
+                if (line.IsWastage || inputBaseUnitId <= 0)
+                {
+                    continue;
+                }
+
+                if (baseUnit.UnitMeasureId == inputBaseUnitId)
+                {
+                    totalUsableBaseQty += baseQty;
+                    continue;
+                }
+
+                // Output is stocked in a different unit (e.g. GRAM) from the input (e.g. Kg).
+                var inputUnit = line.AllowedUOMs.FirstOrDefault(x => x.UnitMeasureId == inputBaseUnitId);
+                if (inputUnit == null || inputUnit.ConversionRate <= 0m)
+                {
+                    comparable = false;
+                    continue;
+                }
+
+                totalUsableBaseQty += baseQty / CalculateBaseQuantity(1m, inputUnit.ConversionRate, inputUnit.IsMultiply);
+            }
+
+            totalUsableBaseQty = Math.Round(totalUsableBaseQty, 3, MidpointRounding.AwayFromZero);
+
+            if (comparable && inputBaseQty > 0m)
+            {
+                var loss = inputBaseQty - totalUsableBaseQty;
+                var inputBaseCode = AllowedUOMs.FirstOrDefault(x => x.IsBaseUnit)?.Code;
+                WeightLossText = $"{loss:N3} {inputBaseCode}";
+                YieldText = $"{totalUsableBaseQty / inputBaseQty * 100m:N2}%";
+                WasteText = $"{loss / inputBaseQty * 100m:N2}%";
+            }
+            else
+            {
+                WeightLossText = YieldText = WasteText = "-";
+            }
+
+            ValidationMessage = GetValidationMessage(inputBaseQty, totalUsableBaseQty, comparable);
+        }
+
+        private string GetValidationMessage(decimal inputBaseQty, decimal totalUsableBaseQty, bool comparable)
+        {
+            if (SelectedBranchId <= 0 || SelectedLocationId <= 0 || SelectedInputProduct == null || SelectedUOM == null)
+                return "Select a location, input product and unit.";
+
+            if (InputQty <= 0m || inputBaseQty <= 0m)
+                return "Enter an input quantity greater than zero.";
+
+            if (inputBaseQty > SelectedProductAvailableQuantity)
+                return $"Input quantity exceeds the available stock ({SelectedProductAvailableQuantity:N3} in base unit).";
+
+            if (!OutputLines.Any())
+                return "Add at least one output line.";
+
+            if (OutputLines.Any(x => x.OutputProductId <= 0 || x.OutputUnitId <= 0 || x.OutputQty <= 0m || x.CostAllocationPercentage < 0m))
+                return "Complete the product, unit and quantity on every output line.";
+
+            if (OutputLines.Any(x => !x.IsWastage && x.OutputProductId == SelectedInputProduct.ProductId))
+                return "The input product cannot also be a usable output.";
+
+            if (TotalAllocationPercentage != 100.00m)
+                return "Cost allocation of the usable lines must total 100.00%.";
+
+            if (comparable && totalUsableBaseQty > inputBaseQty)
+                return "Total usable output quantity cannot exceed input quantity.";
+
+            return string.Empty;
+        }
+
+        private bool ConfirmSmallGramQuantities()
+        {
+            var suspicious = OutputLines
+                .Where(line => line.OutputQty < 1m)
+                .Where(line => line.AllowedUOMs.Any(unit => unit.UnitMeasureId == line.OutputUnitId
+                    && string.Equals(unit.UnitMeasureName?.Trim(), "GRAM", StringComparison.OrdinalIgnoreCase)))
+                .Select(line => $"{line.ProductName}: {line.OutputQty:0.###}g is very small - did you mean {line.OutputQty * 1000m:0.###}g or {line.OutputQty:0.###} Kg?")
+                .ToList();
+
+            if (!suspicious.Any())
+            {
+                return true;
+            }
+
+            return MessageBox.Show(
+                string.Join(Environment.NewLine, suspicious) + Environment.NewLine + Environment.NewLine + "Process with these quantities anyway?",
+                "Check Output Quantity",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No) == MessageBoxResult.Yes;
         }
 
         private void OutputLinesCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
@@ -463,6 +615,11 @@ namespace PointOfSale.UI.ViewModels.Inventory
         private void OutputLinePropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             var line = sender as ProvisioningOutputModel;
+            if (e.PropertyName == nameof(ProvisioningOutputModel.BaseQtyPreview))
+            {
+                return;
+            }
+
             if (line != null && e.PropertyName == nameof(ProvisioningOutputModel.OutputProductId))
             {
                 UpdateOutputLineDisplayNames(line);
@@ -550,6 +707,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         private void RaiseCommandStates()
         {
+            UpdateSummary();
             ProcessProvisioningCommand.RaiseCanExecuteChanged();
             RemoveOutputLineCommand.RaiseCanExecuteChanged();
             (LoadYieldReportCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
@@ -557,21 +715,50 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         private void CalculateTotalInputCost()
         {
-            if (SelectedInputProduct == null || SelectedUOM == null || InputQty <= 0)
-            {
-                InputUnitCost = SelectedInputProduct != null && SelectedUOM != null
-                    ? CalculateDisplayUnitCost(SelectedInputProduct.StandardCost, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply)
-                    : 0m;
+            InputUnitCost = 0m;
+            TotalInputCost = 0m;
 
-                TotalInputCost = 0m;
+            if (SelectedInputProduct == null || SelectedUOM == null || SelectedUOM.ConversionRate <= 0m)
+            {
                 return;
             }
 
-            var baseQty = CalculateBaseQuantity(InputQty, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply);
-            var baseCostPrice = SelectedInputProduct.StandardCost;
+            var batches = _inputBatches
+                .Where(x => !SelectedInputBatchId.HasValue || SelectedInputBatchId.Value == 0 || x.BatchId == SelectedInputBatchId.Value)
+                .ToList();
 
-            InputUnitCost = CalculateDisplayUnitCost(baseCostPrice, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply);
-            TotalInputCost = Math.Round(baseQty * baseCostPrice, 2);
+            var baseQty = InputQty > 0m
+                ? Math.Round(CalculateBaseQuantity(InputQty, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply), 3, MidpointRounding.AwayFromZero)
+                : 0m;
+
+            if (baseQty <= 0m)
+            {
+                // No quantity yet: show the cost of the next (oldest) batch.
+                var nextCost = batches.FirstOrDefault()?.CostPrice ?? 0m;
+                InputUnitCost = CalculateDisplayUnitCost(nextCost, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply);
+                return;
+            }
+
+            var remaining = baseQty;
+            var totalCost = 0m;
+            foreach (var batch in batches)
+            {
+                var take = Math.Min(remaining, batch.AvailableQuantity);
+                totalCost += take * batch.CostPrice;
+                remaining -= take;
+                if (remaining <= 0m)
+                {
+                    break;
+                }
+            }
+
+            if (remaining > 0m)
+            {
+                return; // Not enough stock: no meaningful cost.
+            }
+
+            TotalInputCost = Math.Round(totalCost, 2, MidpointRounding.AwayFromZero);
+            InputUnitCost = Math.Round(TotalInputCost / InputQty, 2, MidpointRounding.AwayFromZero);
         }
 
         private static decimal CalculateBaseQuantity(decimal quantity, decimal conversionRate, bool isMultiply)
