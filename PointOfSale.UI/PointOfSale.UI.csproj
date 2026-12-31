@@ -482,6 +482,7 @@
     <Compile Include="ViewModels\Inventory\OpeningStockViewModel.cs" />
     <Compile Include="ViewModels\Inventory\ProductListViewModel.cs" />
     <Compile Include="ViewModels\Inventory\ProductViewModel.cs" />
+    <Compile Include="ViewModels\Inventory\ProvisioningReview.cs" />
     <Compile Include="ViewModels\Inventory\ProvisioningViewModel.cs" />
     <Compile Include="ViewModels\Inventory\StockAdjustmentViewModel.cs" />
     <Compile Include="ViewModels\Inventory\StockAdjustmentReasons.cs" />
@@ -645,6 +646,9 @@
     </Compile>
     <Compile Include="Views\Inventory\ProductView.xaml.cs">
       <DependentUpon>ProductView.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Inventory\Dialogs\ProvisioningConfirmWindow.xaml.cs">
+      <DependentUpon>ProvisioningConfirmWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Inventory\ProvisioningView.xaml.cs">
       <DependentUpon>ProvisioningView.xaml</DependentUpon>
@@ -1010,6 +1014,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Inventory\ProductView.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="Views\Inventory\Dialogs\ProvisioningConfirmWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>

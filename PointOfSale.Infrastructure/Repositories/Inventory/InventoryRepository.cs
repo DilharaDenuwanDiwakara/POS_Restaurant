@@ -440,7 +440,8 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
             decimal inputQty,
             decimal inputUnitCost,
             int createdBy,
-            List<ProvisioningOutputModel> outputLines)
+            List<ProvisioningOutputModel> outputLines,
+            bool allowWeightGain)
         {
             if (outputLines == null || !outputLines.Any())
             {
@@ -470,6 +471,7 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
                     var linesParameter = command.Parameters.Add("@OutputLines", SqlDbType.Structured);
                     linesParameter.TypeName = "[Inventory].[tvpItemProvisioningLine]";
                     linesParameter.Value = outputLinesTable;
+                    command.Parameters.Add("@AllowWeightGain", SqlDbType.Bit).Value = allowWeightGain;
 
                     await connection.OpenAsync();
                     await command.ExecuteNonQueryAsync();

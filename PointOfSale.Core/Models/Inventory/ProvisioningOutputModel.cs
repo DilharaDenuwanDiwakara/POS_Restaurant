@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace PointOfSale.Core.Models.Inventory
@@ -13,7 +14,11 @@ namespace PointOfSale.Core.Models.Inventory
         private bool _isWastage;
         private string _productName;
         private string _unitName;
-        private string _baseQtyPreview;
+        private string _quantityText;
+        private string _shareText;
+        private string _costText;
+        private string _ratePerKgText;
+        private string _error;
 
         public ProvisioningOutputModel()
         {
@@ -59,7 +64,13 @@ namespace PointOfSale.Core.Models.Inventory
         public bool IsWastage
         {
             get => _isWastage;
-            set => SetProperty(ref _isWastage, value);
+            set
+            {
+                if (SetProperty(ref _isWastage, value) && value)
+                {
+                    ShareText = "0.00"; // waste carries no cost
+                }
+            }
         }
 
         public string ProductName
@@ -74,10 +85,53 @@ namespace PointOfSale.Core.Models.Inventory
             set => SetProperty(ref _unitName, value);
         }
 
-        public string BaseQtyPreview
+        /// <summary>Quantity as typed; OutputQty is 0 while it is not a number.</summary>
+        public string QuantityText
         {
-            get => _baseQtyPreview;
-            set => SetProperty(ref _baseQtyPreview, value);
+            get => _quantityText;
+            set
+            {
+                if (SetProperty(ref _quantityText, value))
+                {
+                    OutputQty = Parse(value) ?? 0m;
+                }
+            }
+        }
+
+        public string ShareText
+        {
+            get => _shareText;
+            set
+            {
+                if (SetProperty(ref _shareText, value))
+                {
+                    CostAllocationPercentage = Parse(value) ?? 0m;
+                }
+            }
+        }
+
+        public string CostText
+        {
+            get => _costText;
+            set => SetProperty(ref _costText, value);
+        }
+
+        public string RatePerKgText
+        {
+            get => _ratePerKgText;
+            set => SetProperty(ref _ratePerKgText, value);
+        }
+
+        public string Error
+        {
+            get => _error;
+            set => SetProperty(ref _error, value);
+        }
+
+        public static decimal? Parse(string text)
+        {
+            decimal value;
+            return decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out value) ? value : (decimal?)null;
         }
 
         protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)

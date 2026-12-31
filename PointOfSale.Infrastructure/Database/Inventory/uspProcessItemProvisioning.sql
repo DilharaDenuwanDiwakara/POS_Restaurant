@@ -9,7 +9,10 @@
       * ItemProvisioning.InputBatchId (single column) stores the FIRST (oldest) consumed batch.
         Output batches inherit Supplier / GRN line from that first batch; wastage lines reference it too.
       * If @InputBatchId is supplied explicitly, only that batch is used (must hold enough stock).
-      * Rejects quantities that convert to NULL/zero, and usable output greater than the input.
+      * Rejects quantities that convert to NULL/zero, and usable output greater than the input
+        unless @AllowWeightGain = 1 (some items gain weight when cooked).
+      * Header InputQty / InputUnitId are stored in the input product's base unit, so that
+        TotalInputCost (InputQty * InputUnitCost) is correct whatever unit was typed.
       * Records normal weight loss as a zero-cost wastage line when no explicit wastage line is given.
         No StockTransaction / stock change for it: PROVISION_OUT already deducted the full input.
 */
@@ -22,7 +25,8 @@ ALTER PROCEDURE [Inventory].[uspProcessItemProvisioning]
     @InputQty DECIMAL(18,3),
     @InputUnitCost DECIMAL(18,2),
     @CreatedBy INT,
-    @OutputLines [Inventory].[tvpItemProvisioningLine] READONLY
+    @OutputLines [Inventory].[tvpItemProvisioningLine] READONLY,
+    @AllowWeightGain BIT = 0    -- set only after the user confirms output heavier than input
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -34,6 +38,28 @@ BEGIN
         -- 1. Check if Cost Allocation equals 100%
         IF (SELECT ISNULL(SUM(CostAllocationPercentage), 0) FROM @OutputLines WHERE IsWastage = 0) <> 100.00
             THROW 50001, 'Cost Allocation Percentages for usable items must equal 100.', 1;
+
+        IF EXISTS (SELECT 1 FROM @OutputLines WHERE CostAllocationPercentage < 0 OR CostAllocationPercentage > 100)
+            THROW 50006, 'Each cost share must be between 0 and 100.', 1;
+
+        IF EXISTS (SELECT 1 FROM @OutputLines GROUP BY OutputProductId HAVING COUNT(*) > 1)
+            THROW 50007, 'The same output product is listed more than once.', 1;
+
+        IF EXISTS (SELECT 1 FROM @OutputLines WHERE IsWastage = 0 AND OutputProductId = @InputProductId)
+            THROW 50008, 'The input product cannot also be a usable output.', 1;
+
+        -- fnConvertQuantity silently returns the quantity unchanged when no conversion exists.
+        IF EXISTS (SELECT 1
+                   FROM (SELECT @InputProductId AS ProductId, @InputUnitId AS UnitId
+                         UNION ALL
+                         SELECT OutputProductId, OutputUnitId FROM @OutputLines) u
+                   INNER JOIN [Inventory].[Product] p ON p.Id = u.ProductId
+                   WHERE u.UnitId <> p.UnitMeasureId
+                     AND [Inventory].[fnConvertQuantity](u.ProductId, u.UnitId, p.UnitMeasureId, 1000) = 1000
+                     AND NOT EXISTS (SELECT 1 FROM [Inventory].[ProductUnitConversion] c
+                                     WHERE c.ProductId = u.ProductId AND c.IsActive = 1
+                                       AND c.TargetUnitMeasureId IN (u.UnitId, p.UnitMeasureId)))
+            THROW 50009, 'No unit conversion exists for one of the selected units.', 1;
 
         -- 2. Resolve Base Units for Input Product
         DECLARE @InputBaseUnitId INT;
@@ -64,7 +90,7 @@ BEGIN
         INNER JOIN [Inventory].[Product] p ON p.Id = o.OutputProductId
         WHERE o.IsWastage = 0;
 
-        IF @IncomparableOutputs = 0 AND @TotalUsableBaseQty > @InputBaseQty
+        IF @IncomparableOutputs = 0 AND @TotalUsableBaseQty > @InputBaseQty AND @AllowWeightGain = 0
             THROW 50005, 'Total usable output quantity cannot exceed input quantity.', 1;
 
         -- 3. ALLOCATE INPUT QUANTITY ACROSS BATCHES (FIFO) - rows are locked to avoid concurrent over-consumption
@@ -122,7 +148,7 @@ BEGIN
         DECLARE @ProvisioningId BIGINT;
         INSERT INTO [Inventory].[ItemProvisioning]
         ([BranchId], [ProvisionNumber], [LocationId], [InputProductId], [InputUnitId], [InputBatchId], [InputQty], [InputUnitCost], [CreatedBy], [CreatedDate])
-        VALUES (@BranchId, @DocNumber, @LocationId, @InputProductId, @InputUnitId, @InputBatchId, @InputQty, @InputUnitCost, @CreatedBy, GETDATE());
+        VALUES (@BranchId, @DocNumber, @LocationId, @InputProductId, @InputBaseUnitId, @InputBatchId, @InputBaseQty, @InputUnitCost, @CreatedBy, GETDATE());
 
         SET @ProvisioningId = SCOPE_IDENTITY();
 

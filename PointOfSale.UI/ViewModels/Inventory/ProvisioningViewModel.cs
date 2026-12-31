@@ -13,6 +13,7 @@ using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Core.Models.Inventory;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
+using PointOfSale.UI.Views.Inventory.Dialogs;
 
 namespace PointOfSale.UI.ViewModels.Inventory
 {
@@ -43,7 +44,20 @@ namespace PointOfSale.UI.ViewModels.Inventory
         private string _validationMessage;
         private string _weightLossText;
         private string _yieldText;
-        private string _wasteText;
+        private string _inputQtyText;
+        private string _inputOutputText;
+        private string _allocatedText;
+        private string _costPerUnitLabel;
+        private string _stockText;
+        private string _stockAfterText;
+        private string _locationError;
+        private string _productError;
+        private string _quantityError;
+        private string _shareError;
+        private bool _isSaving;
+        private decimal _inputBaseQty;
+        private decimal _totalUsableBaseQty;
+        private bool _weightsComparable = true;
 
         public ProvisioningViewModel(
             IInventoryRepository inventoryRepository,
@@ -70,10 +84,12 @@ namespace PointOfSale.UI.ViewModels.Inventory
             OutputLines.CollectionChanged += OutputLinesCollectionChanged;
 
             AddOutputLineCommand = new RelayCommand(_ => AddOutputLine());
-            RemoveOutputLineCommand = new RelayCommand(_ => RemoveSelectedOutputLine(), _ => SelectedOutputLine != null);
+            RemoveOutputLineCommand = new RelayCommand(line => RemoveOutputLine(line as ProvisioningOutputModel));
+            ClearCommand = new RelayCommand(_ => Clear());
             ProcessProvisioningCommand = new AsyncRelayCommand(async _ => await ProcessProvisioningAsync(), _ => CanProcessProvisioning());
             LoadYieldReportCommand = new AsyncRelayCommand(async _ => await LoadYieldReportAsync(), _ => SelectedLocation != null && SelectedLocation.Id > 0);
 
+            Recalculate();
             _ = LoadDependenciesAsync();
         }
 
@@ -86,6 +102,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         public RelayCommand AddOutputLineCommand { get; }
         public RelayCommand RemoveOutputLineCommand { get; }
+        public RelayCommand ClearCommand { get; }
         public AsyncRelayCommand ProcessProvisioningCommand { get; }
         public ICommand LoadYieldReportCommand { get; }
 
@@ -192,18 +209,22 @@ namespace PointOfSale.UI.ViewModels.Inventory
             }
         }
 
-        public decimal InputQty
+        /// <summary>Input quantity as typed.</summary>
+        public string InputQtyText
         {
-            get => _inputQty;
+            get => _inputQtyText;
             set
             {
-                if (SetProperty(ref _inputQty, value))
+                if (SetProperty(ref _inputQtyText, value))
                 {
+                    _inputQty = ProvisioningOutputModel.Parse(value) ?? 0m;
                     CalculateTotalInputCost();
                     RaiseCommandStates();
                 }
             }
         }
+
+        public decimal InputQty => _inputQty;
 
         public decimal InputUnitCost
         {
@@ -236,22 +257,29 @@ namespace PointOfSale.UI.ViewModels.Inventory
             private set => SetProperty(ref _validationMessage, value);
         }
 
-        public string WeightLossText
-        {
-            get => _weightLossText;
-            private set => SetProperty(ref _weightLossText, value);
-        }
+        public string LocationError { get => _locationError; private set => SetProperty(ref _locationError, value); }
+        public string ProductError { get => _productError; private set => SetProperty(ref _productError, value); }
+        public string QuantityError { get => _quantityError; private set => SetProperty(ref _quantityError, value); }
+        public string ShareError { get => _shareError; private set => SetProperty(ref _shareError, value); }
 
-        public string YieldText
-        {
-            get => _yieldText;
-            private set => SetProperty(ref _yieldText, value);
-        }
+        public string CostPerUnitLabel { get => _costPerUnitLabel; private set => SetProperty(ref _costPerUnitLabel, value); }
+        public string StockText { get => _stockText; private set => SetProperty(ref _stockText, value); }
+        public string StockAfterText { get => _stockAfterText; private set => SetProperty(ref _stockAfterText, value); }
+        public string InputOutputText { get => _inputOutputText; private set => SetProperty(ref _inputOutputText, value); }
+        public string YieldText { get => _yieldText; private set => SetProperty(ref _yieldText, value); }
+        public string WeightLossText { get => _weightLossText; private set => SetProperty(ref _weightLossText, value); }
+        public string AllocatedText { get => _allocatedText; private set => SetProperty(ref _allocatedText, value); }
 
-        public string WasteText
+        public bool IsSaving
         {
-            get => _wasteText;
-            private set => SetProperty(ref _wasteText, value);
+            get => _isSaving;
+            private set
+            {
+                if (SetProperty(ref _isSaving, value))
+                {
+                    ProcessProvisioningCommand.RaiseCanExecuteChanged();
+                }
+            }
         }
 
         public ProvisioningOutputModel SelectedOutputLine
@@ -318,23 +346,40 @@ namespace PointOfSale.UI.ViewModels.Inventory
             SelectedOutputLine = line;
         }
 
-        private void RemoveSelectedOutputLine()
+        private void RemoveOutputLine(ProvisioningOutputModel line)
         {
-            if (SelectedOutputLine == null)
+            line = line ?? SelectedOutputLine;
+            if (line != null)
+            {
+                OutputLines.Remove(line);
+            }
+        }
+
+        private void Clear()
+        {
+            var hasInput = SelectedInputProduct != null || !string.IsNullOrWhiteSpace(InputQtyText) || OutputLines.Any();
+            if (IsSaving || hasInput && MessageBox.Show(
+                    "Discard this entry?", "Clear Provisioning",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             {
                 return;
             }
 
-            OutputLines.Remove(SelectedOutputLine);
-            SelectedOutputLine = OutputLines.FirstOrDefault();
+            ResetForm();
         }
 
         private async Task ProcessProvisioningAsync()
         {
+            if (IsSaving)
+            {
+                return;
+            }
+
+            IsSaving = true;
             try
             {
+                // Show the dialog with current stock and cost, not what was loaded earlier.
                 await RefreshSelectedProductAvailableQuantityAsync();
-                UpdateSummary();
 
                 if (!string.IsNullOrEmpty(ValidationMessage))
                 {
@@ -342,7 +387,14 @@ namespace PointOfSale.UI.ViewModels.Inventory
                     return;
                 }
 
-                if (!ConfirmSmallGramQuantities())
+                var weightGain = _weightsComparable && _totalUsableBaseQty > _inputBaseQty;
+                var dialog = new ProvisioningConfirmWindow
+                {
+                    DataContext = BuildReview(weightGain),
+                    Owner = Application.Current.MainWindow
+                };
+
+                if (dialog.ShowDialog() != true)
                 {
                     return;
                 }
@@ -356,15 +408,60 @@ namespace PointOfSale.UI.ViewModels.Inventory
                     InputQty,
                     InputUnitCost,
                     _userSessionService.UserId,
-                    OutputLines.ToList());
+                    OutputLines.ToList(),
+                    weightGain);
 
                 ResetForm();
                 MessageBox.Show("Item provisioning processed successfully.", "Provisioning", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
+                // Entered data is kept so the user can correct it and retry.
                 MessageBox.Show(ex.Message, "Provisioning", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+            finally
+            {
+                IsSaving = false;
+            }
+        }
+
+        private ProvisioningReview BuildReview(bool weightGain)
+        {
+            var warnings = new List<string>();
+            if (weightGain)
+            {
+                warnings.Add("Output weighs more than the input. Check the quantities before confirming.");
+            }
+
+            warnings.AddRange(OutputLines
+                .Where(line => line.OutputQty < 1m && line.AllowedUOMs.Any(unit => unit.UnitMeasureId == line.OutputUnitId && IsGram(unit)))
+                .Select(line => $"{line.ProductName}: {line.OutputQty:0.###} g is very small. Did you mean {line.OutputQty * 1000m:0.###} g?"));
+
+            return new ProvisioningReview
+            {
+                InputText = $"{SelectedInputProduct.ProductName}: {InputQty:N3} {SelectedUOM.Code?.Trim()} from {SelectedLocation.Name}",
+                InputCostText = $"Rs. {TotalInputCost:N2}",
+                Lines = OutputLines.Select(line => new ProvisioningReviewLine
+                {
+                    Product = line.IsWastage ? line.ProductName + " (waste)" : line.ProductName,
+                    Quantity = $"{line.OutputQty:N3} {line.AllowedUOMs.FirstOrDefault(x => x.UnitMeasureId == line.OutputUnitId)?.Code?.Trim()}",
+                    Cost = $"Rs. {line.CostText}"
+                }).ToList(),
+                WeightLossText = WeightLossText,
+                Warnings = string.Join(Environment.NewLine, warnings)
+            };
+        }
+
+        private static bool IsGram(ProductUnitMeasureOption unit)
+        {
+            return string.Equals(unit.Code?.Trim(), "g", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(unit.UnitMeasureName?.Trim(), "GRAM", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static bool IsKilogram(ProductUnitMeasureOption unit)
+        {
+            return string.Equals(unit.Code?.Trim(), "kg", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(unit.UnitMeasureName?.Trim(), "KILOGRAM", StringComparison.OrdinalIgnoreCase);
         }
 
         private async Task RefreshSelectedProductAvailableQuantityAsync()
@@ -470,123 +567,191 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         private bool CanProcessProvisioning()
         {
-            return string.IsNullOrEmpty(ValidationMessage) && SelectedInputProduct != null && SelectedUOM != null;
+            return !IsSaving && string.IsNullOrEmpty(ValidationMessage) && SelectedInputProduct != null && SelectedUOM != null;
         }
 
-        private void UpdateSummary()
+        private static decimal Round3(decimal value) => Math.Round(value, 3, MidpointRounding.AwayFromZero);
+
+        private static decimal Money(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
+
+        private decimal ToBase(decimal quantity, ProductUnitMeasureOption unit)
         {
-            var inputBaseQty = 0m;
-            if (SelectedUOM != null && SelectedUOM.ConversionRate > 0m && InputQty > 0m)
-            {
-                inputBaseQty = Math.Round(CalculateBaseQuantity(InputQty, SelectedUOM.ConversionRate, SelectedUOM.IsMultiply), 3, MidpointRounding.AwayFromZero);
-            }
+            return unit == null || unit.ConversionRate <= 0m ? 0m : CalculateBaseQuantity(quantity, unit.ConversionRate, unit.IsMultiply);
+        }
+
+        /// <summary>Recomputes every derived value and the validation messages.</summary>
+        private void Recalculate()
+        {
+            _inputBaseQty = InputQty > 0m ? Round3(ToBase(InputQty, SelectedUOM)) : 0m;
+            _totalUsableBaseQty = 0m;
+            _weightsComparable = true;
 
             var inputBaseUnitId = SelectedInputProduct?.UnitMeasureId ?? 0;
-            var totalUsableBaseQty = 0m;
-            var comparable = true;
+            var inputBaseCode = AllowedUOMs.FirstOrDefault(x => x.IsBaseUnit)?.Code?.Trim();
+            var unitCode = SelectedUOM?.Code?.Trim();
+            var costs = AllocateCosts();
 
-            foreach (var line in OutputLines)
+            for (var i = 0; i < OutputLines.Count; i++)
             {
+                var line = OutputLines[i];
                 var unit = line.AllowedUOMs.FirstOrDefault(x => x.UnitMeasureId == line.OutputUnitId);
                 var baseUnit = line.AllowedUOMs.FirstOrDefault(x => x.IsBaseUnit);
-                if (unit == null || baseUnit == null || unit.ConversionRate <= 0m)
-                {
-                    line.BaseQtyPreview = string.Empty;
-                    continue;
-                }
+                var baseQty = Round3(ToBase(line.OutputQty, unit));
 
-                var baseQty = Math.Round(CalculateBaseQuantity(line.OutputQty, unit.ConversionRate, unit.IsMultiply), 3, MidpointRounding.AwayFromZero);
-                line.BaseQtyPreview = $"{baseQty:N3} {baseUnit.Code}";
+                line.CostText = costs[i].ToString("N2");
 
-                if (line.IsWastage || inputBaseUnitId <= 0)
+                var kilograms = baseUnit == null ? 0m : IsGram(baseUnit) ? baseQty / 1000m : IsKilogram(baseUnit) ? baseQty : 0m;
+                line.RatePerKgText = !line.IsWastage && kilograms > 0m ? (costs[i] / kilograms).ToString("N2") : "-";
+
+                if (line.IsWastage || inputBaseUnitId <= 0 || baseUnit == null || baseQty <= 0m)
                 {
                     continue;
                 }
 
                 if (baseUnit.UnitMeasureId == inputBaseUnitId)
                 {
-                    totalUsableBaseQty += baseQty;
+                    _totalUsableBaseQty += baseQty;
                     continue;
                 }
 
                 // Output is stocked in a different unit (e.g. GRAM) from the input (e.g. Kg).
-                var inputUnit = line.AllowedUOMs.FirstOrDefault(x => x.UnitMeasureId == inputBaseUnitId);
-                if (inputUnit == null || inputUnit.ConversionRate <= 0m)
+                var inputFactor = ToBase(1m, line.AllowedUOMs.FirstOrDefault(x => x.UnitMeasureId == inputBaseUnitId));
+                if (inputFactor <= 0m)
                 {
-                    comparable = false;
+                    _weightsComparable = false;
                     continue;
                 }
 
-                totalUsableBaseQty += baseQty / CalculateBaseQuantity(1m, inputUnit.ConversionRate, inputUnit.IsMultiply);
+                _totalUsableBaseQty += baseQty / inputFactor;
             }
 
-            totalUsableBaseQty = Math.Round(totalUsableBaseQty, 3, MidpointRounding.AwayFromZero);
+            _totalUsableBaseQty = Round3(_totalUsableBaseQty);
 
-            if (comparable && inputBaseQty > 0m)
+            if (_weightsComparable && _inputBaseQty > 0m)
             {
-                var loss = inputBaseQty - totalUsableBaseQty;
-                var inputBaseCode = AllowedUOMs.FirstOrDefault(x => x.IsBaseUnit)?.Code;
-                WeightLossText = $"{loss:N3} {inputBaseCode}";
-                YieldText = $"{totalUsableBaseQty / inputBaseQty * 100m:N2}%";
-                WasteText = $"{loss / inputBaseQty * 100m:N2}%";
+                var loss = _inputBaseQty - _totalUsableBaseQty;
+                InputOutputText = $"{_inputBaseQty:N3} \u2192 {_totalUsableBaseQty:N3} {inputBaseCode}";
+                YieldText = $"{_totalUsableBaseQty / _inputBaseQty * 100m:N2}%";
+                WeightLossText = $"{loss:N3} {inputBaseCode} ({loss / _inputBaseQty * 100m:N2}%)";
             }
             else
             {
-                WeightLossText = YieldText = WasteText = "-";
+                InputOutputText = YieldText = WeightLossText = "-";
             }
 
-            ValidationMessage = GetValidationMessage(inputBaseQty, totalUsableBaseQty, comparable);
+            AllocatedText = TotalAllocationPercentage.ToString("N2") + "%" + (TotalAllocationPercentage == 100m ? " \u2713" : string.Empty);
+            CostPerUnitLabel = SelectedUOM == null ? "Cost per unit (Rs)" : $"Cost per {unitCode} (Rs)";
+
+            var factor = ToBase(1m, SelectedUOM);
+            if (SelectedInputProduct != null && factor > 0m)
+            {
+                StockText = $"In stock {SelectedProductAvailableQuantity / factor:N3} {unitCode}, after this ";
+                StockAfterText = $"{(SelectedProductAvailableQuantity - _inputBaseQty) / factor:N3} {unitCode}";
+            }
+            else
+            {
+                StockText = StockAfterText = string.Empty;
+            }
+
+            Validate();
         }
 
-        private string GetValidationMessage(decimal inputBaseQty, decimal totalUsableBaseQty, bool comparable)
+        /// <summary>
+        /// Line costs that add up exactly to the input cost: round down to cents, then give the
+        /// remaining cents to the largest remainders.
+        /// </summary>
+        private decimal[] AllocateCosts()
         {
-            if (SelectedBranchId <= 0 || SelectedLocationId <= 0 || SelectedInputProduct == null || SelectedUOM == null)
-                return "Select a location, input product and unit.";
+            var shares = OutputLines.Select(x => x.IsWastage ? 0m : x.CostAllocationPercentage).ToArray();
+            var raw = shares.Select(share => TotalInputCost * share / 100m).ToArray();
 
-            if (InputQty <= 0m || inputBaseQty <= 0m)
-                return "Enter an input quantity greater than zero.";
+            if (shares.Sum() != 100m || shares.Any(share => share < 0m))
+            {
+                return raw.Select(Money).ToArray();
+            }
 
-            if (inputBaseQty > SelectedProductAvailableQuantity)
-                return $"Input quantity exceeds the available stock ({SelectedProductAvailableQuantity:N3} in base unit).";
+            var costs = raw.Select(x => Math.Floor(x * 100m) / 100m).ToArray();
+            var cents = (int)((TotalInputCost - costs.Sum()) * 100m);
+            foreach (var i in Enumerable.Range(0, raw.Length).OrderByDescending(i => raw[i] - costs[i]).Take(cents))
+            {
+                costs[i] += 0.01m;
+            }
 
-            if (!OutputLines.Any())
-                return "Add at least one output line.";
+            return costs;
+        }
 
-            if (OutputLines.Any(x => x.OutputProductId <= 0 || x.OutputUnitId <= 0 || x.OutputQty <= 0m || x.CostAllocationPercentage < 0m))
-                return "Complete the product, unit and quantity on every output line.";
+        private void Validate()
+        {
+            var hasQtyText = !string.IsNullOrWhiteSpace(InputQtyText);
+            var touched = SelectedInputProduct != null || hasQtyText || OutputLines.Any();
 
-            if (OutputLines.Any(x => !x.IsWastage && x.OutputProductId == SelectedInputProduct.ProductId))
+            var locationError = SelectedLocationId <= 0 ? "Select a location." : null;
+            var productError = SelectedInputProduct == null ? "Select an input product." : null;
+
+            string quantityError = null;
+            if (SelectedInputProduct != null && SelectedUOM == null)
+                quantityError = "Select a unit that has a conversion for this product.";
+            else if (InputQty <= 0m)
+                quantityError = "Enter an input quantity greater than zero.";
+            else if (Math.Round(InputQty, 3) != InputQty)
+                quantityError = "Use at most 3 decimals.";
+            else if (SelectedUOM != null && _inputBaseQty <= 0m)
+                quantityError = "Input quantity is too small.";
+            else if (_inputBaseQty > SelectedProductAvailableQuantity)
+                quantityError = "Quantity is more than the available stock.";
+
+            string firstLineError = null;
+            for (var i = 0; i < OutputLines.Count; i++)
+            {
+                var line = OutputLines[i];
+                line.Error = GetLineError(line);
+                if (firstLineError == null && line.Error != null)
+                {
+                    firstLineError = $"Output line {i + 1}: {line.Error}";
+                }
+            }
+
+            var linesError = OutputLines.Any() ? null : "Add at least one output line.";
+            var shareError = OutputLines.Any() && TotalAllocationPercentage != 100m ? "Cost share must total exactly 100.00%." : null;
+
+            LocationError = locationError;
+            ProductError = touched ? productError : null;
+            QuantityError = touched ? quantityError : null;
+            ShareError = shareError;
+
+            ValidationMessage = locationError ?? productError ?? quantityError ?? linesError ?? firstLineError ?? shareError ?? string.Empty;
+        }
+
+        private string GetLineError(ProvisioningOutputModel line)
+        {
+            if (line.OutputProductId <= 0)
+                return "Select a product.";
+
+            var unit = line.AllowedUOMs.FirstOrDefault(x => x.UnitMeasureId == line.OutputUnitId);
+            if (unit == null)
+                return "Select a unit that has a conversion for this product.";
+
+            if (OutputLines.Count(x => x.OutputProductId == line.OutputProductId) > 1)
+                return "This product is listed more than once.";
+
+            if (!line.IsWastage && line.OutputProductId == SelectedInputProduct?.ProductId)
                 return "The input product cannot also be a usable output.";
 
-            if (TotalAllocationPercentage != 100.00m)
-                return "Cost allocation of the usable lines must total 100.00%.";
+            if (line.OutputQty <= 0m)
+                return "Enter a quantity greater than zero.";
 
-            if (comparable && totalUsableBaseQty > inputBaseQty)
-                return "Total usable output quantity cannot exceed input quantity.";
+            if (Math.Round(line.OutputQty, 3) != line.OutputQty)
+                return "Quantity can have at most 3 decimals.";
 
-            return string.Empty;
-        }
+            if (Round3(ToBase(line.OutputQty, unit)) <= 0m)
+                return "Quantity is too small.";
 
-        private bool ConfirmSmallGramQuantities()
-        {
-            var suspicious = OutputLines
-                .Where(line => line.OutputQty < 1m)
-                .Where(line => line.AllowedUOMs.Any(unit => unit.UnitMeasureId == line.OutputUnitId
-                    && string.Equals(unit.UnitMeasureName?.Trim(), "GRAM", StringComparison.OrdinalIgnoreCase)))
-                .Select(line => $"{line.ProductName}: {line.OutputQty:0.###}g is very small - did you mean {line.OutputQty * 1000m:0.###}g or {line.OutputQty:0.###} Kg?")
-                .ToList();
+            if (!line.IsWastage && (ProvisioningOutputModel.Parse(line.ShareText) == null
+                    || line.CostAllocationPercentage < 0m || line.CostAllocationPercentage > 100m
+                    || Math.Round(line.CostAllocationPercentage, 2) != line.CostAllocationPercentage))
+                return "Cost share must be 0 to 100, with at most 2 decimals.";
 
-            if (!suspicious.Any())
-            {
-                return true;
-            }
-
-            return MessageBox.Show(
-                string.Join(Environment.NewLine, suspicious) + Environment.NewLine + Environment.NewLine + "Process with these quantities anyway?",
-                "Check Output Quantity",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning,
-                MessageBoxResult.No) == MessageBoxResult.Yes;
+            return null;
         }
 
         private void OutputLinesCollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
@@ -615,9 +780,11 @@ namespace PointOfSale.UI.ViewModels.Inventory
         private void OutputLinePropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             var line = sender as ProvisioningOutputModel;
-            if (e.PropertyName == nameof(ProvisioningOutputModel.BaseQtyPreview))
+            if (e.PropertyName == nameof(ProvisioningOutputModel.CostText)
+                || e.PropertyName == nameof(ProvisioningOutputModel.RatePerKgText)
+                || e.PropertyName == nameof(ProvisioningOutputModel.Error))
             {
-                return;
+                return; // set by Recalculate itself
             }
 
             if (line != null && e.PropertyName == nameof(ProvisioningOutputModel.OutputProductId))
@@ -698,7 +865,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
             SelectedUOM = null;
             AllowedUOMs.Clear();
             SelectedInputBatchId = null;
-            InputQty = 0;
+            InputQtyText = string.Empty;
             InputUnitCost = 0;
             OutputLines.Clear();
             RecalculateAllocation();
@@ -707,7 +874,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         private void RaiseCommandStates()
         {
-            UpdateSummary();
+            Recalculate();
             ProcessProvisioningCommand.RaiseCanExecuteChanged();
             RemoveOutputLineCommand.RaiseCanExecuteChanged();
             (LoadYieldReportCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();

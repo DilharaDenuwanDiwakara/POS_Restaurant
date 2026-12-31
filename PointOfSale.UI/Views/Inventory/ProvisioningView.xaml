@@ -15,171 +15,175 @@
         <TextBlock Text="Item Provisioning" Style="{StaticResource HeaderTextStyle}"/>
 
         <TabControl Grid.Row="1" Style="{StaticResource TabControlStyle}">
-            <TabItem Header="Provisioning Entry" Style="{StaticResource TabItemStyle}">
-                <Grid Margin="0,8,0,0">
+            <TabItem Header="New entry" Style="{StaticResource TabItemStyle}">
+                <Grid x:Name="EntryRoot" Margin="0,8,0,0" IsEnabled="{Binding IsSaving, Converter={StaticResource InverseBooleanConverter}}">
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Style="{StaticResource PanelCardStyle}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                                <TextBlock Text="Location" Style="{StaticResource LabelStyle}"/>
-                                <ComboBox ItemsSource="{Binding Locations}"
-                                          SelectedItem="{Binding SelectedLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                          DisplayMemberPath="Name"
-                                          IsEditable="True"
-                                          Style="{StaticResource ComboBoxStyle}"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Margin="0,0,8,0">
-                                <TextBlock Text="Search Product" Style="{StaticResource LabelStyle}"/>
-                                <ComboBox ItemsSource="{Binding Products}"
-                                          SelectedItem="{Binding SelectedInputProduct, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                          DisplayMemberPath="ProductName"
-                                          IsEditable="True"
-                                          IsTextSearchEnabled="True"
-                                          Style="{StaticResource ComboBoxStyle}"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2" Margin="0,0,8,0">
-                                <TextBlock Text="Select Unit" Style="{StaticResource LabelStyle}"/>
-                                <ComboBox ItemsSource="{Binding AllowedUOMs}"
-                                          SelectedItem="{Binding SelectedUOM, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                          DisplayMemberPath="DisplayName"
-                                          IsEditable="True"
-                                          Style="{StaticResource ComboBoxStyle}"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="3" Margin="0,0,8,0">
-                                <TextBlock Text="Qty" Style="{StaticResource LabelStyle}"/>
-                                <TextBox Text="{Binding InputQty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N3}"
-                                         Style="{StaticResource TextBoxStyle}"/>
-                                <TextBlock Foreground="{DynamicResource Brush.TextMuted}"
-                                           Text="{Binding SelectedProductAvailableQuantity, StringFormat='Available Stock: {0:N3}'}"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="4" Margin="0,0,8,0">
-                                <TextBlock Text="Cost" Style="{StaticResource LabelStyle}"/>
-                                <TextBox Text="{Binding InputUnitCost, Mode=OneWay, StringFormat=N2}"
-                                         IsReadOnly="True"
-                                         Style="{StaticResource ReadOnlyTextBoxStyle}"/>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="5">
-                                <TextBlock Text="Total Input Cost" Style="{StaticResource LabelStyle}"/>
-                                <TextBox Text="{Binding TotalInputCost, Mode=OneWay, StringFormat=N2}"
-                                         IsReadOnly="True"
-                                         Style="{StaticResource ReadOnlyTextBoxStyle}"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-
-                    <Border Grid.Row="1" Style="{StaticResource PanelCardStyle}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-
-                            <Grid Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Text="Output Lines"
-                                           Style="{StaticResource SubHeaderTextStyle}"
-                                           VerticalAlignment="Center"
-                                           Margin="0"/>
-
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal"
-                                            HorizontalAlignment="Right">
-                                    <Button Command="{Binding AddOutputLineCommand}"
-                                            Margin="0,0,8,0"
-                                            Style="{StaticResource AddButtonStyle}"/>
-                                    <Button Command="{Binding RemoveOutputLineCommand}"
-                                            Style="{StaticResource DeleteButtonStyle}"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource PanelCardStyle}" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="1. Input item" Style="{StaticResource SubHeaderTextStyle}"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="1.6*"/>
+                                            <ColumnDefinition Width="1.5*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                        <TextBlock Text="Location" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox ItemsSource="{Binding Locations}"
+                                                  SelectedItem="{Binding SelectedLocation, Mode=TwoWay}"
+                                                  DisplayMemberPath="Name" IsEditable="True"
+                                                  ToolTip="Enter: next field. Esc: close list"
+                                                  Style="{StaticResource ComboBoxStyle}"/>
+                                        <TextBlock Text="{Binding LocationError}" Style="{StaticResource ErrorStyle}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                        <TextBlock Text="Product" Style="{StaticResource LabelStyle}"/>
+                                        <ComboBox x:Name="InputProductCombo"
+                                                  ItemsSource="{Binding Products}"
+                                                  SelectedItem="{Binding SelectedInputProduct, Mode=TwoWay}"
+                                                  DisplayMemberPath="ProductName" IsEditable="True" IsTextSearchEnabled="True"
+                                                  ToolTip="Search input product (F2)"
+                                                  Style="{StaticResource ComboBoxStyle}"/>
+                                        <TextBlock Text="{Binding ProductError}" Style="{StaticResource ErrorStyle}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                                        <TextBlock Text="Quantity" Style="{StaticResource LabelStyle}"/>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Text="{Binding InputQtyText, UpdateSourceTrigger=PropertyChanged}" Tag="3"
+                                                     TextAlignment="Right" GotKeyboardFocus="NumberBox_GotFocus" LostKeyboardFocus="NumberBox_LostFocus"
+                                                     ToolTip="Enter: next field. Shift+Enter: previous"
+                                                     Style="{StaticResource TextBoxStyle}"/>
+                                            <ComboBox Grid.Column="1" Width="100" Margin="6,0,0,0" VerticalAlignment="Top"
+                                                      ItemsSource="{Binding AllowedUOMs}"
+                                                      SelectedItem="{Binding SelectedUOM, Mode=TwoWay}"
+                                                      DisplayMemberPath="DisplayName"
+                                                      ToolTip="Unit. Enter: next field"
+                                                      Style="{StaticResource ComboBoxStyle}"/>
+                                        </Grid>
+                                        <TextBlock Foreground="{DynamicResource Brush.TextMuted}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                            <Run Text="{Binding StockText, Mode=OneWay}"/><Run Text="{Binding StockAfterText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding QuantityError}" Style="{StaticResource ErrorStyle}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="3" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding CostPerUnitLabel}" Style="{StaticResource LabelStyle}"/>
+                                        <TextBox Text="{Binding InputUnitCost, Mode=OneWay, StringFormat=N2}" TextAlignment="Right"
+                                                 IsReadOnly="True" IsTabStop="False" Style="{StaticResource ReadOnlyTextBoxStyle}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4" Margin="0">
+                                        <TextBlock Text="Input cost (Rs)" Style="{StaticResource LabelStyle}"/>
+                                        <TextBox Text="{Binding TotalInputCost, Mode=OneWay, StringFormat=N2}" TextAlignment="Right"
+                                                 IsReadOnly="True" IsTabStop="False" Style="{StaticResource ReadOnlyTextBoxStyle}"/>
+                                    </StackPanel>
+                                    </Grid>
                                 </StackPanel>
-                            </Grid>
+                            </Border>
 
-                            <DataGrid Grid.Row="1"
-                                      ItemsSource="{Binding OutputLines}"
-                                      SelectedItem="{Binding SelectedOutputLine, Mode=TwoWay}"
-                                      AutoGenerateColumns="False"
-                                      Style="{StaticResource DataGridStyle}">
-                                <DataGrid.Columns>
-                                    <DataGridTemplateColumn Header="Product" Width="*">
-                                        <DataGridTemplateColumn.CellTemplate>
+                            <Border Style="{StaticResource PanelCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="2. Output items" Style="{StaticResource SubHeaderTextStyle}"/>
+
+                                    <Border Background="{DynamicResource Brush.PrimarySoft}" Padding="0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" MinWidth="200"/>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="110"/>
+                                                <ColumnDefinition Width="60"/>
+                                                <ColumnDefinition Width="50"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Product" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Primary}"/>
+                                            <TextBlock Grid.Column="1" Text="Quantity" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Primary}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="2" Text="Unit" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Primary}"/>
+                                            <TextBlock Grid.Column="3" Text="Cost share %" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Primary}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="4" Text="Cost (Rs)" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Primary}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="5" Text="Rs per Kg" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Primary}" TextAlignment="Right"/>
+                                            <TextBlock Grid.Column="6" Text="Waste" Margin="8,0" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Primary}"/>
+                                        </Grid>
+                                    </Border>
+
+                                    <ItemsControl x:Name="OutputItems" ItemsSource="{Binding OutputLines}" IsTabStop="False">
+                                        <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding DataContext.Products, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                          SelectedValue="{Binding OutputProductId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          SelectedValuePath="ProductId"
-                                                          DisplayMemberPath="ProductName"
-                                                          IsEditable="True"
-                                                          IsTextSearchEnabled="True"
-                                                          Style="{StaticResource ComboBoxStyle}"/>
+                                                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="0,8">
+                                                    <StackPanel>
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*" MinWidth="200"/>
+                                                                <ColumnDefinition Width="130"/>
+                                                                <ColumnDefinition Width="130"/>
+                                                                <ColumnDefinition Width="120"/>
+                                                                <ColumnDefinition Width="120"/>
+                                                                <ColumnDefinition Width="110"/>
+                                                                <ColumnDefinition Width="60"/>
+                                                                <ColumnDefinition Width="50"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <ComboBox Margin="8,0"
+                                                                      ItemsSource="{Binding DataContext.Products, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                      SelectedValue="{Binding OutputProductId, Mode=TwoWay}"
+                                                                      SelectedValuePath="ProductId" DisplayMemberPath="ProductName"
+                                                                      IsEditable="True" IsTextSearchEnabled="True"
+                                                                      IsKeyboardFocusWithinChanged="OutputProduct_FocusWithinChanged"
+                                                                      ToolTip="Output product. Enter: next cell"
+                                                                      Style="{StaticResource ComboBoxStyle}"/>
+                                                            <TextBox Grid.Column="1" Margin="8,0" Tag="3"
+                                                                     Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"
+                                                                     TextAlignment="Right" GotKeyboardFocus="NumberBox_GotFocus" LostKeyboardFocus="NumberBox_LostFocus"
+                                                                     Style="{StaticResource TextBoxStyle}"/>
+                                                            <ComboBox Grid.Column="2" Margin="8,0"
+                                                                      ItemsSource="{Binding AllowedUOMs}"
+                                                                      SelectedValue="{Binding OutputUnitId, Mode=TwoWay}"
+                                                                      SelectedValuePath="UnitMeasureId" DisplayMemberPath="DisplayName"
+                                                                      Style="{StaticResource ComboBoxStyle}"/>
+                                                            <TextBox Grid.Column="3" Margin="8,0" Tag="2"
+                                                                     Text="{Binding ShareText, UpdateSourceTrigger=PropertyChanged}"
+                                                                     TextAlignment="Right" GotKeyboardFocus="NumberBox_GotFocus" LostKeyboardFocus="NumberBox_LostFocus"
+                                                                     Style="{StaticResource TextBoxStyle}" ToolTip="Cost share of the input cost"/>
+                                                            <TextBlock Grid.Column="4" Margin="8,0" Text="{Binding CostText}" TextAlignment="Right" VerticalAlignment="Center"/>
+                                                            <TextBlock Grid.Column="5" Margin="8,0" Text="{Binding RatePerKgText}" TextAlignment="Right" VerticalAlignment="Center"/>
+                                                            <CheckBox Grid.Column="6" Margin="8,0" VerticalAlignment="Center"
+                                                                      IsChecked="{Binding IsWastage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                      ToolTip="Waste: no stock or cost. Space: tick"
+                                                                      Style="{StaticResource CheckBoxStyle}"/>
+                                                            <Button Grid.Column="7" IsTabStop="False"
+                                                                    Command="{Binding DataContext.RemoveOutputLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    ToolTip="Remove line (Ctrl+Delete)"
+                                                                    Style="{StaticResource DeleteButtonStyle}"/>
+                                                        </Grid>
+                                                        <TextBlock Margin="8,2,8,0" Text="{Binding Error}" Style="{StaticResource ErrorStyle}"/>
+                                                    </StackPanel>
+                                                </Border>
                                             </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
 
-                                    <DataGridTemplateColumn Header="Unit" Width="*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding UnitName}"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                        <DataGridTemplateColumn.CellEditingTemplate>
-                                            <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding AllowedUOMs}"
-                                                          SelectedValue="{Binding OutputUnitId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          SelectedValuePath="UnitMeasureId"
-                                                          DisplayMemberPath="DisplayName"
-                                                          IsEditable="True"
-                                                          Style="{StaticResource ComboBoxStyle}"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellEditingTemplate>
-                                    </DataGridTemplateColumn>
+                                    <Button x:Name="AddLineButton" Content="+ Add output item" Width="180" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                            Command="{Binding AddOutputLineCommand}" Click="AddOutputButton_Click"
+                                            ToolTip="Add output item (Insert)"
+                                            Style="{StaticResource SecondaryButtonStyle}"/>
+                                    <TextBlock Text="{Binding ShareError}" Style="{StaticResource ErrorStyle}"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
 
-                                    <DataGridTextColumn Header="Output Qty"
-                                                        Binding="{Binding OutputQty, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N3}"
-                                                        Width="Auto"/>
-
-                                    <DataGridTextColumn Header="Base Qty"
-                                                        Binding="{Binding BaseQtyPreview, Mode=OneWay}"
-                                                        IsReadOnly="True"
-                                                        Width="Auto"/>
-
-                                    <DataGridTextColumn Header="Cost Allocation %"
-                                                        Binding="{Binding CostAllocationPercentage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
-                                                        Width="Auto"/>
-
-                                    <DataGridTemplateColumn Header="Wastage" Width="Auto">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <CheckBox IsChecked="{Binding IsWastage, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          Style="{StaticResource CheckBoxStyle}"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </Grid>
-                    </Border>
-
-                    <Border Grid.Row="2" Style="{StaticResource PanelCardStyle}">
+                    <Border Grid.Row="1" Style="{StaticResource PanelCardStyle}" Margin="0,8,0,0">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -187,39 +191,41 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel>
-                                <StackPanel Orientation="Horizontal">
-                                    <StackPanel Margin="0,0,32,0">
-                                        <TextBlock Text="Total Allocation %" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding TotalAllocationPercentage, StringFormat=N2}" Style="{StaticResource HeaderTextStyle}"/>
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,32,0">
-                                        <TextBlock Text="Weight Loss" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding WeightLossText}" Style="{StaticResource HeaderTextStyle}"/>
-                                    </StackPanel>
-                                    <StackPanel Margin="0,0,32,0">
-                                        <TextBlock Text="Yield %" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding YieldText}" Style="{StaticResource HeaderTextStyle}"/>
-                                    </StackPanel>
-                                    <StackPanel>
-                                        <TextBlock Text="Waste %" Style="{StaticResource LabelStyle}"/>
-                                        <TextBlock Text="{Binding WasteText}" Style="{StaticResource HeaderTextStyle}"/>
-                                    </StackPanel>
+                                <WrapPanel>
+                                <StackPanel Margin="0,0,32,0">
+                                    <TextBlock Text="Input → Output" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding InputOutputText}" Style="{StaticResource HeaderTextStyle}"/>
                                 </StackPanel>
-                                <TextBlock Text="{Binding ValidationMessage}" Style="{StaticResource ErrorStyle}"/>
-                                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorStyle}"/>
+                                <StackPanel Margin="0,0,32,0">
+                                    <TextBlock Text="Yield %" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding YieldText}" Style="{StaticResource HeaderTextStyle}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,32,0">
+                                    <TextBlock Text="Weight loss" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding WeightLossText}" Style="{StaticResource HeaderTextStyle}" Foreground="{DynamicResource Brush.Warning}"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,32,0">
+                                    <TextBlock Text="Cost allocated" Style="{StaticResource LabelStyle}"/>
+                                    <TextBlock Text="{Binding AllocatedText}" Style="{StaticResource HeaderTextStyle}" Foreground="{DynamicResource Brush.Success}"/>
+                                </StackPanel>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding ValidationMessage}" Style="{StaticResource ErrorStyle}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding ErrorMessage}" Style="{StaticResource ErrorStyle}" TextWrapping="Wrap"/>
                             </StackPanel>
 
-                            <Button Grid.Column="1"
-                                    Content="PROCESS PROVISIONING"
-                                    Command="{Binding ProcessProvisioningCommand}"
-                                    Style="{StaticResource PrimaryButtonStyle}"
-                                    Width="200"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="Clear" Width="90" Margin="0,0,8,0" Command="{Binding ClearCommand}"
+                                        ToolTip="Clear form (Ctrl+N)" Style="{StaticResource SecondaryButtonStyle}"/>
+                                <Button Content="Review &amp; process" Width="180" Command="{Binding ProcessProvisioningCommand}"
+                                        ToolTip="Review &amp; process (Ctrl+Enter)" ToolTipService.ShowOnDisabled="True"
+                                        Style="{StaticResource PrimaryButtonStyle}"/>
+                            </StackPanel>
                         </Grid>
                     </Border>
                 </Grid>
             </TabItem>
 
-            <TabItem Header="Yield Analysis" Style="{StaticResource TabItemStyle}">
+            <TabItem Header="Yield analysis" Style="{StaticResource TabItemStyle}">
                 <Grid Margin="0,8,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>

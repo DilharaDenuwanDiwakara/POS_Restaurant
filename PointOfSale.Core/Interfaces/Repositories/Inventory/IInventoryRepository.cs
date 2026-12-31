@@ -20,7 +20,7 @@ namespace PointOfSale.Core.Interfaces.Repositories.Inventory
         Task<decimal> GetRetailItemStockAsync(int branchId, int variantId, int locationId);
         Task<IDictionary<int, decimal>> GetRetailItemStockByVariantAsync(int branchId, IEnumerable<int> variantIds, int locationId);
         Task<List<ProvisioningInputBatch>> GetProvisioningInputBatchesAsync(int locationId, int productId);
-        Task ProcessItemProvisioningAsync(int branchId, int locationId, int inputProductId, int inputUnitId, long? inputBatchId, decimal inputQty, decimal inputUnitCost, int createdBy, List<ProvisioningOutputModel> outputLines);
+        Task ProcessItemProvisioningAsync(int branchId, int locationId, int inputProductId, int inputUnitId, long? inputBatchId, decimal inputQty, decimal inputUnitCost, int createdBy, List<ProvisioningOutputModel> outputLines, bool allowWeightGain);
         Task<List<ProvisioningYieldModel>> GetProvisioningYieldReportAsync(int locationId, DateTime fromDate, DateTime toDate);
         Task<List<ProvisioningYieldDetailModel>> GetProvisioningYieldDetailsAsync(string provisionNumber);
     }
