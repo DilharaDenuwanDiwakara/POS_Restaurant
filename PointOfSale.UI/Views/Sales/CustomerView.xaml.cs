@@ -47,7 +47,7 @@ namespace PointOfSale.UI.Views.Sales
             }
         }
 
-        private void SubmitButton_Click(object sender, RoutedEventArgs e)
+        private void FocusCustomerName_Click(object sender, RoutedEventArgs e)
         {
             CustomerNameTextBox.Focus();
         }

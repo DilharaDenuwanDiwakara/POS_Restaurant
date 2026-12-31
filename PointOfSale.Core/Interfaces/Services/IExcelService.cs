@@ -19,5 +19,7 @@ namespace PointOfSale.Core.Interfaces.Services
         void ExportMenuProfitability(IEnumerable<MenuProfitabilityDto> items, string filePath);
 
         void ExportSalesSummaryReport(DataTable data, string companyName, DateTime fromDate, DateTime toDate, string filePath);
+
+        void ExportCustomerLoyaltyList(DataTable data, string printedInfo, string filePath);
     }
 }

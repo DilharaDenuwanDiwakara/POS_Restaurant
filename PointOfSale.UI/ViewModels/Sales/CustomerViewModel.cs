@@ -1,16 +1,23 @@
 ﻿using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Data;
+using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
+using CrystalDecisions.Shared;
+using Microsoft.Win32;
 using PointOfSale.Core.Interfaces.Repositories.Sales;
+using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Core.Models.Sales;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
+using CustomerLoyaltyListReport = PointOfSale.UI.Reports.CustomerLoyaltyList;
 
 namespace PointOfSale.UI.ViewModels.Sales
 {
@@ -18,11 +25,19 @@ namespace PointOfSale.UI.ViewModels.Sales
     {
         private readonly ICustomerRepository _customerRepository;
         private readonly IUserSessionService _userSessionService;
+        private readonly IExcelService _excelService;
         private readonly ICollectionView _customerListView;
-        public CustomerViewModel(ICustomerRepository customerRepository, IUserSessionService userSessionService)
+        // The customer loaded in the form. Kept apart from the grid selection so that
+        // refresh or search cannot turn an update into a new customer.
+        private Customer _editingCustomer;
+
+        public CustomerViewModel(ICustomerRepository customerRepository, IUserSessionService userSessionService,
+            IExcelService excelService = null)
         {
             _customerRepository = customerRepository ?? throw new ArgumentNullException(nameof(customerRepository));
             _userSessionService = userSessionService ?? throw new ArgumentNullException(nameof(userSessionService));
+
+            _excelService = excelService;
 
             _customerListView = CollectionViewSource.GetDefaultView(CustomerList);
             _customerListView.Filter = FilterCustomer;
@@ -30,8 +45,9 @@ namespace PointOfSale.UI.ViewModels.Sales
             // Initialize command
             SaveCustomerCommand = new AsyncRelayCommand(async _ => await SaveCustomerAsync(), _ => CanSaveCustomer);
             LoadCustomerCommand = new AsyncRelayCommand(async _ => await LoadCustomerAsync());
-            EditCustomerCommand = new RelayCommand(_ => SetEditMode(true), _ => SelectedCustomer != null);
             NewCustomerCommand = new RelayCommand(_ => CreateNewCustomer());
+            ExportExcelCommand = new AsyncRelayCommand(async _ => await ExportExcelAsync(), _ => CanExport);
+            ExportPdfCommand = new AsyncRelayCommand(async _ => await ExportPdfAsync(), _ => CanExport);
 
             _ = LoadCustomerAsync();
         }
@@ -58,8 +74,9 @@ namespace PointOfSale.UI.ViewModels.Sales
             {
                 if (SetProperty(ref _selectedCustomer, value))
                 {
-                    SetEditMode(false);
-                    RaiseCanExecuteChanged();
+                    // A null selection (refresh, search) leaves the form as it is
+                    if (value != null)
+                        LoadIntoForm(value);
                 }
             }
         }
@@ -166,13 +183,18 @@ namespace PointOfSale.UI.ViewModels.Sales
         public ICommand SaveCustomerCommand { get; }
         public ICommand LoadCustomerCommand { get; }
         public ICommand NewCustomerCommand { get; }
-        public ICommand EditCustomerCommand { get; }
+        public ICommand ExportExcelCommand { get; }
+        public ICommand ExportPdfCommand { get; }
+        // The POS "add customer" popup is built without the Excel service and has no export buttons
+        public bool CanExport => _excelService != null;
         #endregion
 
         #region Form Helpers
         private void CreateNewCustomer()
         {
             SelectedCustomer = null;
+            _editingCustomer = null;
+            IsEditing = false;
 
             CustomerId = 0;
             CustomerName = string.Empty;
@@ -186,29 +208,26 @@ namespace PointOfSale.UI.ViewModels.Sales
 
             RaiseCanExecuteChanged();
         }
-        private void SetEditMode(bool isEditing)
+        private void LoadIntoForm(Customer customer)
         {
-            IsEditing = isEditing;
+            _editingCustomer = customer;
+            IsEditing = true;
 
-            if (IsEditing && SelectedCustomer != null)
-            {
-                CustomerId = SelectedCustomer.Id;
-                CustomerName = SelectedCustomer.CustomerName;
-                ContactNumber = SelectedCustomer.ContactNumber;
-                BillingAddress = SelectedCustomer.BillingAddress;
-                IsTaxRegistered = SelectedCustomer.IsTaxRegistered;
-                TaxRegistrationNumber = SelectedCustomer.IsTaxRegistered
-                    ? SelectedCustomer.TaxRegistrationNumber
-                    : string.Empty;
-                IsActive = SelectedCustomer.IsActive;
+            CustomerId = customer.Id;
+            CustomerName = customer.CustomerName;
+            ContactNumber = customer.ContactNumber;
+            BillingAddress = customer.BillingAddress;
+            IsTaxRegistered = customer.IsTaxRegistered;
+            TaxRegistrationNumber = customer.IsTaxRegistered
+                ? customer.TaxRegistrationNumber
+                : string.Empty;
+            IsActive = customer.IsActive;
 
-                RaiseCanExecuteChanged();
-            }
+            RaiseCanExecuteChanged();
         }
         private void RaiseCanExecuteChanged()
         {
             (SaveCustomerCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
-            (EditCustomerCommand as RelayCommand)?.RaiseCanExecuteChanged();
         }
         #endregion
 
@@ -273,18 +292,25 @@ namespace PointOfSale.UI.ViewModels.Sales
 
             try
             {
-                if (IsEditing && SelectedCustomer != null)
+                if (_editingCustomer != null)
                 {
-                    SelectedCustomer.CustomerName = CustomerName;
-                    SelectedCustomer.ContactNumber = ContactNumber;
-                    SelectedCustomer.BillingAddress = NormalizeOptional(BillingAddress);
-                    SelectedCustomer.IsTaxRegistered = IsTaxRegistered;
-                    SelectedCustomer.TaxRegistrationNumber = IsTaxRegistered
-                        ? TaxRegistrationNumber
-                        : string.Empty;
-                    SelectedCustomer.IsActive = IsActive;
+                    var customer = new Customer
+                    {
+                        Id = _editingCustomer.Id,
+                        CustomerName = CustomerName,
+                        ContactNumber = ContactNumber,
+                        BillingAddress = NormalizeOptional(BillingAddress),
+                        IsTaxRegistered = IsTaxRegistered,
+                        TaxRegistrationNumber = IsTaxRegistered
+                            ? TaxRegistrationNumber
+                            : string.Empty,
+                        CreditLimit = _editingCustomer.CreditLimit,
+                        IsActive = IsActive,
+                        CreatedBy = _editingCustomer.CreatedBy,
+                        UpdatedBy = _userSessionService.CurrentUser.UserId,
+                    };
 
-                    await _customerRepository.UpdateAsync(SelectedCustomer);
+                    await _customerRepository.UpdateAsync(customer);
                     MessageBox.Show("Customer updated successfully!", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
 
                     if (currentWindow != null && currentWindow.IsActive)
@@ -343,6 +369,83 @@ namespace PointOfSale.UI.ViewModels.Sales
             {
                 MessageBox.Show($"Error saving customer: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+        #endregion
+
+        #region Export
+        private async Task ExportExcelAsync()
+        {
+            var path = AskExportPath("Excel Files (*.xlsx)|*.xlsx", "xlsx", "Export Customer Loyalty List to Excel");
+            if (path == null)
+                return;
+
+            try
+            {
+                // Always the full list from the database, never the filtered grid
+                var data = await _customerRepository.GetLoyaltyListAsync();
+                var printedInfo = BuildPrintedInfo(DateTime.Now);
+                await Task.Run(() => _excelService.ExportCustomerLoyaltyList(data, printedInfo, path));
+                OfferToOpen(path);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error exporting customer loyalty list: {ex.Message}", "Export Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private async Task ExportPdfAsync()
+        {
+            var path = AskExportPath("PDF Files (*.pdf)|*.pdf", "pdf", "Export Customer Loyalty List to PDF");
+            if (path == null)
+                return;
+
+            try
+            {
+                var data = await _customerRepository.GetLoyaltyListAsync();
+                var printedInfo = BuildPrintedInfo(DateTime.Now);
+                await Task.Run(() => ExportLoyaltyListPdf(data, printedInfo, path));
+                OfferToOpen(path);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error exporting customer loyalty list: {ex.Message}", "Export Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        public static void ExportLoyaltyListPdf(DataTable data, string printedInfo, string path)
+        {
+            using (var report = new CustomerLoyaltyListReport())
+            {
+                report.SetDataSource(data);
+                // Crystal formula string literal: a quote is escaped by doubling it
+                report.DataDefinition.FormulaFields["PrintedInfo"].Text = "\"" + printedInfo.Replace("\"", "\"\"") + "\"";
+                report.ExportToDisk(ExportFormatType.PortableDocFormat, path);
+            }
+        }
+
+        private string BuildPrintedInfo(DateTime printedAt)
+        {
+            var user = _userSessionService.CurrentUser;
+            var name = string.IsNullOrWhiteSpace(user?.FullName) ? user?.Username : user.FullName;
+            return string.Format(CultureInfo.InvariantCulture, "Printed: {0:dd/MM/yyyy HH:mm}  |  Printed by: {1}", printedAt, name);
+        }
+
+        private static string AskExportPath(string filter, string extension, string title)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = filter,
+                Title = title,
+                FileName = $"CustomerLoyaltyList_{DateTime.Now:yyyyMMdd}.{extension}"
+            };
+
+            return dialog.ShowDialog() == true ? dialog.FileName : null;
+        }
+
+        private static void OfferToOpen(string path)
+        {
+            if (MessageBox.Show("Report saved. Open now?", "Success", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
         }
         #endregion
 

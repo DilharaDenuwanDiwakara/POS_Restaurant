@@ -165,6 +165,30 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
             return null;
         }
 
+        public async Task<DataTable> GetLoyaltyListAsync()
+        {
+            try
+            {
+                using (var connection = GetConnection())
+                using (var command = CreateCommand(connection, "[Sales].[uspGetCustomerLoyaltyList]"))
+                {
+                    await connection.OpenAsync();
+
+                    using (var reader = await command.ExecuteReaderAsync())
+                    {
+                        // The table name must match the data source in CustomerLoyaltyList.rpt
+                        var table = new DataTable("uspGetCustomerLoyaltyList");
+                        table.Load(reader);
+                        return table;
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                throw new InvalidOperationException($"A database error occurred while retrieving the customer loyalty list. Details: {ex.Message}", ex);
+            }
+        }
+
         public async Task UpdateAsync(Customer customer)
         {
             try
@@ -175,6 +199,8 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
                     {
                         AddCustomerIdParameter(command, customer.Id);
                         AddCustomerParameters(command, customer);
+                        // uspUpdateCustomer stores @CreatedBy as UpdatedBy
+                        command.Parameters["@CreatedBy"].Value = customer.UpdatedBy ?? customer.CreatedBy;
 
                         await connection.OpenAsync();
                         await command.ExecuteNonQueryAsync();
@@ -183,7 +209,11 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
             }
             catch (SqlException ex)
             {
-                throw new InvalidOperationException($"A database error occurred while updating customer with ID {customer.Id}.", ex);
+                // 50000 is a RAISERROR/THROW from the procedure; 2627 and 2601 are unique key violations
+                if (ex.Number == 2627 || ex.Number == 2601 || ex.Number == 50000)
+                    throw new InvalidOperationException(ex.Message, ex);
+
+                throw new InvalidOperationException($"A database error occurred while updating customer with ID {customer.Id}. Details: {ex.Message}", ex);
             }
         }
 
@@ -268,6 +298,7 @@ namespace PointOfSale.Infrastructure.Repositories.Sales
                 Balance = GetValue<decimal>(record, "Balance"),
                 ActualBalance = GetOptionalValue(record, "ActualBalance", GetOptionalValue(record, "Balance", 0m)),
                 LoyaltyPoints = GetOptionalValue(record, "LoyaltyPoints", 0),
+                CreditLimit = GetOptionalValue(record, "CreditLimit", 0m),
                 IsActive = GetValue<bool>(record, "IsActive"),
                 IsAnonymous = GetOptionalValue(record, "IsAnonymous", false)
             };

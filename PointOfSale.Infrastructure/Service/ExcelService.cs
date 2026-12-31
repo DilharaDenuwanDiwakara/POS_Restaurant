@@ -476,6 +476,106 @@ namespace PointOfSale.Infrastructure.Service
             }
         }
 
+        public void ExportCustomerLoyaltyList(DataTable data, string printedInfo, string filePath)
+        {
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+
+            if (File.Exists(filePath))
+            {
+                EnsureFileIsNotLocked(filePath);
+            }
+
+            // Header text, column width. The blank call-sheet columns are filled in by hand.
+            var columns = new[]
+            {
+                Tuple.Create("No", 6d),
+                Tuple.Create("Customer Name", 26d),
+                Tuple.Create("Contact Number", 15d),
+                Tuple.Create("Address", 30d),
+                Tuple.Create("Loyalty Points", 9d),
+                Tuple.Create("Called", 8d),
+                Tuple.Create("Correct Name", 22d),
+                Tuple.Create("Correct Number", 17d),
+                Tuple.Create("Correct Address", 26d),
+                Tuple.Create("Remark", 22d)
+            };
+            const int headerRow = 4;
+            var lastColumn = columns.Length;
+
+            using (var workbook = new XLWorkbook())
+            {
+                var sheet = workbook.Worksheets.Add("Customer Loyalty List");
+
+                sheet.Range(1, 1, 1, lastColumn).Merge();
+                sheet.Cell(1, 1).Value = "Customer Loyalty List";
+                sheet.Cell(1, 1).Style.Font.Bold = true;
+                sheet.Cell(1, 1).Style.Font.FontSize = 14;
+                sheet.Range(2, 1, 2, lastColumn).Merge();
+                sheet.Cell(2, 1).Value = printedInfo ?? string.Empty;
+
+                for (var i = 0; i < columns.Length; i++)
+                {
+                    sheet.Cell(headerRow, i + 1).Value = columns[i].Item1;
+                    sheet.Column(i + 1).Width = columns[i].Item2;
+                }
+
+                var header = sheet.Range(headerRow, 1, headerRow, lastColumn);
+                header.Style.Font.Bold = true;
+                header.Style.Fill.BackgroundColor = XLColor.LightGray;
+                header.Style.Alignment.WrapText = true;
+                header.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+
+                // Text format keeps the leading 0, also when a number is retyped
+                sheet.Column(3).Style.NumberFormat.Format = "@";
+                sheet.Column(8).Style.NumberFormat.Format = "@";
+
+                var row = headerRow;
+                foreach (DataRow item in data.Rows)
+                {
+                    row++;
+                    var address = GetString(item, "BillingAddress");
+
+                    sheet.Cell(row, 1).Value = GetDecimal(item, "RowNo");
+                    sheet.Cell(row, 2).Value = GetString(item, "CustomerName");
+                    sheet.Cell(row, 3).SetValue(GetString(item, "ContactNumber"));
+                    sheet.Cell(row, 4).Value = address;
+                    sheet.Cell(row, 5).Value = GetDecimal(item, "LoyaltyPoints");
+                    sheet.Cell(row, 10).Value = GetString(item, "Remark");
+
+                    // Tall enough to write in, and taller for long addresses (about 30 characters a line)
+                    var addressLines = address.Split('\n').Sum(line => line.Length / 30 + 1);
+                    sheet.Row(row).Height = Math.Max(30, addressLines * 15);
+                }
+
+                if (row > headerRow)
+                {
+                    var body = sheet.Range(headerRow + 1, 1, row, lastColumn);
+                    body.Style.Alignment.WrapText = true;
+                    body.Style.Alignment.Vertical = XLAlignmentVerticalValues.Top;
+                }
+
+                ApplyTableBorder(sheet.Range(headerRow, 1, row, lastColumn));
+                sheet.SheetView.FreezeRows(headerRow);
+
+                sheet.PageSetup.PaperSize = XLPaperSize.A4Paper;
+                sheet.PageSetup.PageOrientation = XLPageOrientation.Landscape;
+                sheet.PageSetup.FitToPages(1, 0);
+                sheet.PageSetup.SetRowsToRepeatAtTop(headerRow, headerRow);
+                sheet.PageSetup.Margins.Left = 0.3;
+                sheet.PageSetup.Margins.Right = 0.3;
+                sheet.PageSetup.Margins.Top = 0.4;
+                sheet.PageSetup.Margins.Bottom = 0.6;
+                var footer = sheet.PageSetup.Footer.Center;
+                footer.AddText("Page ");
+                footer.AddText(XLHFPredefinedText.PageNumber);
+                footer.AddText(" of ");
+                footer.AddText(XLHFPredefinedText.NumberOfPages);
+
+                workbook.SaveAs(filePath);
+            }
+        }
+
         /// <summary>Totals / reconciliation sheet: report-level figures written once, never per row.</summary>
         private static void WriteSalesSummaryReconciliationSheet(
             XLWorkbook workbook,
