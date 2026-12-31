@@ -99,7 +99,7 @@ namespace PointOfSale.Core.DTOs
         public long? LastSettlementId { get; set; }
 
         public bool NeedsGuide => !GuideId.HasValue;
-// A guide is NOT required to settle: the guide note/reference identifies the payee until a guide is linked.
+        // A guide is NOT required to settle: the guide note/reference identifies the payee until a guide is linked.
         public bool IsSettleable => RemainingAmount > 0m
             && !string.Equals(Status, GuideCommissionStatuses.Paid, StringComparison.OrdinalIgnoreCase)
             && !string.Equals(Status, GuideCommissionStatuses.Cancelled, StringComparison.OrdinalIgnoreCase);
