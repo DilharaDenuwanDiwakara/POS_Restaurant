@@ -10,5 +10,6 @@ namespace PointOfSale.Core.DTOs
         public decimal UnitCost { get; set; }
         public decimal Total { get; set; }
         public string Reason { get; set; }
+        public string Unit { get; set; }
     }
 }

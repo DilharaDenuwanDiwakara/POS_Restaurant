@@ -477,6 +477,79 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Inventory/StockAdjustmentView.xaml -->
+    <Style x:Key="Style.View.StockAdjustmentView.Border.Section" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.AppBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="6"/>
+        <Setter Property="Padding" Value="10"/>
+        <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.Border.Footer" TargetType="Border" BasedOn="{StaticResource Style.View.StockAdjustmentView.Border.Section}">
+        <Setter Property="Padding" Value="8"/>
+        <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.Border.Details" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.AppBackground}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,1"/>
+        <Setter Property="Margin" Value="0,12,0,12"/>
+        <Setter Property="Padding" Value="40,0,12,0"/>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.TextBox.CurrentStock" TargetType="TextBox" BasedOn="{StaticResource ReadOnlyTextBoxStyle}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.Button.Add" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+        <Setter Property="Content" Value="Add"/>
+        <Setter Property="Margin" Value="0,20,0,0"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                <Setter Property="Content" Value="Update"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.Button.CancelEdit" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                <Setter Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.TextBlock.Hint" TargetType="TextBlock" BasedOn="{StaticResource ErrorStyle}">
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.TextBlock.Loading" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,16,0,0"/>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.TextBlock.Change" TargetType="TextBlock">
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Success}"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsReduction}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Style.View.StockAdjustmentView.TextBlock.Reason" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
     <!-- Inventory/StockTransferView.xaml -->
     <Style x:Key="Style.View.StockTransferView.TextBlock.01" TargetType="TextBlock">
         <Setter Property="HorizontalAlignment" Value="Left"/>

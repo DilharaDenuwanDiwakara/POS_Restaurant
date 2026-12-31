@@ -56,7 +56,7 @@ namespace PointOfSale.Infrastructure.Repositories.Inventory
             }
             catch (SqlException ex)
             {
-                if (ex.Number == 2627 || ex.Number == 2601 || ex.Number == 50000)
+                if (ex.Number == 2627 || ex.Number == 2601 || (ex.Number >= 50000 && ex.Number <= 50007))
                 {
                     throw new InvalidOperationException(ex.Message, ex);
                 }

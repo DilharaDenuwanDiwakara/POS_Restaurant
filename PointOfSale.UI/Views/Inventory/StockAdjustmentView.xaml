@@ -36,17 +36,14 @@
                                 <TextBlock Text="Stock Adjustment Form" Style="{StaticResource SubHeaderTextStyle}"/>
 
                                 <TextBlock Text="Date:" Style="{StaticResource LabelStyle}"/>
-                                <DatePicker SelectedDate="{Binding AdjustDate, UpdateSourceTrigger=PropertyChanged}"
-                                            IsTodayHighlighted="True"
-                                            Style="{StaticResource DatePickerStyle}"
-                                            PreviewKeyDown="MoveFocusOnEnter"/>
+                                <TextBox Text="{Binding AdjustDate, Mode=OneWay, StringFormat='{}{0:dd/MM/yyyy}'}"
+                                         Style="{StaticResource ReadOnlyTextBoxStyle}"/>
 
                                 <TextBlock Text="Location:" Style="{StaticResource LabelStyle}"/>
                                 <ComboBox x:Name="LocationCombobox"
                                           ItemsSource="{Binding Locations}"
                                           SelectedItem="{Binding SelectedLocation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           DisplayMemberPath="Name"
-                                          IsEditable="True"
                                           Style="{StaticResource ComboBoxStyle}"
                                           ItemContainerStyle="{StaticResource ComboBoxItemStyle}"
                                           PreviewKeyDown="MoveFocusOnEnter"/>
@@ -84,12 +81,12 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <Border Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
-                                    CornerRadius="6" Padding="10" Margin="0,0,0,4">
+                            <Border Style="{StaticResource Style.View.StockAdjustmentView.Border.Section}">
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto" MinHeight="36"/>
                                     </Grid.RowDefinitions>
 
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -99,111 +96,141 @@
                                     <Grid Grid.Row="1">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="260"/>
-                                            <ColumnDefinition Width="110"/>
-                                            <ColumnDefinition Width="110"/>
-                                            <ColumnDefinition Width="110"/>
                                             <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="105"/>
+                                            <ColumnDefinition Width="120"/>
+                                            <ColumnDefinition Width="210"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="100"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <StackPanel Margin="0 0 8 0">
+                                        <StackPanel Margin="0,0,8,0">
                                             <TextBlock Text="Product:" Style="{StaticResource LabelStyle}"/>
                                             <ComboBox x:Name="ProductCombobox"
                                                       ItemsSource="{Binding Products}"
-                                                      SelectedItem="{Binding SelectedProduct, Mode=TwoWay}"
+                                                      SelectedItem="{Binding SelectedProduct, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
                                                       DisplayMemberPath="ProductName"
                                                       TextSearch.TextPath="ProductName"
                                                       IsEditable="True"
                                                       IsTextSearchEnabled="True"
+                                                      IsEnabled="{Binding IsEditing, Converter={StaticResource InverseBooleanConverter}}"
+                                                      TextBoxBase.TextChanged="ProductCombobox_TextChanged"
                                                       PreviewKeyDown="MoveFocusOnEnter"
                                                       Style="{StaticResource ComboBoxStyle}"/>
                                         </StackPanel>
 
-                                        <StackPanel Grid.Column="1" Margin="0 0 8 0">
-                                            <TextBlock Text="Line Reason:" Style="{StaticResource LabelStyle}"/>
-                                            <TextBox Text="{Binding LineReason, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
-                                                     MaxLength="500"
-                                                     Style="{StaticResource TextBoxStyle}"
-                                                     PreviewKeyDown="MoveFocusOnEnter"/>
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Column="2" Margin="0 0 8 0">
+                                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
                                             <TextBlock Text="Current Stock:" Style="{StaticResource LabelStyle}"/>
-                                            <TextBox Text="{Binding CurrentStock, StringFormat=N3}"
-                                                     IsReadOnly="True"
-                                                     Style="{StaticResource ReadOnlyTextBoxStyle}"
-                                                     Foreground="{DynamicResource Brush.TextMuted}"
-                                                     FontWeight="Bold"
-                                                     TextAlignment="Center"/>
+                                            <TextBox Style="{StaticResource Style.View.StockAdjustmentView.TextBox.CurrentStock}"
+                                                     TextAlignment="Center">
+                                                <TextBox.Text>
+                                                    <MultiBinding StringFormat="{}{0:N3} {1}" Mode="OneWay">
+                                                        <Binding Path="CurrentStock"/>
+                                                        <Binding Path="Unit"/>
+                                                    </MultiBinding>
+                                                </TextBox.Text>
+                                            </TextBox>
                                         </StackPanel>
 
-                                        <StackPanel Grid.Column="3" Margin="0 0 8 0">
+                                        <StackPanel Grid.Column="2" Margin="0,0,8,0">
                                             <TextBlock Text="Action:" Style="{StaticResource LabelStyle}"/>
-                                            <ComboBox ItemsSource="{Binding AddorDeduct}"
+                                            <ComboBox x:Name="ActionCombobox"
+                                                      ItemsSource="{Binding AddorDeduct}"
                                                       SelectedItem="{Binding SelectedAddOrDeduct}"
                                                       Style="{StaticResource ComboBoxStyle}"
                                                       PreviewKeyDown="MoveFocusOnEnter"/>
                                         </StackPanel>
 
-                                        <StackPanel Grid.Column="4" Margin="0 0 8 0">
-                                            <TextBlock Text="Quantity:" Style="{StaticResource LabelStyle}"/>
+                                        <StackPanel Grid.Column="3" Margin="0,0,8,0">
+                                            <TextBlock Text="{Binding Unit, StringFormat='Quantity ({0}):', TargetNullValue='Quantity:'}"
+                                                       Style="{StaticResource LabelStyle}"/>
                                             <TextBox x:Name="QtyTextBox"
                                                      Text="{Binding AdjustmentQuantity, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
                                                      MaxLength="20"
                                                      Style="{StaticResource TextBoxStyle}"
                                                      TextAlignment="Center"
-                                                     PreviewKeyDown="MoveFocusOnEnter"
+                                                     PreviewKeyDown="AddOnEnter"
                                                      GotKeyboardFocus="SelectAllText_GotFocus"
                                                      PreviewMouseLeftButtonDown="QtyTextBox_PreviewMouseLeftButtonDown"
                                                      PreviewTextInput="QtyTextBox_PreviewTextInput"/>
                                         </StackPanel>
 
-                                        <StackPanel Grid.Column="5" Margin="0" VerticalAlignment="Top">
+                                        <StackPanel Grid.Column="4" Margin="0,0,8,0">
+                                            <TextBlock Text="Reason:" Style="{StaticResource LabelStyle}"/>
+                                            <ComboBox x:Name="ReasonCombobox"
+                                                      ItemsSource="{Binding Reasons}"
+                                                      SelectedItem="{Binding SelectedReason, ValidatesOnNotifyDataErrors=True}"
+                                                      Style="{StaticResource ComboBoxStyle}"
+                                                      PreviewKeyDown="AddOnEnter"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="5" Margin="0,0,8,0">
+                                            <TextBlock Text="Remark:" Style="{StaticResource LabelStyle}"/>
+                                            <TextBox x:Name="RemarkTextBox"
+                                                     Text="{Binding Remark, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                                                     MaxLength="{Binding RemarkMaxLength}"
+                                                     Style="{StaticResource TextBoxStyle}"
+                                                     PreviewKeyDown="AddOnEnter"/>
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="6" VerticalAlignment="Top">
                                             <Button x:Name="AddButton"
-                                                    Content="Add"
                                                     Command="{Binding AddLineCommand}"
-                                                    Style="{StaticResource PrimaryButtonStyle}"
-                                                    Click="AddButton_Click"
-                                                    Margin="0,20,0,0"/>
+                                                    Style="{StaticResource Style.View.StockAdjustmentView.Button.Add}"
+                                                    Click="AddButton_Click"/>
                                         </StackPanel>
                                     </Grid>
+
+                                    <DockPanel Grid.Row="2">
+                                        <Button DockPanel.Dock="Right"
+                                                Content="Cancel Edit"
+                                                Command="{Binding CancelEditCommand}"
+                                                Style="{StaticResource Style.View.StockAdjustmentView.Button.CancelEdit}"/>
+                                        <TextBlock x:Name="AddBlockedReasonText"
+                                                   Text="{Binding AddBlockedReason}"
+                                                   Style="{StaticResource Style.View.StockAdjustmentView.TextBlock.Hint}"/>
+                                    </DockPanel>
                                 </Grid>
                             </Border>
 
-                            <DataGrid Grid.Row="1"
+                            <DataGrid x:Name="LinesDataGrid"
+                                      Grid.Row="1"
                                       ItemsSource="{Binding StockAdjustmentLines}"
                                       SelectedItem="{Binding SelectedLine}"
                                       Style="{StaticResource DataGridStyle}"
                                       Margin="0,4,0,0"
                                       AutoGenerateColumns="False"
                                       CanUserAddRows="False"
-                                      IsReadOnly="True">
+                                      IsReadOnly="True"
+                                      MouseDoubleClick="LinesDataGrid_MouseDoubleClick">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Product Name" Binding="{Binding ProductName}" Width="*"/>
-                                    <DataGridTextColumn Header="Current Stock" Binding="{Binding CurrentStock, StringFormat=N3}" Width="130" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <StaticResource ResourceKey="Style.View.Shared.TextBlock.01" />
-                                        </DataGridTextColumn.ElementStyle>
+                                    <DataGridTextColumn Header="Product" Binding="{Binding ProductName}" Width="*"/>
+                                    <DataGridTextColumn Header="Current Stock" Width="130" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" ElementStyle="{StaticResource Style.View.Shared.TextBlock.01}">
+                                        <DataGridTextColumn.Binding>
+                                            <MultiBinding StringFormat="{}{0:N3} {1}">
+                                                <Binding Path="CurrentStock"/>
+                                                <Binding Path="Unit"/>
+                                            </MultiBinding>
+                                        </DataGridTextColumn.Binding>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="100"/>
-                                    <DataGridTextColumn Header="Quantity" Binding="{Binding AdjustmentQuantity, StringFormat=N3}" Width="120" FontWeight="Bold">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <StaticResource ResourceKey="Style.View.Shared.TextBlock.01" />
-                                        </DataGridTextColumn.ElementStyle>
+                                    <DataGridTextColumn Header="Change" Width="120" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" ElementStyle="{StaticResource Style.View.StockAdjustmentView.TextBlock.Change}">
+                                        <DataGridTextColumn.Binding>
+                                            <MultiBinding StringFormat="{}{0:+#,##0.000;-#,##0.000;0.000} {1}">
+                                                <Binding Path="Quantity"/>
+                                                <Binding Path="Unit"/>
+                                            </MultiBinding>
+                                        </DataGridTextColumn.Binding>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Signed Qty" Binding="{Binding Quantity, StringFormat=N3}" Width="120" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <StaticResource ResourceKey="Style.View.Shared.TextBlock.01" />
-                                        </DataGridTextColumn.ElementStyle>
+                                    <DataGridTextColumn Header="New Stock" Width="130" HeaderStyle="{StaticResource RightAlignedDataGridColumnHeaderStyle}" ElementStyle="{StaticResource Style.View.Shared.TextBlock.01}">
+                                        <DataGridTextColumn.Binding>
+                                            <MultiBinding StringFormat="{}{0:N3} {1}">
+                                                <Binding Path="NewStock"/>
+                                                <Binding Path="Unit"/>
+                                            </MultiBinding>
+                                        </DataGridTextColumn.Binding>
                                     </DataGridTextColumn>
-                                    <DataGridTemplateColumn Header="Reason" Width="*">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Width="100" Header="Action">
+                                    <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="*" ElementStyle="{StaticResource Style.View.StockAdjustmentView.TextBlock.Reason}"/>
+                                    <DataGridTemplateColumn Width="100" Header="Remove">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Button Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
@@ -216,8 +243,7 @@
                                 </DataGrid.Columns>
                             </DataGrid>
 
-                            <Border Grid.Row="2" Background="{DynamicResource Brush.AppBackground}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
-                                    CornerRadius="6" Padding="8" Margin="0,4,0,0">
+                            <Border Grid.Row="2" Style="{StaticResource Style.View.StockAdjustmentView.Border.Footer}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="Total Items:" Style="{StaticResource LabelStyle}" Margin="0,0,5,0"/>
                                     <TextBlock Text="{Binding StockAdjustmentLines.Count}" FontWeight="Bold" VerticalAlignment="Center"/>
@@ -273,9 +299,7 @@
                                     Width="80" Height="30"/>
 
                             <TextBlock Text="Loading adjustment history..."
-                                       Foreground="{DynamicResource Brush.TextMuted}"
-                                       VerticalAlignment="Center"
-                                       Margin="0,16,0,0"
+                                       Style="{StaticResource Style.View.StockAdjustmentView.TextBlock.Loading}"
                                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
                         </StackPanel>
                     </Border>
@@ -337,11 +361,7 @@
 
                         <DataGrid.RowDetailsTemplate>
                             <DataTemplate>
-                                <Border Background="{DynamicResource Brush.AppBackground}"
-                                        BorderBrush="{DynamicResource Brush.Border}"
-                                        BorderThickness="0,1,0,1"
-                                        Margin="0,12,0,12"
-                                        Padding="40,0,12,0"
+                                <Border Style="{StaticResource Style.View.StockAdjustmentView.Border.Details}"
                                         Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                         HorizontalAlignment="Stretch"
                                         Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibility}}">
@@ -359,9 +379,15 @@
                                             <DataGridTextColumn Header="Product Name" Binding="{Binding ProductName}" Width="*"/>
                                             <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="180"/>
                                             <DataGridTextColumn Header="Qty"
-                                                                Binding="{Binding Quantity, StringFormat=N3}"
-                                                                Width="90"
-                                                                ElementStyle="{StaticResource RightAlignedTextStyle}"/>
+                                                                Width="110"
+                                                                ElementStyle="{StaticResource RightAlignedTextStyle}">
+                                                <DataGridTextColumn.Binding>
+                                                    <MultiBinding StringFormat="{}{0:N3} {1}">
+                                                        <Binding Path="Quantity"/>
+                                                        <Binding Path="Unit"/>
+                                                    </MultiBinding>
+                                                </DataGridTextColumn.Binding>
+                                            </DataGridTextColumn>
                                             <DataGridTextColumn Header="Unit Cost"
                                                                 Binding="{Binding UnitCost, StringFormat='Rs. {0:N2}'}"
                                                                 Width="120"

@@ -416,8 +416,19 @@ namespace PointOfSale.UI.ViewModels.Shell
                 NavigateTo<SettingsTabViewModel>("Settings  →  System Configuration"));
 
         }
+        private bool _leaveConfirmed;
+
+        private bool CanLeaveCurrentView() =>
+            !(CurrentViewModel is INavigationGuard guard) || guard.ConfirmLeave();
+
+        /// <summary>Asked by the window before it closes.</summary>
+        public bool ConfirmClose() => _leaveConfirmed || CanLeaveCurrentView();
+
         private void NavigateTo<TViewModel>(string pageTitle) where TViewModel : BaseViewModel
         {
+            if (!CanLeaveCurrentView())
+                return;
+
             // 1. Set the Title (The "Inventory --> Category" part)
             CurrentPageTitle = pageTitle;
 
@@ -457,8 +468,10 @@ namespace PointOfSale.UI.ViewModels.Shell
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question);
 
-                if (result == MessageBoxResult.Yes)
+                if (result == MessageBoxResult.Yes && CanLeaveCurrentView())
                 {
+                    _leaveConfirmed = true;
+
                     // Clear the user session
                     _userSessionService.ClearSession();
 
@@ -484,6 +497,11 @@ namespace PointOfSale.UI.ViewModels.Shell
         {
             try
             {
+                if (!CanLeaveCurrentView())
+                {
+                    return;
+                }
+
                 var machineName = Environment.MachineName;
                 var activeTillShift = await _shiftRepository.CheckActiveShiftAsync(
                     machineName,
@@ -500,6 +518,7 @@ namespace PointOfSale.UI.ViewModels.Shell
 
                 Application.Current.MainWindow = nextWindow;
                 nextWindow.Show();
+                _leaveConfirmed = true;
 
                 Application.Current.Windows.OfType<MainView>().FirstOrDefault()?.Close();
             }

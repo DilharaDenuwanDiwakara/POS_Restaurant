@@ -3,6 +3,9 @@ using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using PointOfSale.Core.Models.Inventory;
+using PointOfSale.UI.ViewModels.Inventory;
 
 namespace PointOfSale.UI.Views.Inventory
 {
@@ -47,6 +50,52 @@ namespace PointOfSale.UI.Views.Inventory
             }
 
             e.Handled = true;
+        }
+
+        // Enter adds a valid line. Otherwise it moves on, and on the last field shows what is missing.
+        private void AddOnEnter(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.Enter || !(DataContext is StockAdjustmentViewModel viewModel))
+                return;
+
+            if (sender is ComboBox cmb && cmb.IsDropDownOpen)
+                return;
+
+            if (viewModel.CanAddLine || sender == RemarkTextBox)
+            {
+                e.Handled = true;
+                if (viewModel.AddLine())
+                    ProductCombobox.Focus();
+                return;
+            }
+
+            MoveFocusOnEnter(sender, e);
+        }
+
+        private void ProductCombobox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (DataContext is StockAdjustmentViewModel viewModel && e.OriginalSource is TextBox textBox)
+                viewModel.ProductText = textBox.Text;
+        }
+
+        private void LinesDataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            var element = e.OriginalSource as DependencyObject;
+            while (element != null && !(element is DataGridRow))
+            {
+                // A double-click on the Remove button is not an edit.
+                if (element is Button)
+                    return;
+
+                element = element is Visual ? VisualTreeHelper.GetParent(element) : LogicalTreeHelper.GetParent(element);
+            }
+
+            if (element is DataGridRow row && row.Item is StockAdjustmentLine line
+                && DataContext is StockAdjustmentViewModel viewModel)
+            {
+                viewModel.EditLine(line);
+                QtyTextBox.Focus();
+            }
         }
 
         private void SelectAllText_GotFocus(object sender, KeyboardFocusChangedEventArgs e)

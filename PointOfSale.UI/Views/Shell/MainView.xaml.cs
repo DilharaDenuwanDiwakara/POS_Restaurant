@@ -1,4 +1,6 @@
-﻿using System.Windows;
+﻿using System.ComponentModel;
+using System.Windows;
+using PointOfSale.UI.ViewModels.Shell;
 
 namespace PointOfSale.UI.Views.Shell
 {
@@ -10,6 +12,14 @@ namespace PointOfSale.UI.Views.Shell
         public MainView()
         {
             InitializeComponent();
+        }
+
+        protected override void OnClosing(CancelEventArgs e)
+        {
+            if (DataContext is MainViewModel viewModel && !viewModel.ConfirmClose())
+                e.Cancel = true;
+
+            base.OnClosing(e);
         }
     }
 }
