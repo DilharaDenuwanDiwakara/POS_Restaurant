@@ -179,6 +179,7 @@ WHERE Id=@SalesId;", connection, transaction))
                 command.Parameters.Add("@CustomerId", SqlDbType.Int).Value = (object)dto.CustomerId ?? DBNull.Value;
                 command.Parameters.Add("@CashGiven", SqlDbType.Decimal).Value = dto.CashGiven;
                 command.Parameters.Add("@CreatedBy", SqlDbType.Int).Value = dto.CreatedBy;
+                command.Parameters.Add("@RedeemPoints", SqlDbType.Int).Value = dto.RedeemPoints;
                 AddPaymentsParameter(command, dto.Payments);
 
                 await connection.OpenAsync();

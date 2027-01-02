@@ -1955,32 +1955,6 @@ namespace PointOfSale.UI.ViewModels.Sales
                         CurrentUser.UserId);
                 }
 
-                if ((SelectedCustomer?.Id ?? 0) > 0)
-                {
-                    if (AppliedLoyaltyPoints > 0)
-                    {
-                        AvailableLoyaltyPoints = await _customerRepository.AdjustLoyaltyPointsAsync(
-                            SelectedCustomer.Id,
-                            -AppliedLoyaltyPoints,
-                            "LOYALTY_REDEEM",
-                            salesId,
-                            CurrentUser.UserId,
-                            $"Redeemed at sale {salesId}");
-                    }
-
-                    var earnedPoints = NetAmount <= 0 ? 0 : (int)Math.Floor(NetAmount / LoyaltySpendAmountPerPoint);
-                    if (earnedPoints > 0)
-                    {
-                        AvailableLoyaltyPoints = await _customerRepository.AdjustLoyaltyPointsAsync(
-                            SelectedCustomer.Id,
-                            earnedPoints,
-                            "LOYALTY_EARN",
-                            salesId,
-                            CurrentUser.UserId,
-                            $"Earned from sale {salesId}");
-                    }
-                }
-
                 if (printBill)
                     PrintFinalizedSale(salesId, isRecalledBill);
 
@@ -2129,6 +2103,7 @@ namespace PointOfSale.UI.ViewModels.Sales
                 CustomerId = SelectedCustomer?.Id > 0 ? (int?)SelectedCustomer.Id : null,
                 CreatedBy = CurrentUser.UserId,
                 CashGiven = cashGiven,
+                RedeemPoints = AppliedLoyaltyPoints,
                 GuideCommission = BuildGuideCommissionRequest(),
                 Payments = payments.Select(payment => new SalePaymentRequestDto
                 {

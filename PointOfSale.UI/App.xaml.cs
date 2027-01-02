@@ -227,6 +227,7 @@ namespace PointOfSale.UI
             services.AddTransient<CategoryViewModel>();
             services.AddTransient<UnitMeasureViewModel>();
             services.AddTransient<GoodsReceiveNoteViewModel>();
+            services.AddTransient<CancelDocumentDialogViewModel>();
             services.AddTransient<GoodsReceiveNoteApprovalViewModel>();
             services.AddTransient<GoodsPurchaseNoteViewModel>();
             services.AddTransient<GoodsPurchaseNoteApprovalViewModel>();

@@ -169,7 +169,7 @@
 
         <Border Grid.Row="1" Grid.ColumnSpan="2"
                 Style="{StaticResource PanelCardStyle}" Margin="0 8 0 0">
-            <TextBlock Text="Row 2, Col 1" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.DisabledText}"/>
+            <TextBlock Text="{Binding EmptyStateMessage, Mode=OneWay}" Style="{StaticResource EmptyStateTextStyle}"/>
         </Border>
 
     </Grid>

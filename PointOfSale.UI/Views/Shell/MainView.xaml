@@ -372,7 +372,7 @@
                                 <RadioButton
                                     Command="{Binding NavigateToBankPromotionCommand}"
                                     Style="{StaticResource Style.Nav.RadioButton}"
-                                    Visibility="{Binding CanNavPromotion, Converter={StaticResource BoolToVisibility}}">
+                                    Visibility="{Binding CanNavBankPromotion, Converter={StaticResource BoolToVisibility}}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="Bank Card Promotions" />
                                     </StackPanel>
@@ -835,7 +835,7 @@
                 </Grid.ColumnDefinitions>
                 
                 <TextBlock Grid.Column="2" Style="{StaticResource Style.Text.Status}" Margin="20,0,0,0">
-                    <Run Text="v1.11.0 | "/>
+                    <Run Text="v1.11.2 | "/>
                     <Run Text="{Binding CurrentDateTime, StringFormat='dd/MM/yyyy - HH:mm:ss'}"/>
                 </TextBlock>
 

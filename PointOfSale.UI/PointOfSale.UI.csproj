@@ -504,6 +504,8 @@
     <Compile Include="ViewModels\Purchasing\GoodsPurchaseNoteApprovalViewModel.cs" />
     <Compile Include="ViewModels\Purchasing\GoodsPurchaseNoteViewModel.cs" />
     <Compile Include="ViewModels\Purchasing\PurchaseOrderSummaryModel.cs" />
+    <Compile Include="ViewModels\Purchasing\CancelDocumentDialogViewModel.cs" />
+    <Compile Include="ViewModels\Purchasing\PurchasingCancellation.cs" />
     <Compile Include="ViewModels\Purchasing\GoodsReceiveNoteApprovalViewModel.cs" />
     <Compile Include="ViewModels\Purchasing\GoodsReceiveNoteViewModel.cs" />
     <Compile Include="ViewModels\Purchasing\SupplierReturnApprovalViewModel.cs" />
@@ -635,6 +637,9 @@
     </Compile>
     <Compile Include="Views\Inventory\Dialogs\UnitMeasureWindow.xaml.cs">
       <DependentUpon>UnitMeasureWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="Views\Purchasing\Dialogs\CancelDocumentDialog.xaml.cs">
+      <DependentUpon>CancelDocumentDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Views\Inventory\Dialogs\WastageReason.xaml.cs">
       <DependentUpon>WastageReason.xaml</DependentUpon>
@@ -997,6 +1002,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Views\Inventory\Dialogs\UnitMeasureWindow.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="Views\Purchasing\Dialogs\CancelDocumentDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

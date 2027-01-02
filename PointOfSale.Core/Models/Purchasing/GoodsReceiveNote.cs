@@ -46,6 +46,15 @@ namespace PointOfSale.Core.Models.Purchasing
             string.Equals(Status?.Trim(), "POSTED", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(Status?.Trim(), "APPROVED", StringComparison.OrdinalIgnoreCase);
 
+        // Button rules for a GRN. Only a rejected GRN can be cancelled, never a posted one.
+        public bool CanEdit => IsDraft || IsRejected;
+        public bool CanCancel =>
+            string.Equals(Status?.Trim(), "REJECTED", StringComparison.OrdinalIgnoreCase);
+
+        // Set by the screen from the user's permission.
+        public bool HasCancelPermission { get; set; }
+        public bool ShowCancel => HasCancelPermission && CanCancel;
+
         public string PONumberDisplay =>
             string.IsNullOrWhiteSpace(PONumber) ? "N/A (Direct)" : PONumber;
 

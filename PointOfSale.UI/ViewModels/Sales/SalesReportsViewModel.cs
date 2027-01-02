@@ -14,6 +14,7 @@ using Microsoft.Win32;
 using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.System;
 using PointOfSale.Core.Interfaces.Services;
+using PointOfSale.Core.Models.Security;
 using PointOfSale.Core.Models.System;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
@@ -55,7 +56,7 @@ namespace PointOfSale.UI.ViewModels.Sales
             _excelService = excelService;
             _userSessionService = userSessionService;
 
-            foreach (var reportType in _salesReportService.GetAvailableReportTypes())
+            foreach (var reportType in _salesReportService.GetAvailableReportTypes().Where(r => CanRun(r.Key)))
                 ReportTypes.Add(reportType);
 
             SelectedReportType = ReportTypes.FirstOrDefault();
@@ -63,13 +64,13 @@ namespace PointOfSale.UI.ViewModels.Sales
             EndDate = DateTime.Today;
             ReportTitle = "Sales Reports";
 
-            _generateReportCommand = new AsyncRelayCommand(_ => GenerateReportAsync(), _ => !IsProcessing);
+            _generateReportCommand = new AsyncRelayCommand(_ => GenerateReportAsync(), _ => HasReports && !IsProcessing);
             GenerateReportCommand = _generateReportCommand;
 
-            _printReportCommand = new AsyncRelayCommand(_ => PrintReportAsync(), _ => !IsProcessing);
+            _printReportCommand = new AsyncRelayCommand(_ => PrintReportAsync(), _ => HasReports && !IsProcessing);
             PrintReportCommand = _printReportCommand;
 
-            _exportCommand = new AsyncRelayCommand(_ => ExportAsync(), _ => !IsProcessing && _rawReport != null && _rawReport.Rows.Count > 0);
+            _exportCommand = new AsyncRelayCommand(_ => ExportAsync(), _ => HasReports && !IsProcessing && _rawReport != null && _rawReport.Rows.Count > 0);
             ExportCommand = _exportCommand;
 
             _ = LoadInitialDataAsync();
@@ -97,6 +98,35 @@ namespace PointOfSale.UI.ViewModels.Sales
         {
             get => _endDate;
             set => SetProperty(ref _endDate, value);
+        }
+
+        public bool HasReports => ReportTypes.Count > 0;
+        public bool HasNoReports => !HasReports;
+
+        private bool CanRun(string reportKey)
+        {
+            string permission;
+            switch (reportKey)
+            {
+                case SalesReportService.SalesSummaryKey: permission = ReportPermissions.SalesSummary; break;
+                case SalesReportService.SalesDetailKey: permission = ReportPermissions.SalesDetail; break;
+                case SalesReportService.PaymentModeWiseKey: permission = ReportPermissions.SalesPaymentMode; break;
+                case SalesReportService.SalesReturnDetailKey: permission = ReportPermissions.SalesReturnDetail; break;
+                default: return false;
+            }
+
+            return _userSessionService.HasPermission(ReportPermissions.NavSales) &&
+                   _userSessionService.HasPermission(ReportPermissions.SalesView) &&
+                   _userSessionService.HasPermission(permission);
+        }
+
+        private bool EnsurePermitted(string reportKey)
+        {
+            if (CanRun(reportKey))
+                return true;
+
+            MessageBox.Show("You do not have permission to run this report.", "Access Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
         }
 
         private SalesReportTypeDto _selectedReportType;
@@ -287,7 +317,7 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private async Task GenerateReportAsync()
         {
-            if (!ValidateFilters())
+            if (!ValidateFilters() || !EnsurePermitted(SelectedReportType.Key))
                 return;
 
             try
@@ -362,7 +392,7 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private async Task PrintReportAsync()
         {
-            if (!ValidateFilters())
+            if (!ValidateFilters() || !EnsurePermitted(SelectedReportType.Key))
                 return;
 
             if (RecordCount == 0)
@@ -413,7 +443,8 @@ namespace PointOfSale.UI.ViewModels.Sales
 
         private async Task ExportAsync()
         {
-            if (!ValidateFilters())
+            // Excel export always writes the Sales Summary
+            if (!ValidateFilters() || !EnsurePermitted(SalesReportService.SalesSummaryKey))
                 return;
 
             if (SelectedReportType?.Key != SalesReportService.SalesSummaryKey)

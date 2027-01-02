@@ -19,7 +19,9 @@ using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.Inventory;
 using PointOfSale.Core.Interfaces.Repositories.System;
 using PointOfSale.Core.Models.Inventory;
+using PointOfSale.Core.Models.Security;
 using PointOfSale.Core.Models.System;
+using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
 using PointOfSale.UI.Services;
 
@@ -34,6 +36,16 @@ namespace PointOfSale.UI.ViewModels.Inventory
         private readonly IBranchRepository _branchRepository;
         private readonly ILocationRepository _locationRepository;
         private readonly IProductRepository _productRepository;
+        private readonly IUserSessionService _userSessionService;
+
+        // Dropdown order, with the key that permits each report
+        private static readonly (string Name, string Permission)[] AllReports =
+        {
+            ("Current Inventory Stock", ReportPermissions.InventoryCurrentStock),
+            ("Reorder Level List", ReportPermissions.InventoryReorderLevel),
+            ("Expiry Reach List", ReportPermissions.InventoryExpiry),
+            ("Stock Movement Ledger", ReportPermissions.InventoryStockLedger)
+        };
 
         #region Constructor
         public InventoryReportViewModel(IInventoryReportRepository reportRepository,
@@ -41,8 +53,10 @@ namespace PointOfSale.UI.ViewModels.Inventory
             IBranchRepository branchRepository,
             ILocationRepository locationRepository,
             IProductRepository productRepository,
-            IThemeService themeService)
+            IThemeService themeService,
+            IUserSessionService userSessionService)
         {
+            _userSessionService = userSessionService ?? throw new ArgumentNullException(nameof(userSessionService));
             _themeService = themeService;
             WeakEventManager<IThemeService, EventArgs>.AddHandler(_themeService, nameof(IThemeService.ThemeChanged), (s, e) => BuildCategorySeries());
             _reportRepository = reportRepository;
@@ -51,9 +65,11 @@ namespace PointOfSale.UI.ViewModels.Inventory
             _locationRepository = locationRepository;
             _productRepository = productRepository;
 
-            SelectedReportType = ReportTypes.First();
+            foreach (var report in AllReports.Where(r => CanRun(r.Name)))
+                ReportTypes.Add(report.Name);
+            SelectedReportType = ReportTypes.FirstOrDefault();
 
-            GenerateReportCommand = new AsyncRelayCommand(_ => GeneratePdfReportAsync());
+            GenerateReportCommand = new AsyncRelayCommand(_ => GeneratePdfReportAsync(), _ => ReportTypes.Count > 0);
 
             _ = LoadInitialDataAsync();
         }
@@ -61,13 +77,18 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         #region Properties
 
-        public ObservableCollection<string> ReportTypes { get; } = new ObservableCollection<string>
-        {
-            "Current Inventory Stock",
-            "Reorder Level List",
-            "Expiry Reach List",
-            "Stock Movement Ledger"
-        };
+        public ObservableCollection<string> ReportTypes { get; } = new ObservableCollection<string>();
+
+        public bool CanViewData => _userSessionService.HasPermission(ReportPermissions.InventoryView);
+
+        public string EmptyStateMessage => ReportTypes.Count > 0
+            ? "Select a report type and click Generate Report to save it as a PDF."
+            : "You do not have permission to generate any inventory report.";
+
+        private bool CanRun(string reportName) =>
+            _userSessionService.HasPermission(ReportPermissions.NavInventory) &&
+            CanViewData &&
+            AllReports.Any(r => r.Name == reportName && _userSessionService.HasPermission(r.Permission));
 
         private string _selectedReportType;
         public string SelectedReportType
@@ -267,7 +288,7 @@ namespace PointOfSale.UI.ViewModels.Inventory
         // Chart uses LocationId so it matches the selected stock report location.
         private async Task LoadCategoryChart()
         {
-            if (SelectedBranch == null || SelectedBranch.Id <= 0 ||
+            if (!CanViewData || SelectedBranch == null || SelectedBranch.Id <= 0 ||
                 SelectedLocation == null || SelectedLocation.Id <= 0)
             {
                 InventoryValueSeries = Array.Empty<ISeries>();
@@ -287,6 +308,12 @@ namespace PointOfSale.UI.ViewModels.Inventory
 
         private async Task GeneratePdfReportAsync()
         {
+            if (!CanRun(SelectedReportType))
+            {
+                MessageBox.Show("You do not have permission to run this report.", "Access Denied", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
             if (IsLedgerReportSelected)
             {
                 await GenerateLedgerReportAsync();

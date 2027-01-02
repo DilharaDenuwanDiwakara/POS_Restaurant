@@ -298,6 +298,7 @@
     <Compile Include="Models\Security\PermissionGroup.cs" />
     <Compile Include="Models\Security\PermissionNode.cs" />
     <Compile Include="Models\Security\PinAuthResult.cs" />
+    <Compile Include="Models\Security\ReportPermissions.cs" />
     <Compile Include="Models\Security\Roles.cs" />
     <Compile Include="Models\Security\Role.cs" />
     <Compile Include="Models\Security\User.cs" />

@@ -10,12 +10,15 @@ namespace PointOfSale.UI.ViewModels.Purchasing
     {
         private readonly Func<long, Task<IEnumerable<GoodsPurchaseNoteLine>>> _loadLineItemsAsync;
         private readonly Action<Exception> _onLoadFailed;
+        private readonly bool _hasCancelPermission;
 
         public PurchaseOrderSummaryModel(
             GoodPurchaseNote source,
             Func<long, Task<IEnumerable<GoodsPurchaseNoteLine>>> loadLineItemsAsync,
-            Action<Exception> onLoadFailed)
+            Action<Exception> onLoadFailed,
+            bool hasCancelPermission)
         {
+            _hasCancelPermission = hasCancelPermission;
             Source = source ?? throw new ArgumentNullException(nameof(source));
             _loadLineItemsAsync = loadLineItemsAsync ?? throw new ArgumentNullException(nameof(loadLineItemsAsync));
             _onLoadFailed = onLoadFailed;
@@ -36,15 +39,8 @@ namespace PointOfSale.UI.ViewModels.Purchasing
         public string Status => Source.Status;
         public string Username => Source.Username;
         public bool IsDraft => Source.IsDraft;
-        public bool IsApproved => string.Equals(Status?.Trim(), "APPROVED", StringComparison.OrdinalIgnoreCase);
-
-        public void UpdateStatus(string status)
-        {
-            Source.Status = status;
-            OnPropertyChanged(nameof(Status));
-            OnPropertyChanged(nameof(IsDraft));
-            OnPropertyChanged(nameof(IsApproved));
-        }
+        public bool IsApproved => Source.IsApproved;
+        public bool ShowCancel => _hasCancelPermission && Source.CanCancel;
 
         private ObservableCollection<GoodsPurchaseNoteLine> _lineItems;
         public ObservableCollection<GoodsPurchaseNoteLine> LineItems

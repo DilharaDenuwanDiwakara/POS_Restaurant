@@ -5,6 +5,7 @@ namespace PointOfSale.Core.Enums
         DRAFT,
         PENDING_APPROVAL,
         POSTED,
-        REJECTED
+        REJECTED,
+        CANCELLED
     }
 }

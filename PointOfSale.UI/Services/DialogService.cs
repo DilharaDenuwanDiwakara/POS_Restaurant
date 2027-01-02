@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.UI.ViewModels.Accounts;
 using PointOfSale.UI.ViewModels.Inventory;
+using PointOfSale.UI.ViewModels.Purchasing;
 using PointOfSale.UI.ViewModels.Restaurant;
 using PointOfSale.UI.ViewModels.Sales;
 using PointOfSale.UI.ViewModels.Security;
@@ -11,6 +12,7 @@ using PointOfSale.UI.ViewModels.Settings;
 using PointOfSale.UI.Views.Accounts;
 using PointOfSale.UI.Views.Accounts.Dialogs;
 using PointOfSale.UI.Views.Inventory.Dialogs;
+using PointOfSale.UI.Views.Purchasing.Dialogs;
 using PointOfSale.UI.Views.Restaurant.Dialogs;
 using PointOfSale.UI.Views.Sales.Dialogs;
 using PointOfSale.UI.Views.Security.Dialogs;
@@ -56,6 +58,7 @@ namespace PointOfSale.UI.Services
             else if (typeof(TViewModel) == typeof(ManagerAuthorizationViewModel)) window = new ManagerAuthorizationWindow();
             else if (typeof(TViewModel) == typeof(SalesReturnViewModel)) window = new SalesReturnWindow();
             else if (typeof(TViewModel) == typeof(GuideCommissionActionDialogViewModel)) window = new GuideCommissionActionWindow();
+            else if (typeof(TViewModel) == typeof(CancelDocumentDialogViewModel)) window = new CancelDocumentDialog();
             if (window == null) throw new InvalidOperationException($"No Window registered for {typeof(TViewModel).Name}");
 
             // 3. Connect VM

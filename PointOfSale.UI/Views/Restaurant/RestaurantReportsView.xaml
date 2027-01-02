@@ -229,7 +229,7 @@
                     VerticalAlignment="Center"
                     FontSize="18"
                     Foreground="{DynamicResource Brush.Text.Muted}"
-                    Text="No completed restaurant sales were found for the selected filters." />
+                    Text="{Binding EmptyStateMessage, Mode=OneWay}" />
             </Border>
         </Grid>
 

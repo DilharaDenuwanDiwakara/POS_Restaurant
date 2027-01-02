@@ -309,6 +309,21 @@ namespace PointOfSale.Infrastructure.Repositories.Purchasing
             }
         }
 
+        public async Task SetCancelledAsync(long goodsReceiveNoteId, int userId, string reason)
+        {
+            // SqlException is not wrapped: the screen shows the procedure's own message.
+            using (var connection = GetConnection())
+            using (var command = CreateCommand(connection, "[Purchasing].[uspSetGoodsReceiveNoteCancelled]"))
+            {
+                command.Parameters.Add("@GoodsReceiveNoteId", SqlDbType.Int).Value = checked((int)goodsReceiveNoteId);
+                command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                command.Parameters.Add("@Reason", SqlDbType.NVarChar, 500).Value = reason;
+
+                await connection.OpenAsync();
+                await command.ExecuteNonQueryAsync();
+            }
+        }
+
         public async Task SoftDeleteGRNAsync(long goodsReceiveNoteId, int deletedBy)
         {
             using (var connection = GetConnection())

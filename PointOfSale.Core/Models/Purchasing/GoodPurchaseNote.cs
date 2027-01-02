@@ -41,6 +41,13 @@ namespace PointOfSale.Core.Models.Purchasing
             string.Equals(Status?.Trim(), "DRAFT", StringComparison.OrdinalIgnoreCase);
         public bool IsRejected =>
             string.Equals(Status?.Trim(), "REJECTED", StringComparison.OrdinalIgnoreCase);
+        public bool IsApproved =>
+            string.Equals(Status?.Trim(), "APPROVED", StringComparison.OrdinalIgnoreCase);
+
+        // Button rules for a purchase order. The database procedures enforce the same rules.
+        public bool CanEdit => IsDraft || IsRejected;
+        public bool CanCancel => IsApproved || IsRejected;
+
         public List<GoodsPurchaseNoteLine> Lines { get; set; } = new List<GoodsPurchaseNoteLine>();
     }
 }

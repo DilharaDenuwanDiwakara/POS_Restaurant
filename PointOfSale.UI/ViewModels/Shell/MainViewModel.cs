@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.Sales;
 using PointOfSale.Core.Interfaces.Services;
+using PointOfSale.Core.Models.Security;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
 using PointOfSale.UI.ViewModels.Accounts;
@@ -80,10 +81,11 @@ namespace PointOfSale.UI.ViewModels.Shell
         // --- SALES ---
         public bool CanAccessSales => _userSessionService.HasPermission("ACCESS_SALES");
         public bool CanNavInvoices => _userSessionService.HasPermission("NAV_INVOICE");
-        public bool CanNavShiftManagement => _userSessionService.HasPermission("NAV_SHIFT_MANAGEMENT") || CanNavInvoices;
-        public bool CanNavGuideCommission => _userSessionService.HasPermission("NAV_GUIDE_COMMISSION") || CanNavInvoices;
-        public bool CanNavDiscount => _userSessionService.HasPermission("NAV_DISCOUNT") || CanNavInvoices;
-        public bool CanNavPromotion => _userSessionService.HasPermission("NAV_PROMOTION") || CanNavInvoices;
+        public bool CanNavShiftManagement => _userSessionService.HasPermission("NAV_SHIFT_MANAGEMENT");
+        public bool CanNavGuideCommission => _userSessionService.HasPermission("NAV_GUIDE_COMMISSION");
+        public bool CanNavDiscount => _userSessionService.HasPermission("NAV_DISCOUNT");
+        public bool CanNavPromotion => _userSessionService.HasPermission("NAV_PROMOTION");
+        public bool CanNavBankPromotion => _userSessionService.HasPermission("NAV_BANK_PROMOTION");
         public bool CanNavSalesReturn => _userSessionService.HasPermission("NAV_SALES_RETURN");
         public bool CanNavMainSalesReturn => _userSessionService.HasPermission("NAV_SALES_RETURN");
         public bool CanNavCustomer => _userSessionService.HasPermission("NAV_CUSTOMER");
@@ -130,9 +132,9 @@ namespace PointOfSale.UI.ViewModels.Shell
 
         // --- REPORTS ---
         public bool CanAccessReports => _userSessionService.HasPermission("ACCESS_REPORTS");
-        public bool CanNavInvReport => _userSessionService.HasPermission("NAV_REPORT_INVENTORY");
-        public bool CanNavSalesReport => _userSessionService.HasPermission("NAV_REPORT_SALES");
-        public bool CanNavRestaurantReport => _userSessionService.HasPermission("NAV_REPORT_SALES");
+        public bool CanNavInvReport => _userSessionService.HasPermission(ReportPermissions.NavInventory);
+        public bool CanNavSalesReport => _userSessionService.HasPermission(ReportPermissions.NavSales);
+        public bool CanNavRestaurantReport => _userSessionService.HasPermission(ReportPermissions.NavRestaurant);
 
         // --- SECURITY ---
         public bool CanAccessSecurity => _userSessionService.HasPermission("ACCESS_SECURITY");
@@ -365,7 +367,7 @@ namespace PointOfSale.UI.ViewModels.Shell
             NavigateToPromotionCommand = new RelayCommand(_ =>
                 NavigateTo<PromotionViewModel>("Sales  →  Auto Promotions"));
             NavigateToBankPromotionCommand = new RelayCommand(_ =>
-                NavigateTo<BankPromotionViewModel>("Sales  →  Bank Card Promotions"), _ => CanNavPromotion);
+                NavigateTo<BankPromotionViewModel>("Sales  →  Bank Card Promotions"), _ => CanNavBankPromotion);
 
             NavigateToSalesReturnCommand = new RelayCommand(_ =>
                 NavigateTo<SalesReturnViewModel>("Sales  →  Sales Return"));
@@ -424,9 +426,25 @@ namespace PointOfSale.UI.ViewModels.Shell
         /// <summary>Asked by the window before it closes.</summary>
         public bool ConfirmClose() => _leaveConfirmed || CanLeaveCurrentView();
 
+        private bool CanOpen(Type screen)
+        {
+            if (screen == typeof(SalesListViewModel)) return CanNavInvoices;
+            if (screen == typeof(ShiftManagementViewModel)) return CanNavShiftManagement;
+            if (screen == typeof(GuideCommissionsViewModel)) return CanNavGuideCommission;
+            if (screen == typeof(DiscountViewModel)) return CanNavDiscount;
+            if (screen == typeof(PromotionViewModel)) return CanNavPromotion;
+            if (screen == typeof(BankPromotionViewModel)) return CanNavBankPromotion;
+            if (screen == typeof(SalesReturnViewModel)) return CanNavSalesReturn;
+            if (screen == typeof(MainSalesReturnViewModel)) return CanNavMainSalesReturn;
+            if (screen == typeof(CustomerViewModel)) return CanNavCustomer;
+            if (screen == typeof(RestaurantReportsViewModel)) return CanNavRestaurantReport;
+            return true;
+        }
+
         private void NavigateTo<TViewModel>(string pageTitle) where TViewModel : BaseViewModel
         {
-            if (!CanLeaveCurrentView())
+            // Checked here so that no route can open a screen without its permission
+            if (!CanOpen(typeof(TViewModel)) || !CanLeaveCurrentView())
                 return;
 
             // 1. Set the Title (The "Inventory --> Category" part)

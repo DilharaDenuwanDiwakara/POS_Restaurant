@@ -698,10 +698,7 @@
     <Style x:Key="Style.View.GoodsPurchaseNoteView.Button.01" TargetType="Button" BasedOn="{StaticResource EditButtonStyle}">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding Source.IsDraft}" Value="True">
-                <Setter Property="Visibility" Value="Visible"/>
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Source.IsRejected}" Value="True">
+            <DataTrigger Binding="{Binding Source.CanEdit}" Value="True">
                 <Setter Property="Visibility" Value="Visible"/>
             </DataTrigger>
         </Style.Triggers>
@@ -717,9 +714,9 @@
         </Style.Triggers>
     </Style>
 
-    <Style x:Key="Style.View.GoodsPurchaseNoteView.Button.03" TargetType="Button" BasedOn="{StaticResource DataGridFlatActionButtonStyle}">
+    <Style x:Key="Style.View.Purchasing.Button.Cancel" TargetType="Button" BasedOn="{StaticResource DataGridFlatActionButtonStyle}">
         <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
-        <Setter Property="ToolTip" Value="Cancel approved purchase order" />
+        <Setter Property="ToolTip" Value="Cancel purchase order" />
         <Setter Property="Content" Value=" " />
         <Setter Property="Visibility" Value="Collapsed" />
         <Setter Property="ContentTemplate">
@@ -730,7 +727,7 @@
             </Setter.Value>
         </Setter>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding IsApproved}" Value="True">
+            <DataTrigger Binding="{Binding ShowCancel}" Value="True">
                 <Setter Property="Visibility" Value="Visible" />
             </DataTrigger>
         </Style.Triggers>
@@ -795,10 +792,7 @@
     <Style x:Key="Style.View.GoodsReceiveNoteView.Button.01" TargetType="Button" BasedOn="{StaticResource EditButtonStyle}">
         <Setter Property="Visibility" Value="Collapsed"/>
         <Style.Triggers>
-            <DataTrigger Binding="{Binding IsDraft}" Value="True">
-                <Setter Property="Visibility" Value="Visible"/>
-            </DataTrigger>
-            <DataTrigger Binding="{Binding IsRejected}" Value="True">
+            <DataTrigger Binding="{Binding CanEdit}" Value="True">
                 <Setter Property="Visibility" Value="Visible"/>
             </DataTrigger>
         </Style.Triggers>

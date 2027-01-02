@@ -280,6 +280,21 @@ namespace PointOfSale.Infrastructure.Repositories.Purchasing
             }
         }
 
+        public async Task SetCancelledAsync(long purchaseNoteId, int userId, string reason)
+        {
+            // SqlException is not wrapped: the screen shows the procedure's own message.
+            using (var connection = GetConnection())
+            using (var command = CreateCommand(connection, "[Purchasing].[uspSetPurchaseOrderCancelled]"))
+            {
+                command.Parameters.Add("@PurchaseNoteId", SqlDbType.Int).Value = checked((int)purchaseNoteId);
+                command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                command.Parameters.Add("@Reason", SqlDbType.NVarChar, 500).Value = reason;
+
+                await connection.OpenAsync();
+                await command.ExecuteNonQueryAsync();
+            }
+        }
+
         public async Task<bool> CancelPurchaseOrderAsync(int poId, int userId)
         {
             try

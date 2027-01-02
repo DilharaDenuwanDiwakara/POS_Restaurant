@@ -41,6 +41,8 @@ namespace PointOfSale.UI.ViewModels.Purchasing
         private bool _isDraftAutoSaveInProgress;
         private bool _draftAutoSaveQueuedWhileSaving;
         private bool _isCloneFromRejectedPurchaseOrder;
+        private long _clonedPurchaseOrderId;
+        private readonly IDialogService _dialogService;
         private decimal _inputTaxRate;
 
         private decimal _lastGrnCostPrice;
@@ -56,8 +58,10 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                                          IGoodsReceiveNoteRepository goodsReceiveNoteRepository,
                                          ITaxConfigurationRepository taxConfigurationRepository,
                                          IUserSessionService userSessionService,
-                                         IUOMConversionService uomConversionService)
+                                         IUOMConversionService uomConversionService,
+                                         IDialogService dialogService)
         {
+            _dialogService = dialogService;
             _supplierRepository = supplierRepository;
             _productRepository = productRepository;
             _goodsPurchaseNoteRepository = goodsPurchaseNoteRepository;
@@ -82,8 +86,8 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             LoadDraftPOCommand = new AsyncRelayCommand(async parameter => await LoadDraftPurchaseOrderAsync(GetPurchaseOrder(parameter)));
             DeleteDraftPOCommand = new AsyncRelayCommand(
                 async parameter => await DeleteDraftPurchaseOrderAsync(GetPurchaseOrder(parameter)));
-            CancelApprovedPOCommand = new AsyncRelayCommand(
-                async parameter => await CancelApprovedPurchaseOrderAsync(GetPurchaseOrder(parameter)));
+            CancelPOCommand = new AsyncRelayCommand(
+                async parameter => await CancelPurchaseOrderAsync(GetPurchaseOrder(parameter)));
             PrintPurchaseOrderCommand = new AsyncRelayCommand(async parameter => await PrintPurchaseOrderAsync(parameter));
             RemoveLineCommand = new RelayCommand<GoodsPurchaseNoteLine>(RemoveLineItem);
 
@@ -393,7 +397,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
         public ICommand SearchCommand { get; set; }
         public ICommand LoadDraftPOCommand { get; }
         public ICommand DeleteDraftPOCommand { get; }
-        public ICommand CancelApprovedPOCommand { get; }
+        public ICommand CancelPOCommand { get; }
         public ICommand PrintPurchaseOrderCommand { get; }
         public ICommand RemoveLineCommand { get; }
         public ICommand SearchBarcodeCommand { get; }
@@ -462,7 +466,10 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             Products = new ObservableCollection<Product>(purchasableProducts);
             FilteredProducts = CollectionViewSource.GetDefaultView(Products);
         }
-        private async Task SearchPOsAsync()
+        private bool HasCancelPermission =>
+            _userSessionService.HasPermission(PurchasingCancellation.PurchaseOrderPermission);
+
+        private async Task SearchPOsAsync(bool reportEmpty = true)
         {
             try
             {
@@ -480,12 +487,13 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                     results.Select(po => new PurchaseOrderSummaryModel(
                         po,
                         _goodsPurchaseNoteRepository.GetPOLinesAsync,
-                        ex => MessageBox.Show($"Unable to load PO line items: {ex.Message}", "Order History", MessageBoxButton.OK, MessageBoxImage.Error))));
+                        ex => MessageBox.Show($"Unable to load PO line items: {ex.Message}", "Order History", MessageBoxButton.OK, MessageBoxImage.Error),
+                        HasCancelPermission)));
                 (LoadDraftPOCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
                 (DeleteDraftPOCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
-                (CancelApprovedPOCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
+                (CancelPOCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
 
-                if (HistoryList.Count == 0)
+                if (reportEmpty && HistoryList.Count == 0)
                 {
                     MessageBox.Show("No records found for these filters.");
                 }
@@ -612,6 +620,12 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             }
             catch (Exception ex)
             {
+                if (PurchasingCancellation.TryShowRuleError(ex))
+                {
+                    await ReloadHistoryAsync();
+                    return;
+                }
+
                 MessageBox.Show($"Error while saving GPN: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -695,20 +709,43 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             return parameter as GoodPurchaseNote;
         }
 
-        private bool CanEditPurchaseOrder(GoodPurchaseNote purchaseOrder)
+        private async Task ReloadHistoryAsync()
         {
-            return purchaseOrder != null && (purchaseOrder.IsDraft || purchaseOrder.IsRejected);
+            if (HistoryList != null)
+            {
+                await SearchPOsAsync(false);
+            }
         }
 
-        private static bool IsApprovedPurchaseOrder(GoodPurchaseNote purchaseOrder)
+        // The history row may be stale: someone else may have cancelled the order since the search.
+        private async Task<GoodPurchaseNote> GetCurrentEditableOrderAsync(GoodPurchaseNote row)
         {
-            return string.Equals(purchaseOrder?.Status?.Trim(), "APPROVED", StringComparison.OrdinalIgnoreCase);
+            try
+            {
+                var orders = await _goodsPurchaseNoteRepository.GetAllAsync(
+                    _userSessionService.BranchId, row.SupplierId, null, null);
+                var current = orders.FirstOrDefault(order => order.GoodsPurchaseNoteId == row.GoodsPurchaseNoteId);
+
+                if (current != null && current.CanEdit)
+                {
+                    return current;
+                }
+
+                MessageBox.Show($"Purchase order {row.PONumber} can no longer be edited.", "Open Purchase Order", MessageBoxButton.OK, MessageBoxImage.Warning);
+                await ReloadHistoryAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Unable to open purchase order: {ex.Message}", "Open Purchase Order", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
+            return null;
         }
 
         private async Task PrintPurchaseOrderAsync(object parameter)
         {
             var purchaseOrder = GetPurchaseOrder(parameter);
-            if (purchaseOrder == null || purchaseOrder.GoodsPurchaseNoteId <= 0 || !IsApprovedPurchaseOrder(purchaseOrder))
+            if (purchaseOrder == null || purchaseOrder.GoodsPurchaseNoteId <= 0 || !purchaseOrder.IsApproved)
             {
                 return;
             }
@@ -725,7 +762,13 @@ namespace PointOfSale.UI.ViewModels.Purchasing
 
         private async Task LoadDraftPurchaseOrderAsync(GoodPurchaseNote draft)
         {
-            if (!CanEditPurchaseOrder(draft))
+            if (draft == null || !draft.CanEdit)
+            {
+                return;
+            }
+
+            draft = await GetCurrentEditableOrderAsync(draft);
+            if (draft == null)
             {
                 return;
             }
@@ -743,6 +786,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                 ResetItemControls();
 
                 _isCloneFromRejectedPurchaseOrder = draft.IsRejected;
+                _clonedPurchaseOrderId = draft.IsRejected ? draft.GoodsPurchaseNoteId : 0;
                 CurrentOrderId = _isCloneFromRejectedPurchaseOrder ? 0 : Convert.ToInt32(draft.GoodsPurchaseNoteId);
                 SelectedSupplier = Suppliers?.FirstOrDefault(s => s.SupplierId == draft.SupplierId);
                 PurchaseDate = draft.OrderDate == default(DateTime) ? DateTime.Today : draft.OrderDate;
@@ -825,46 +869,39 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             }
         }
 
-        private async Task CancelApprovedPurchaseOrderAsync(GoodPurchaseNote purchaseOrder)
+        private async Task CancelPurchaseOrderAsync(GoodPurchaseNote purchaseOrder)
         {
-            if (!IsApprovedPurchaseOrder(purchaseOrder))
+            if (purchaseOrder == null || !purchaseOrder.CanCancel || !HasCancelPermission)
             {
                 return;
             }
 
-            var result = MessageBox.Show(
-                $"Cancel approved purchase order {purchaseOrder.PONumber}?\n\nIt will remain in Order History as CANCELLED.",
-                "Cancel Purchase Order",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (result != MessageBoxResult.Yes)
+            var reason = PurchasingCancellation.AskReason(_dialogService, "Purchase Order", purchaseOrder.PONumber);
+            if (reason == null)
             {
                 return;
             }
 
             try
             {
-                await _goodsPurchaseNoteRepository.CancelPurchaseOrderAsync(
-                    Convert.ToInt32(purchaseOrder.GoodsPurchaseNoteId), _userSessionService.UserId);
+                await _goodsPurchaseNoteRepository.SetCancelledAsync(
+                    purchaseOrder.GoodsPurchaseNoteId, _userSessionService.UserId, reason);
 
-                var historyRow = HistoryList?.FirstOrDefault(row =>
-                    row.GoodsPurchaseNoteId == purchaseOrder.GoodsPurchaseNoteId);
-
-                if (historyRow != null)
+                // The entry form may hold a copy of the order that was just cancelled.
+                if (_clonedPurchaseOrderId == purchaseOrder.GoodsPurchaseNoteId)
                 {
-                    historyRow.UpdateStatus(PurchaseOrderStatus.CANCELLED.ToString());
-
-                    if (FilterStatus.HasValue && FilterStatus.Value != PurchaseOrderStatus.CANCELLED)
-                    {
-                        HistoryList.Remove(historyRow);
-                    }
+                    CreateNewPO();
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Unable to cancel approved PO: {ex.Message}", "Cancel Purchase Order", MessageBoxButton.OK, MessageBoxImage.Error);
+                if (!PurchasingCancellation.TryShowRuleError(ex))
+                {
+                    MessageBox.Show($"Unable to cancel purchase order: {ex.Message}", "Cancel Purchase Order", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
+
+            await ReloadHistoryAsync();
         }
 
         private void UpdateTotals()
@@ -1071,6 +1108,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                 ResetItemControls();
 
                 _isCloneFromRejectedPurchaseOrder = false;
+                _clonedPurchaseOrderId = 0;
                 CurrentOrderId = 0;
                 SelectedSupplier = null;
                 SelectedProduct = null;

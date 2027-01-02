@@ -12,6 +12,7 @@ using LiveChartsCore.SkiaSharpView.Painting;
 using PointOfSale.Core.DTOs;
 using PointOfSale.Core.Interfaces.Repositories.Restaurant;
 using PointOfSale.Core.Interfaces.Repositories.System;
+using PointOfSale.Core.Models.Security;
 using PointOfSale.Core.Models.System;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
@@ -45,9 +46,17 @@ namespace PointOfSale.UI.ViewModels.Restaurant
             EndDate = DateTime.Today;
 
             LoadedCommand = new AsyncRelayCommand(_ => LoadInitialDataAsync());
-            _generateReportCommand = new AsyncRelayCommand(_ => GenerateReportAsync(), _ => !IsBusy);
+            _generateReportCommand = new AsyncRelayCommand(_ => GenerateReportAsync(), _ => CanViewData && !IsBusy);
             GenerateReportCommand = _generateReportCommand;
         }
+
+        public bool CanViewData =>
+            _userSessionService.HasPermission(ReportPermissions.NavRestaurant) &&
+            _userSessionService.HasPermission(ReportPermissions.RestaurantView);
+
+        public string EmptyStateMessage => CanViewData
+            ? "No completed restaurant sales were found for the selected filters."
+            : "You do not have permission to view restaurant report data.";
 
         public ObservableCollection<Branch> Branches { get; } = new ObservableCollection<Branch>();
         public ObservableCollection<RepeatCustomerDetailDto> RepeatCustomers { get; } = new ObservableCollection<RepeatCustomerDetailDto>();
@@ -182,6 +191,12 @@ namespace PointOfSale.UI.ViewModels.Restaurant
 
         private async Task GenerateReportAsync()
         {
+            if (!CanViewData)
+            {
+                ClearDashboard();
+                return;
+            }
+
             if (!ValidateFilters())
                 return;
 

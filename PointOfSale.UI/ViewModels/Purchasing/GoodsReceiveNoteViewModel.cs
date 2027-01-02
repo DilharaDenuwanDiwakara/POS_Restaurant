@@ -14,6 +14,7 @@ using PointOfSale.Core.Enums;
 using PointOfSale.Core.Interfaces.Purchasing;
 using PointOfSale.Core.Interfaces.Repositories.Purchasing;
 using PointOfSale.Core.Interfaces.Repositories.System;
+using PointOfSale.Core.Interfaces.Services;
 using PointOfSale.Core.Models.Purchasing;
 using PointOfSale.Core.Services;
 using PointOfSale.UI.Commands;
@@ -40,13 +41,16 @@ namespace PointOfSale.UI.ViewModels.Purchasing
         private bool _isResettingGoodsReceiveNote;
         private bool _isDraftAutoSaveInProgress;
         private bool _draftAutoSaveQueuedWhileSaving;
+        private readonly IDialogService _dialogService;
 
         public GoodsReceiveNoteViewModel(ISupplierRepository supplierRepository,
                                          IGoodsReceiveNoteRepository goodsReceiveNoteRepository,
                                          IGoodsPurchaseNoteRepository poRepository,
                                          ITaxConfigurationRepository taxConfigurationRepository,
-                                         IUserSessionService userSessionService)
+                                         IUserSessionService userSessionService,
+                                         IDialogService dialogService)
         {
+            _dialogService = dialogService;
             _supplierRepository = supplierRepository;
             _goodsReceiveNoteRepository = goodsReceiveNoteRepository;
             _poRepository = poRepository;
@@ -70,6 +74,8 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                 async grn => await LoadEditableGRNAsync(grn as GoodsReceiveNote));
             DeleteDraftGRNCommand = new AsyncRelayCommand(
                 async grn => await DeleteDraftGRNAsync(grn as GoodsReceiveNote));
+            CancelGRNCommand = new AsyncRelayCommand(
+                async grn => await CancelGoodsReceiveNoteAsync(grn as GoodsReceiveNote));
             RowExpandedCommand = new AsyncRelayCommand(
                 async grn => await LoadHistoryLineItemsAsync(grn as GoodsReceiveNote));
             PrintCommand = new AsyncRelayCommand(
@@ -339,6 +345,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
         public ICommand RemoveLineCommand { get; }
         public ICommand LoadEditableGRNCommand { get; }
         public ICommand DeleteDraftGRNCommand { get; }
+        public ICommand CancelGRNCommand { get; }
         public ICommand RowExpandedCommand { get; }
         public ICommand PrintCommand { get; }
         #endregion
@@ -557,7 +564,10 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             ScheduleDraftAutoSave();
         }
 
-        private async Task SearchGRNsAsync()
+        private bool HasCancelPermission =>
+            _userSessionService.HasPermission(PurchasingCancellation.GoodsReceiveNotePermission);
+
+        private async Task SearchGRNsAsync(bool reportEmpty = true)
         {
             try
             {
@@ -579,7 +589,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                 (LoadEditableGRNCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
                 (DeleteDraftGRNCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
 
-                if (HistoryList.Count == 0)
+                if (reportEmpty && HistoryList.Count == 0)
                 {
                     MessageBox.Show("No records found for these filters.");
                 }
@@ -602,8 +612,10 @@ namespace PointOfSale.UI.ViewModels.Purchasing
 
             HistoryList = new ObservableCollection<GoodsReceiveNote>(results);
 
+            var hasCancelPermission = HasCancelPermission;
             foreach (var item in HistoryList)
             {
+                item.HasCancelPermission = hasCancelPermission;
                 item.PropertyChanged += HistoryGoodsReceiveNote_PropertyChanged;
             }
         }
@@ -717,14 +729,77 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             });
         }
 
-        private bool CanEditGoodsReceiveNote(GoodsReceiveNote grn)
+        private async Task ReloadHistoryAsync()
         {
-            return grn != null && (grn.IsDraft || grn.IsRejected);
+            if (HistoryList != null)
+            {
+                await SearchGRNsAsync(false);
+            }
+        }
+
+        // The history row may be stale: someone else may have cancelled the GRN since the search.
+        private async Task<bool> IsStillEditableAsync(GoodsReceiveNote row)
+        {
+            try
+            {
+                var notes = await _goodsReceiveNoteRepository.GetAllAsync(
+                    _userSessionService.BranchId, row.SupplierId, null, null);
+                if (notes.Any(note => note.GoodsReceiveNoteId == row.GoodsReceiveNoteId && note.CanEdit))
+                {
+                    return true;
+                }
+
+                MessageBox.Show($"GRN {row.GoodsReceiveNoteNumber} can no longer be edited.", "Open GRN", MessageBoxButton.OK, MessageBoxImage.Warning);
+                await ReloadHistoryAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to load GRN for edit: {ex.Message}", "Database Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+
+            return false;
+        }
+
+        private async Task CancelGoodsReceiveNoteAsync(GoodsReceiveNote grn)
+        {
+            if (grn == null || !grn.CanCancel || !HasCancelPermission)
+            {
+                return;
+            }
+
+            var reason = PurchasingCancellation.AskReason(_dialogService, "GRN", grn.GoodsReceiveNoteNumber);
+            if (reason == null)
+            {
+                return;
+            }
+
+            try
+            {
+                await _goodsReceiveNoteRepository.SetCancelledAsync(
+                    grn.GoodsReceiveNoteId, _userSessionService.UserId, reason);
+
+                // The entry form may hold the GRN that was just cancelled.
+                if (_editingRejectedGrnId == grn.GoodsReceiveNoteId)
+                {
+                    var tabIndex = SelectedTabIndex;
+                    CreateNewGRN();
+                    SelectedTabIndex = tabIndex;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (!PurchasingCancellation.TryShowRuleError(ex))
+                {
+                    MessageBox.Show($"Unable to cancel GRN: {ex.Message}", "Cancel GRN", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+
+            await ReloadHistoryAsync();
         }
 
         private async Task LoadEditableGRNAsync(GoodsReceiveNote grn)
         {
-            if (!CanEditGoodsReceiveNote(grn))
+            if (grn == null || !grn.CanEdit || !await IsStillEditableAsync(grn))
                 return;
 
             try
@@ -1038,7 +1113,7 @@ namespace PointOfSale.UI.ViewModels.Purchasing
                     grn.GoodsReceiveNoteId = _editingRejectedGrnId;
                     await _goodsReceiveNoteRepository.ResubmitRejectedAsync(grn);
                     MessageBox.Show("Rejected GRN updated and sent for approval.", "Success", MessageBoxButton.OK, MessageBoxImage.Information);
-                    await SearchGRNsAsync();
+                    await ReloadHistoryAsync();
                 }
                 else
                 {
@@ -1052,6 +1127,12 @@ namespace PointOfSale.UI.ViewModels.Purchasing
             }
             catch (Exception ex)
             {
+                if (PurchasingCancellation.TryShowRuleError(ex))
+                {
+                    await ReloadHistoryAsync();
+                    return;
+                }
+
                 MessageBox.Show($"Error saving GRN: {ex.Message}");
             }
         }

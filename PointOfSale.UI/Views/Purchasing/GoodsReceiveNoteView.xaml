@@ -491,6 +491,15 @@
                                                 </Button.Style>
                                             </Button>
 
+                                            <Button Command="{Binding DataContext.CancelGRNCommand, ElementName=GrnHistoryDataGrid}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip="Cancel rejected GRN"
+                                                    Margin="0,0,6,0">
+                                                <Button.Style>
+                                                    <StaticResource ResourceKey="Style.View.Purchasing.Button.Cancel" />
+                                                </Button.Style>
+                                            </Button>
+
                                             <Button Command="{Binding DataContext.PrintCommand, ElementName=GrnHistoryDataGrid}"
                                                     CommandParameter="{Binding}"
                                                     Style="{StaticResource DataGridApprovedPrintButtonStyle}"

@@ -60,13 +60,6 @@
                     </DataTrigger>
                 </DataTemplate.Triggers>
             </DataTemplate>
-
-            <Style x:Key="EmptyStateTextStyle" TargetType="TextBlock">
-                <Setter Property="HorizontalAlignment" Value="Center" />
-                <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="FontSize" Value="13" />
-                <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Muted}" />
-            </Style>
         </Grid.Resources>
 
         <Border
@@ -306,6 +299,12 @@
                     IsReadOnly="True"
                     ItemsSource="{Binding ReportRows}"
                     Style="{StaticResource DataGridStyle}" />
+
+                <TextBlock
+                    Grid.Row="1"
+                    Style="{StaticResource EmptyStateTextStyle}"
+                    Text="You do not have permission to generate any sales report."
+                    Visibility="{Binding HasNoReports, Converter={StaticResource BoolToVisibility}}" />
 
                 <Border
                     Grid.Row="2"
